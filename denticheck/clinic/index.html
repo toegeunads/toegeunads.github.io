@@ -1077,6 +1077,7 @@ async function setupGo(){
     }catch(e){CFG=null;return toast('병원코드 발급 실패 · 인터넷 연결을 확인하세요');}
   }
   LS.set('denticheck.config',CFG);closeModal(true);
+  if(old){toast(CFG.clinicName+' ('+CFG.code+') 연결 완료');start();return;}
   openModal('<h2>병원코드가 발급되었습니다</h2><p class="muted">아래 코드는 병원 데이터를 구분하는 용도입니다. 두 번째 PC를 연결할 때 필요하니 기록해 두세요.</p><div style="font-size:32px;font-weight:700;letter-spacing:.08em;margin:16px 0;color:var(--ink)">'+esc(CFG.code)+'</div><div class="notice">병원코드는 보안 장치가 아닙니다. 외부에 공개하지 마세요.</div><div class="acts"><button class="btn" data-act="copyTxt" data-v="'+esc(CFG.code)+'" data-l="병원코드">'+ic('copy')+'복사</button><button class="btn dark" data-act="closeModal">시작</button></div>');
   start();
 }
