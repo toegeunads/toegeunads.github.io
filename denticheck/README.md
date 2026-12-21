@@ -23,6 +23,8 @@
 | `start-patient.bat` | PC에서 환자 앱을 폰 크기 앱 창으로 실행 (테스트용) |
 | `tools/serve.ps1` | 위 .bat이 쓰는 로컬 서버 (Windows 기본 PowerShell, 설치 불필요) |
 | `firebase/` | 보안 규칙(`database.rules.json`)과 서버 운영 안내 |
+| `android/` | 안드로이드 환자 앱(APK) 소스와 빌드 스크립트 `build.sh` |
+| `download/` | APK 내려받기 페이지 (`download/denticheck.apk`) |
 
 - 빌드 과정이 없습니다. Node.js, npm, React 등이 필요 없고, 각 앱은 HTML 파일 하나로 완결됩니다.
 - 외부 CDN을 쓰지 않습니다. QR 생성도 직접 구현했고, 인터넷이 없어도 화면이 깨지지 않습니다.
@@ -105,6 +107,7 @@ GitHub 저장소에서 **Code → Download ZIP**으로 받아 압축을 풀고, 
 
 | 기기 | 방법 |
 |---|---|
+| 안드로이드 (환자, 앱) | https://toegeunads.github.io/denticheck/download/ 에서 **앱 내려받기** → 설치. 환자 링크를 누르면 이 앱으로 바로 열립니다 |
 | 안드로이드 (환자) | Chrome으로 환자 링크 열기 → 메뉴(⋮) → **홈 화면에 추가** 또는 **앱 설치** |
 | 아이폰 (환자) | Safari로 환자 링크 열기 → 공유 → **홈 화면에 추가** |
 | PC (병원) | Chrome/Edge로 병원 OS 열기 → 주소창 오른쪽 **앱 설치** 아이콘 |

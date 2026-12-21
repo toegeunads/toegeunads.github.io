@@ -527,6 +527,9 @@ if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged=pi
 function speak(text, force){
   if(!text) return;
   if(!force && !S.a11y.voice) return;
+  const clean=String(text).replace(/[·~]/g,' ').replace(/#/g,'');
+  /* 안드로이드 앱(덴티체크 앱) 안에서는 휴대폰의 음성 엔진으로 읽어 줍니다 */
+  if(window.DentiApp&&DentiApp.speak){ try{ DentiApp.speak(clean,0.9); }catch(e){} return; }
   if(!('speechSynthesis' in window)){ if(force) toast('이 기기에서는 음성안내를 지원하지 않아요'); return; }
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(String(text).replace(/[·~]/g,' ').replace(/#/g,''));
@@ -936,6 +939,7 @@ function saveImage(){
   x.fillText('다음 정기검진: '+(p.nextCheckup?fmtDot(p.nextCheckup):'-'),pad+qrS+60,y+156);
   x.fillText('발급: '+(c.clinicName||'')+' · 덴티체크',pad+qrS+60,y+196);
   const a=document.createElement('a'); a.download='임플란트카드_'+(p.name||'')+'.png';
+  if(window.DentiApp&&DentiApp.saveImage){ let ok=false; try{ ok=DentiApp.saveImage(cv.toDataURL('image/png'),a.download); }catch(e){} toast(ok?'사진첩(DentiCheck 폴더)에 카드 이미지를 저장했어요':'이미지를 저장하지 못했어요'); return; }
   try{ a.href=cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); toast('카드 이미지를 저장했어요'); }catch(e){ toast('이미지를 저장하지 못했어요'); }
 }
 
@@ -1032,7 +1036,7 @@ async function submit(rep){
 const ACT = {
   big(){ S.a11y.big=!S.a11y.big; LS.set('denticheck.patient.a11y',S.a11y); render(); speak(S.a11y.big?'글씨를 크게 했어요':'글씨를 원래대로 했어요',true); },
   voice(){ S.a11y.voice=!S.a11y.voice; LS.set('denticheck.patient.a11y',S.a11y); updateHeader();
-    if(S.a11y.voice) speak('음성안내를 켰어요. '+(S.tab==='card'?cardSpeech():stepSpeech()),true); else if('speechSynthesis' in window) speechSynthesis.cancel(); },
+    if(S.a11y.voice) speak('음성안내를 켰어요. '+(S.tab==='card'?cardSpeech():stepSpeech()),true); else if(window.DentiApp&&DentiApp.stop){ try{ DentiApp.stop(); }catch(e){} } else if('speechSynthesis' in window) speechSynthesis.cancel(); },
   tab(t){ const v=t.dataset.tab; if(v==='card'&&t.disabled) return; S.tab=v; render(); window.scrollTo(0,0); speak(v==='card'?'내 임플란트 카드 화면입니다.':stepSpeech()); },
   setup(t){ const q=SETUP_Q[S.setup.q]; let v=t.dataset.v; if(q.k==='day') v=Number(v);
     const label=q.o.find(o=>String(o[0])===String(v))[1];
