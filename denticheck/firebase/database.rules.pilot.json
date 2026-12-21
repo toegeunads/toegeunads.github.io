@@ -1,0 +1,32 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "denticheck": {
+      "clinics": {
+        "$code": {
+          ".validate": "$code.matches(/^DC-[A-HJ-NP-Z2-9]{6}$/)",
+          "config": {
+            ".read": true,
+            ".write": true,
+            ".validate": "newData.hasChildren(['code', 'clinicName']) && newData.child('code').val() === $code"
+          },
+          "patients": {
+            ".read": true,
+            "$pid": {
+              ".write": true,
+              ".validate": "$pid.length >= 16 && (!newData.exists() || newData.child('pid').val() === $pid)"
+            }
+          },
+          "reports": {
+            ".read": true,
+            "$rid": {
+              ".write": true,
+              ".validate": "!newData.exists() || (newData.hasChildren(['id', 'code', 'createdAt']) && newData.child('code').val() === $code && (!newData.child('photo').exists() || newData.child('photo').val().length < 1500000))"
+            }
+          }
+        }
+      }
+    }
+  }
+}
