@@ -542,6 +542,7 @@ h1.ezq{font-size:1.6rem;line-height:1.38;letter-spacing:-.04em;margin:20px 0 8px
 #intro .ezpick small{display:block;font-size:.8rem;font-weight:400;opacity:.88}
 
 .setop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.setop .btn{white-space:nowrap;padding:0 14px}
 .opt.tog{align-items:flex-start}
 .opt.tog b{display:block}
 .opt.tog small{display:block;font-weight:400;font-size:.82rem;opacity:.8;margin-top:2px;line-height:1.4}
@@ -1988,7 +1989,7 @@ function mePanel(){
 }
 function renderSettings(){
   const ez=isEasy();
-  let h='<div class="card-top setop"><h1>설정</h1><button class="btn sm" data-act="settingsClose">'+ic('x')+'닫기</button></div>';
+  let h='<div class="card-top setop"><h1>설정</h1><div class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn sm rose" data-act="logoutOpen">'+ic('lock')+'로그아웃</button><button class="btn sm" data-act="settingsClose">'+ic('x')+'닫기</button></div></div>';
   h+='<div class="glass panel"><h2 class="mt0">화면</h2><div class="opts">'+
     togBtn('ezToggle',ez,'어르신 모드','큰 버튼 · 한 화면에 질문 하나 · 소리로 읽어 줘요')+
     (ez?'':togBtn('big',S.a11y.big,'글씨 크게','글자와 버튼을 크게, 색을 더 진하게 보여 줘요'))+
@@ -2000,7 +2001,7 @@ function renderSettings(){
   h+=(S.mode==='linked'&&S.pid)?idPanel('병원 연결 정보'):'<div class="glass panel"><h2 class="mt0">병원 연결</h2><p class="sub" style="font-size:.86rem">병원에서 받은 링크가 있으면 눌러 주시고, 없으면 병원코드와 고유번호로 연결할 수 있어요.</p><button class="btn dark block" style="margin-top:12px" data-act="connectOpen">병원코드로 연결하기</button></div>';
   h+='<div class="glass panel"><h2 class="mt0">기타</h2><div class="btns3"><button class="btn block" data-act="consentOpen">개인정보 동의 다시 보기</button><button class="btn block" data-act="introAgain">처음 소개 화면 다시 보기</button></div>'+
     '<p class="sub center" style="margin-top:14px;font-size:.8rem">덴티체크 환자 앱 · 화면 버전 2026.12.21</p></div>'+
-    (S.mode==='linked'&&S.pid?'<button class="btn block rose lo-btn" data-act="logoutOpen">'+ic('lock')+'로그아웃</button>':'');
+    '<button class="btn block rose lo-btn" data-act="logoutOpen">'+ic('lock')+'로그아웃</button>';
   return h+disclaimer();
 }
 Object.assign(ACT,{
@@ -2025,7 +2026,8 @@ let LO=null;
 function logoutOpen(){
   const g=linkedOk()?guardian():null, cn=(S.clinic&&S.clinic.clinicName)||'병원';
   $('#overlay').innerHTML='<div class="sheet lo"><div class="grab"></div><div class="lo-ic">'+ic('lock')+'</div><h1>정말 로그아웃하시겠습니까?</h1>'+
-    '<p class="sub">로그아웃하면 이 휴대폰에서 <b>'+esc(cn)+'</b> 연결, 내 임플란트 카드, 메시지 기록이 지워져요. 다시 쓰려면 병원에서 받은 링크를 눌러야 해요.</p>'+
+    (linkedOk()?'<p class="sub">로그아웃하면 이 휴대폰에서 <b>'+esc(cn)+'</b> 연결, 내 임플란트 카드, 메시지 기록이 지워져요. 다시 쓰려면 병원에서 받은 링크를 눌러야 해요.</p>'
+      :'<p class="sub">로그아웃하면 이 휴대폰에 저장된 이름, 휴대폰 번호, 병원코드, 회복 기록이 지워져요.</p>')+
     (g?'<div class="note" style="margin-top:12px">'+ic('info')+'<span>로그아웃하면 보호자 <b>'+esc(g.name||'')+' '+esc(g.phone)+'</b>님께 알림 문자를 보내요.</span></div>':'')+
     '<div class="btns3" id="loBtns" style="margin-top:18px"><button class="btn block rose" data-act="logoutStart">'+ic('lock')+'로그아웃</button><button class="btn dark block" data-act="closeOverlay">취소</button></div></div>';
   $('#overlay').classList.add('on'); speak('정말 로그아웃하시겠습니까? 취소하려면 취소를 눌러 주세요.',true);
@@ -2047,11 +2049,11 @@ async function doLogout(){
   /* 병원 기록: 환자 메시지로 남김 (병원 OS '환자 메시지'에 보임) */
   if(linkedOk()) try{ await sendPatientMsg('[알림] '+(p.name||'환자')+'님이 '+when+'에 덴티체크 앱에서 로그아웃했어요.'); }catch(e){}
   /* 이 휴대폰에서 연결 정보 지우기 */
-  try{ Object.keys(localStorage).filter(k=>k==='denticheck.patient.link'||k==='denticheck.patient.pending'||k==='denticheck.patient.lastSent'||k.indexOf('denticheck.card.')===0||k.indexOf('denticheck.msgs.')===0||k.indexOf('denticheck.hist.')===0||k.indexOf('denticheck.guardian.')===0||k.indexOf('denticheck.care.')===0).forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  try{ Object.keys(localStorage).filter(k=>k==='denticheck.patient.link'||k==='denticheck.patient.me'||k.indexOf('denticheck.patient.clinic.')===0||k==='denticheck.patient.pending'||k==='denticheck.patient.lastSent'||k.indexOf('denticheck.card.')===0||k.indexOf('denticheck.msgs.')===0||k.indexOf('denticheck.hist.')===0||k.indexOf('denticheck.guardian.')===0||k.indexOf('denticheck.care.')===0).forEach(k=>localStorage.removeItem(k)); }catch(e){}
   if(window.DentiApp){ try{ DentiApp.setReminders('[]'); }catch(e){} try{ DentiApp.setIdentity('','',''); }catch(e){} }
   try{ history.replaceState(null,'',location.pathname); }catch(e){}
   Object.assign(S,{mode:'direct',code:'',pid:'',patient:null,clinic:null,msgs:[],hist:[],done:null,step:1,tab:'recover',ezView:'home',setupDone:false,lifeReport:false});
-  S.setup={q:0,day:null,jaw:null,heard:[]}; S.r=Object.assign(S.r,{confirm:false,bleeding:'',swelling:'',pain:0,signs:{},med:'',rules:[],memo:'',photo:null});
+  S.setup={q:0,day:null,jaw:null,heard:[]}; S.r=Object.assign(S.r,{name:'',phone:'',codeInput:'',confirm:false,bleeding:'',swelling:'',pain:0,signs:{},med:'',rules:[],memo:'',photo:null});
   const sms=g?('sms:'+String(g.phone).replace(/[^0-9+]/g,'')+'?body='+encodeURIComponent('[덴티체크] '+(p.name||'')+'님이 '+when+'에 덴티체크 앱에서 로그아웃했어요.'+(c.clinicName?' 담당 병원: '+c.clinicName+(c.clinicPhone?' '+c.clinicPhone:''):'')+' 본인이 한 것이 아니면 연락해 봐 주세요.')):'';
   $('#overlay').innerHTML='<div class="sheet lo"><div class="grab"></div><div class="lo-ic ok">'+ic('check')+'</div><h1>로그아웃했어요</h1><p class="sub">이 휴대폰에서 병원 연결을 지웠어요. 병원에도 로그아웃 기록을 남겼어요.</p>'+
     (sms?'<a class="btn dark block" style="margin-top:16px" id="loSms" href="'+sms+'">'+ic('chat')+'보호자에게 알림 문자 보내기</a><p class="sub center" style="font-size:.8rem;margin-top:8px">문자 앱이 열리면 보내기를 눌러 주세요.</p>':'')+
