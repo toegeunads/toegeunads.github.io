@@ -389,7 +389,8 @@ html.big .tab{font-size:.7rem;white-space:nowrap;padding:0 2px}
 .ilist .ii{width:42px;height:42px;border-radius:14px;flex:none;display:grid;place-items:center;color:var(--blue);background:#fff;box-shadow:var(--lift-sm)}
 .ilist b{display:block;color:var(--ink);font-size:.98rem}
 .ilist small{display:block;color:var(--sub);font-size:.88rem;line-height:1.5}
-#intro .go{padding:22px 24px 0;animation:rise .9s .64s var(--ease) both}
+#intro .go{position:sticky;bottom:0;padding:30px 24px calc(env(safe-area-inset-bottom) + 14px);margin-bottom:calc(-1 * (env(safe-area-inset-bottom) + 24px));background:linear-gradient(180deg,rgba(244,246,252,0) 0,#F4F6FC 28px);animation:rise .9s .64s var(--ease) both}
+#intro .stage img{width:min(150px,30vh)}
 #intro .go p{text-align:center;font-size:.8rem;color:var(--faint);margin:12px 0 0}
 
 /* 오늘의 회복 카드 (블루) */
