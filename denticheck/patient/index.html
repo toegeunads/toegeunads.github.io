@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#EEF2F7">
+<meta name="theme-color" content="#3170FA">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="덴티체크">
@@ -309,7 +309,7 @@ html.big .grid2,html.big .opts.c3{grid-template-columns:1fr}
 #toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;color:#fff;padding:12px 20px;border-radius:999px;font-size:.92rem;font-weight:700;display:none;max-width:90vw;text-align:center;
   background:rgba(29,34,53,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 16px 36px -14px rgba(40,50,110,.5)}
 #toast.on{display:block}
-.spin{width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(59,113,254,.15);border-top-color:#3B71FE;animation:sp 1s linear infinite;margin:12px auto}
+.spin{width:30px;height:30px;border-radius:50%;border:2.4px solid rgba(59,113,254,.13);border-top-color:#3B71FE;animation:sp 1.6s cubic-bezier(.65,0,.35,1) infinite;margin:14px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 .center{text-align:center}
 .mt0{margin-top:0}
@@ -338,62 +338,112 @@ html.big .tab{font-size:.7rem;white-space:nowrap;padding:0 2px}
 /* 배경 결: 회복 곡선을 닮은 얇은 등고선 */
 .bg::after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='none' fill='none' stroke='%233B71FE'%3E%3Cpath d='M-20 690C110 690 150 520 260 500S380 450 420 430' stroke-opacity='.10'/%3E%3Cpath d='M-20 720C120 720 170 565 280 548S390 500 420 484' stroke-opacity='.07'/%3E%3Cpath d='M-20 750C130 750 190 610 300 596S400 552 420 538' stroke-opacity='.05'/%3E%3Cpath d='M-20 150C90 150 160 60 260 46S380 20 420 10' stroke-opacity='.06'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 
+/* ===== 브랜드 블루 · 움직임 ===== */
+:root{--brand:linear-gradient(155deg,#4F8BFF 0%,#3170FA 52%,#2459E8 100%);--ease:cubic-bezier(.22,1,.36,1);--ease-io:cubic-bezier(.65,0,.35,1)}
+
 /* 시작 화면 (스플래시) */
-#splash{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background-color:#F2F3FA;
-  background-image:radial-gradient(70% 45% at 0% 0%,rgba(205,220,255,.95) 0%,rgba(205,220,255,0) 100%),radial-gradient(60% 40% at 100% 10%,rgba(234,220,252,.9) 0%,rgba(234,220,252,0) 100%),radial-gradient(70% 40% at 20% 100%,rgba(214,246,238,.9) 0%,rgba(214,246,238,0) 100%),linear-gradient(170deg,#F5F6FC 0%,#EFF1FA 100%);
-  transition:opacity .45s ease,visibility .45s}
-#splash.out{opacity:0;visibility:hidden}
-#splash .in{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
-#splash .sm{width:84px;height:84px;border-radius:28px;display:grid;place-items:center;color:#fff;background:var(--obs) padding-box,var(--obs-rim) border-box;border:1px solid transparent;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 26px 50px -18px rgba(59,113,254,.6);animation:spIn .7s cubic-bezier(.2,.8,.2,1) both}
-#splash .sm svg{width:40px;height:40px;stroke-width:1.4}
-#splash b{font-size:1.55rem;color:var(--ink);letter-spacing:-.04em;animation:spIn .7s .08s cubic-bezier(.2,.8,.2,1) both}
-#splash small{display:block;margin-top:2px;font-size:.88rem;color:var(--sub);animation:spIn .7s .14s cubic-bezier(.2,.8,.2,1) both}
-@keyframes spIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+#splash{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--brand);overflow:hidden;
+  transition:opacity .7s var(--ease),transform .9s var(--ease),visibility .7s}
+#splash.out{opacity:0;transform:scale(1.06);visibility:hidden}
+#splash .swoosh{position:absolute;left:-30%;bottom:-18%;width:130%;height:auto;opacity:.09;pointer-events:none}
+#splash .ai{width:96px;height:96px;border-radius:30px;background:#fff;display:grid;place-items:center;
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 30px 60px -20px rgba(10,30,120,.55);animation:rise 1s var(--ease) both}
+#splash .ai img{width:58px;height:auto}
+#splash b{margin-top:22px;font-size:1.75rem;color:#fff;letter-spacing:-.045em;animation:rise 1s .12s var(--ease) both}
+#splash small{margin-top:4px;font-size:.9rem;color:rgba(255,255,255,.78);animation:rise 1s .2s var(--ease) both}
+#splash .ld{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 13vh);display:flex;flex-direction:column;align-items:center;gap:14px;animation:fadein 1.2s .5s var(--ease) both}
+#splash .ld small{margin:0;font-size:.78rem;color:rgba(255,255,255,.62);animation:none}
+.ring{width:34px;height:34px}
+.ring circle{fill:none;stroke-width:2.4;stroke-linecap:round}
+.ring .tr{stroke:rgba(255,255,255,.18)}
+.ring .hd{stroke:#fff;stroke-dasharray:22 88;transform-origin:50% 50%;animation:ringSpin 2.4s var(--ease-io) infinite,ringDash 2.4s var(--ease-io) infinite}
+@keyframes ringSpin{to{transform:rotate(720deg)}}
+@keyframes ringDash{0%,100%{stroke-dasharray:14 88}50%{stroke-dasharray:52 88}}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* 머리 로고 */
+.mark{background:#fff!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 1px 2px rgba(50,60,120,.06),0 8px 18px -10px rgba(49,112,250,.45)!important;border-radius:15px!important}
+.mark img{width:62%;height:auto;display:block}
 
 /* 처음 여는 분을 위한 소개 */
-#intro{position:fixed;inset:0;z-index:70;overflow:auto;display:none;background-color:#F2F3FA;
-  background-image:radial-gradient(80% 42% at 0% 0%,rgba(205,220,255,.95) 0%,rgba(205,220,255,0) 100%),radial-gradient(60% 36% at 100% 6%,rgba(234,220,252,.95) 0%,rgba(234,220,252,0) 100%),radial-gradient(70% 40% at 10% 100%,rgba(214,246,238,.95) 0%,rgba(214,246,238,0) 100%),linear-gradient(170deg,#F5F6FC 0%,#EFF1FA 100%)}
+#intro{position:fixed;inset:0;z-index:70;overflow:auto;display:none;background:#F4F6FC}
 #intro.on{display:block}
-#intro .iw{max-width:520px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 26px) 24px calc(env(safe-area-inset-bottom) + 24px)}
-#intro .ib{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
-#intro .ib .mark{width:38px;height:38px}
-#intro .ib .mark svg{width:18px;height:18px}
-#intro .ib span{font-weight:400;font-size:.86rem;color:var(--sub);padding-left:10px;border-left:1px solid var(--hair2)}
-.arcard{position:relative;margin:30px 0 0;padding:22px 20px 16px;border-radius:30px}
-.arcard .al{display:flex;justify-content:space-between;font-size:.76rem;color:var(--sub);margin-top:4px;font-variant-numeric:tabular-nums}
-.arcard svg.arc{display:block;width:100%;height:auto;overflow:visible}
-.arcard .chip{position:absolute;top:18px;left:20px;display:inline-flex;align-items:center;gap:7px;font-size:.8rem;font-weight:700;color:var(--blue);padding:6px 12px;border-radius:999px;background:rgba(59,113,254,.08)}
-.arcard .chip svg{width:15px;height:15px}
-#intro h1{font-size:2rem;line-height:1.3;letter-spacing:-.05em;margin:30px 0 10px}
-#intro .lead{color:var(--sub);font-size:1rem;margin:0}
-.ilist{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:4px}
-.ilist li{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--hair)}
-.ilist li:first-child{border-top:0}
-.ilist .ii{width:40px;height:40px;border-radius:14px;flex:none;display:grid;place-items:center;color:var(--blue);background:#fff;box-shadow:var(--lift-sm)}
+#intro.leave .iw{opacity:0;transform:translateY(-14px);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+#intro .top{position:relative;background:var(--brand);border-radius:0 0 40px 40px;padding:calc(env(safe-area-inset-top) + 22px) 24px 26px;overflow:hidden;color:#fff}
+#intro .top .swoosh{position:absolute;right:-40%;top:-10%;width:120%;opacity:.08;pointer-events:none}
+#intro .ib{position:relative;display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em}
+#intro .ib .mark{width:36px;height:36px}
+#intro .ib span{font-weight:400;font-size:.84rem;color:rgba(255,255,255,.78);padding-left:10px;border-left:1px solid rgba(255,255,255,.3)}
+#intro .stage{position:relative;display:grid;place-items:center;margin-top:8px}
+#intro .stage img{width:150px;height:auto;animation:rise 1s .1s var(--ease) both,float 5s 1.1s ease-in-out infinite;filter:drop-shadow(0 18px 22px rgba(10,30,120,.28))}
+#intro .top svg.arc{margin-top:-6px}
+#intro .iw{max-width:520px;margin:0 auto;padding:0 0 calc(env(safe-area-inset-bottom) + 24px);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+#intro .body{padding:0 24px}
+#intro h1{font-size:1.85rem;line-height:1.32;letter-spacing:-.05em;margin:28px 0 8px;animation:rise .9s .25s var(--ease) both}
+#intro .lead{color:var(--sub);font-size:.98rem;margin:0;animation:rise .9s .32s var(--ease) both}
+.ilist{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:2px}
+.ilist li{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--hair);animation:rise .9s var(--ease) both}
+.ilist li:nth-child(1){border-top:0;animation-delay:.4s}.ilist li:nth-child(2){animation-delay:.48s}.ilist li:nth-child(3){animation-delay:.56s}
+.ilist .ii{width:42px;height:42px;border-radius:14px;flex:none;display:grid;place-items:center;color:var(--blue);background:#fff;box-shadow:var(--lift-sm)}
 .ilist b{display:block;color:var(--ink);font-size:.98rem}
 .ilist small{display:block;color:var(--sub);font-size:.88rem;line-height:1.5}
-#intro .go{margin-top:auto;padding-top:26px}
+#intro .go{padding:22px 24px 0;animation:rise .9s .64s var(--ease) both}
 #intro .go p{text-align:center;font-size:.8rem;color:var(--faint);margin:12px 0 0}
 
-/* 오늘의 회복 카드 */
-.hero{position:relative;margin:16px 0 6px;padding:20px 20px 14px;border-radius:30px}
-.hero .hg{font-size:.86rem;color:var(--sub);margin:0}
-.hero .hd{font-size:1.5rem;font-weight:700;color:var(--ink);letter-spacing:-.04em;margin:2px 0 0;line-height:1.3}
-.hero .hd em{font-style:normal;color:var(--blue)}
-.hero svg.arc{display:block;width:100%;height:auto;margin-top:8px;overflow:visible}
-.hero .al{display:flex;justify-content:space-between;font-size:.74rem;color:var(--faint);font-variant-numeric:tabular-nums}
-@media (prefers-reduced-motion:reduce){#splash,#splash *{animation:none!important;transition:none!important}}
+/* 오늘의 회복 카드 (블루) */
+.hero{position:relative;margin:16px 0 8px;padding:22px 22px 14px;border-radius:30px;color:#fff;background:var(--brand);overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 24px 44px -22px rgba(36,89,232,.6)}
+.hero .swoosh{position:absolute;right:-30%;top:-40%;width:110%;opacity:.08;pointer-events:none}
+.hero .ht{position:relative;max-width:64%}
+.hero .hg{font-size:.86rem;color:rgba(255,255,255,.82);margin:0}
+.hero .hd{font-size:1.32rem;font-weight:700;letter-spacing:-.04em;margin:4px 0 0;line-height:1.35}
+.hero .pill{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:7px 14px;border-radius:999px;font-size:.82rem;font-weight:700;color:var(--blue);background:#fff;box-shadow:0 8px 16px -10px rgba(10,30,120,.5)}
+.hero .masc{position:absolute;right:10px;top:12px;width:98px;height:auto;animation:float 5s ease-in-out infinite;filter:drop-shadow(0 12px 14px rgba(10,30,120,.3))}
+.hero svg.arc{position:relative;display:block;width:100%;height:auto;margin-top:10px;overflow:visible}
+svg.arc{display:block;width:100%;height:auto;overflow:visible}
+svg.arc .aline{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s .15s var(--ease) forwards}
+svg.arc .afill{opacity:0;animation:fadein 1.2s .7s var(--ease) forwards}
+svg.arc .am,svg.arc .anow{opacity:0;animation:fadein .6s var(--ease) forwards}
+svg.arc .anow{animation-delay:1.2s}
+@keyframes draw{to{stroke-dashoffset:0}}
+#app.still svg.arc .aline{animation:none;stroke-dashoffset:0}
+#app.still svg.arc .afill,#app.still svg.arc .am,#app.still svg.arc .anow{animation:none;opacity:1}
+
+/* 화면 전환 · 시트 · 눌림 */
+#overlay.on{animation:fadein .35s var(--ease) both}
+#overlay.on .sheet{animation:sheetUp .6s var(--ease) both}
+#overlay.closing{animation:fadeout .32s var(--ease) both}
+#overlay.closing .sheet{animation:sheetDown .32s var(--ease) both}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes sheetDown{to{transform:translateY(105%)}}
+@keyframes fadeout{to{opacity:0}}
+#toast.on{animation:toastIn .5s var(--ease) both}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,14px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
+.show.on{animation:rise .5s var(--ease) both}
+.btn,.opt,.hbtn,.tab,.listen{transition:transform .35s var(--ease),box-shadow .25s,background .25s,color .25s}
+.btn:active,.opt:active,.hbtn:active,.listen:active{transform:scale(.97)}
+.tabs .wrap{position:relative}
+.tabind{position:absolute;top:6px;left:0;height:calc(100% - 12px);border-radius:17px;background:#fff;box-shadow:var(--pill);transition:transform .55s var(--ease),width .55s var(--ease);pointer-events:none;z-index:0}
+.tab{z-index:1}
+.tab[aria-selected="true"]{background:transparent!important;box-shadow:none!important}
+.tab[aria-selected="true"] svg.i{animation:tabPop .5s var(--ease)}
+@keyframes tabPop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:none}}
+body.booting .top,body.booting #app,body.booting .tabs{opacity:0}
+body.booting #intro *{animation-play-state:paused!important}
+.top,#app,.tabs{transition:opacity .8s var(--ease)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
-<body>
-<div id="splash" aria-hidden="true"><div class="in"><div class="sm"><svg class="i" viewBox="0 0 24 24"><path d="M7.5 3.5c-2.3 0-4 1.8-4 4.1 0 1.9.9 3.2 1.5 5 .7 2.1.8 4.5 1.6 6.6.4 1 1.5 1 1.8 0 .6-1.9.8-4.7 2-4.7h3.2c1.2 0 1.4 2.8 2 4.7.3 1 1.4 1 1.8 0 .8-2.1.9-4.5 1.6-6.6.6-1.8 1.5-3.1 1.5-5 0-2.3-1.7-4.1-4-4.1-1.8 0-2.6.9-4.5.9s-2.7-.9-4.5-.9z"/></svg></div><div><b>덴티체크</b><small id="splashSub">수술 후 회복 확인</small></div></div></div>
+<body class="booting">
+<div id="splash" aria-hidden="true"><svg class="swoosh" viewBox="0 0 400 300" fill="none" aria-hidden="true"><path d="M10 250C90 250 110 70 200 70S300 230 390 40" stroke="#fff" stroke-width="46" stroke-linecap="round"/></svg><div class="ai"><img src="img/logo-mark.png" alt=""></div><b>덴티체크</b><small id="splashSub">수술 후 회복 관리 앱</small><div class="ld"><svg class="ring" viewBox="0 0 34 34"><circle class="tr" cx="17" cy="17" r="14"/><circle class="hd" cx="17" cy="17" r="14"/></svg><small id="splashMsg">준비하고 있어요</small></div></div>
 <div id="intro" role="dialog" aria-modal="true" aria-label="덴티체크 소개"></div>
 <div class="bg" aria-hidden="true"></div>
 <header class="top">
   <div class="bar glass">
     <div class="brand">
-      <div class="mark" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M7.5 3.5c-2.3 0-4 1.8-4 4.1 0 1.9.9 3.2 1.5 5 .7 2.1.8 4.5 1.6 6.6.4 1 1.5 1 1.8 0 .6-1.9.8-4.7 2-4.7h3.2c1.2 0 1.4 2.8 2 4.7.3 1 1.4 1 1.8 0 .8-2.1.9-4.5 1.6-6.6.6-1.8 1.5-3.1 1.5-5 0-2.3-1.7-4.1-4-4.1-1.8 0-2.6.9-4.5.9s-2.7-.9-4.5-.9z"/></svg></div>
+      <div class="mark" aria-hidden="true"><img src="img/logo-mark.png" alt=""></div>
       <div style="min-width:0"><b>덴티체크</b><small id="hdrSub">수술 후 회복 확인</small></div>
     </div>
     <button class="hbtn" id="btnBig" data-act="big" aria-pressed="false" aria-label="돋보기: 글씨 크게 보기"><svg class="i" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M8 10.5h5M10.5 8v5"/></svg><span>돋보기</span></button>
@@ -404,7 +454,7 @@ html.big .tab{font-size:.7rem;white-space:nowrap;padding:0 2px}
 <main class="wrap" id="app" aria-live="polite"></main>
 
 <nav class="tabs" aria-label="화면 선택">
-  <div class="wrap glass" role="tablist">
+  <div class="wrap glass" role="tablist"><i class="tabind" aria-hidden="true"></i>
     <button class="tab" id="tabRecover" role="tab" data-act="tab" data-tab="recover" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l2.2-5 4.2 10 2.2-5H21"/></svg><span>회복 확인</span></button>
     <button class="tab" id="tabLog" role="tab" data-act="tab" data-tab="log" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>내 기록</span></button>
     <button class="tab" id="tabMsg" role="tab" data-act="tab" data-tab="msg" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg><span>메시지<i class="tb hidden" id="msgBadge"></i></span></button>
@@ -812,6 +862,7 @@ function render(){
   const app=$('#app');
   app.innerHTML = S.tab==='card' ? renderCard() : S.tab==='log' ? renderLog() : S.tab==='msg' ? renderMsg() : S.tab==='clinic' ? renderClinic() : renderRecover();
   if(S.tab==='card') afterCard();
+  animView();
   if(S.tab==='msg'){ const b=$('#bubs'); if(b) setTimeout(()=>{ b.lastElementChild&&b.lastElementChild.scrollIntoView({block:'nearest'}); },0); markClinicRead(); }
 }
 function disclaimer(){
@@ -861,7 +912,7 @@ function openConnect(){
 }
 function renderSetup(){
   const q=SETUP_Q[S.setup.q], cur=S.setup[q.k];
-  let h=(S.setup.q===0?'<div class="hero glass"><p class="hg">'+(S.clinic&&S.clinic.clinicName?esc(S.clinic.clinicName)+'에서 함께 확인해요':'오늘도 함께 확인해요')+'</p><p class="hd">세 가지만 알려 주시면<br>오늘 지킬 것을 알려 드려요</p>'+arcSvg(null,{h:52,marks:[0,7/14,1],labels:['수술한 날','1주','2주']})+'</div>':'')+'<div class="prog" aria-hidden="true">'+SETUP_Q.map((x,i)=>'<i class="'+(i<=S.setup.q?'on':'')+'"></i>').join('')+'</div>';
+  let h=(S.setup.q===0?heroSetup():'')+'<div class="prog" aria-hidden="true">'+SETUP_Q.map((x,i)=>'<i class="'+(i<=S.setup.q?'on':'')+'"></i>').join('')+'</div>';
   h+='<div class="headrow" style="align-items:center"><div class="eyebrow">질문 '+(S.setup.q+1)+' / 3</div><button class="listen" data-act="speakStep">'+ic('speaker')+'다시 듣기</button></div><h1>'+esc(q.t)+'</h1>'+(q.s?'<p class="sub">'+esc(q.s)+'</p>':'');
   h+='<div class="glass panel"><div class="opts">'+q.o.map(([v,l])=>{
     const on=q.multi?cur.includes(v):String(cur)===String(v);
@@ -1317,7 +1368,8 @@ function openConsent(){
   $('#overlay').classList.add('on');
   speak('건강정보 수집 이용 동의 화면입니다. 회복 기록을 병원에 보내려면 동의가 필요해요. 동의하지 않으셔도 회복 안내는 보실 수 있어요.');
 }
-function closeOverlay(){ $('#overlay').classList.remove('on'); $('#overlay').innerHTML=''; }
+function closeOverlay(){ const o=$('#overlay'), sh=o.firstElementChild; if(!o.classList.contains('on')||!sh||matchMedia('(prefers-reduced-motion:reduce)').matches){ o.classList.remove('on','closing'); o.innerHTML=''; return; }
+  o.classList.add('closing'); setTimeout(()=>{ if(o.firstElementChild===sh){ o.classList.remove('on','closing'); o.innerHTML=''; } else o.classList.remove('closing'); },300); }
 
 /* ---------- 단계 이동 · 검증 ---------- */
 function stepSpeech(){
@@ -1447,7 +1499,7 @@ const ACT = {
   saveImg(){ saveImage(); },
   photoPick(){ $('#photoInput').click(); },
   photoRemove(){ S.r.photo=null; render(); },
-  introGo(){ $('#intro').classList.remove('on'); $('#intro').innerHTML=''; openConsent(); },
+  introGo(){ const it=$('#intro'); it.classList.add('leave'); setTimeout(openConsent,180); setTimeout(()=>{ it.classList.remove('on','leave'); it.innerHTML=''; },520); },
   consentOpen(t,e){ if(e) e.preventDefault(); openConsent(); },
   consentAgree(){ if(!$('#consentChk').checked){ toast('동의 체크 칸을 눌러 주세요'); speak('동의 체크 칸을 눌러 주세요'); return; }
     S.consent={agreed:true,at:new Date().toISOString()}; LS.set('denticheck.patient.consent',S.consent); closeOverlay(); render(); speak(stepSpeech()); },
@@ -1481,41 +1533,64 @@ $('#photoInput').addEventListener('change',async e=>{ const f=e.target.files&&e.
 
 /* ---------- 회복 곡선 · 소개 · 스플래시 ---------- */
 function arcSvg(t,opt){
-  opt=opt||{}; const W=320,H=opt.h||96, P=[[8,H-12],[120,H-12],[150,22],[312,14]];
+  opt=opt||{}; const W=320,H=opt.h||96, P=[[8,H-12],[120,H-12],[150,22],[312,14]], lt=!!opt.light;
+  const C=lt?'#FFFFFF':'#3B71FE', LBL=lt?'rgba(255,255,255,.78)':'#626A82', DOT=lt?'rgba(255,255,255,.55)':'#9DB7FF';
   const bz=u=>{const a=1-u; return [0,1].map(k=>a*a*a*P[0][k]+3*a*a*u*P[1][k]+3*a*u*u*P[2][k]+u*u*u*P[3][k]);};
   const pt=f=>{ const tx=P[0][0]+(P[3][0]-P[0][0])*f; let lo=0,hi=1; for(let i=0;i<30;i++){ const m=(lo+hi)/2; if(bz(m)[0]<tx) lo=m; else hi=m; } return bz((lo+hi)/2); };
   const d='M'+P[0]+' C'+P[1]+' '+P[2]+' '+P[3];
   const L=opt.labels||[], VH=H+(L.length?22:0);
-  const marks=(opt.marks||[]).map((u,i)=>{const q=pt(u); return '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="3" fill="#fff" stroke="#9DB7FF" stroke-width="1.4"/>'+
-    (L[i]?'<text x="'+Math.min(304,Math.max(14,q[0])).toFixed(1)+'" y="'+(H+16)+'" text-anchor="'+(q[0]<30?'start':q[0]>290?'end':'middle')+'" font-size="11" fill="#626A82">'+L[i]+'</text>':'');}).join('');
+  const marks=(opt.marks||[]).map((u,i)=>{const q=pt(u); return '<circle class="am" style="animation-delay:'+(.3+u*1.1).toFixed(2)+'s" cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="3" fill="'+(lt?'#3170FA':'#fff')+'" stroke="'+DOT+'" stroke-width="1.4"/>'+
+    (L[i]?'<text x="'+Math.min(304,Math.max(14,q[0])).toFixed(1)+'" y="'+(H+16)+'" text-anchor="'+(q[0]<30?'start':q[0]>290?'end':'middle')+'" font-size="11" fill="'+LBL+'">'+L[i]+'</text>':'');}).join('');
   let now=''; if(t!=null){ const q=pt(Math.max(0,Math.min(1,t)));
-    now='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="11" fill="#3B71FE" fill-opacity=".12"/><circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="5.5" fill="#3B71FE" stroke="#fff" stroke-width="2"/>'; }
+    now='<g class="anow"><circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="12" fill="'+C+'" fill-opacity=".22"><animate attributeName="r" values="9;14;9" dur="3.2s" repeatCount="indefinite"/></circle><circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="5.5" fill="'+(lt?'#fff':'#3B71FE')+'" stroke="'+(lt?'#3170FA':'#fff')+'" stroke-width="2"/></g>'; }
   const id='ag'+Math.random().toString(36).slice(2,7);
-  return '<svg class="arc" viewBox="0 0 '+W+' '+VH+'" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" x2="1"><stop offset="0" stop-color="#3B71FE" stop-opacity=".25"/><stop offset="1" stop-color="#3B71FE"/></linearGradient>'+
-    '<linearGradient id="'+id+'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B71FE" stop-opacity=".12"/><stop offset="1" stop-color="#3B71FE" stop-opacity="0"/></linearGradient></defs>'+
-    '<path d="'+d+' L312,'+H+' L8,'+H+' Z" fill="url(#'+id+'f)"/>'+
-    '<path d="'+d+'" fill="none" stroke="url(#'+id+')" stroke-width="2.2" stroke-linecap="round"/>'+marks+now+'</svg>';
+  return '<svg class="arc" viewBox="0 0 '+W+' '+VH+'" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" x2="1"><stop offset="0" stop-color="'+C+'" stop-opacity=".3"/><stop offset="1" stop-color="'+C+'"/></linearGradient>'+
+    '<linearGradient id="'+id+'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+C+'" stop-opacity="'+(lt?'.18':'.12')+'"/><stop offset="1" stop-color="'+C+'" stop-opacity="0"/></linearGradient></defs>'+
+    '<path class="afill" d="'+d+' L312,'+H+' L8,'+H+' Z" fill="url(#'+id+'f)"/>'+
+    '<path class="aline" pathLength="1" d="'+d+'" fill="none" stroke="url(#'+id+')" stroke-width="2.4" stroke-linecap="round"/>'+marks+now+'</svg>';
 }
 function heroToday(){
   const d=curDay(), p=S.patient||{}, cn=S.clinic&&S.clinic.clinicName;
-  const nm=S.mode==='linked'&&p.name?esc(p.name)+'님 · ':'';
-  const msg=d<=0?'오늘은 푹 쉬는 날이에요':d<=2?'붓기가 가장 큰 시기예요':d<=7?'조금씩 편해지고 있어요':'거의 다 왔어요';
-  return '<div class="hero glass"><p class="hg">'+nm+(cn?esc(cn):'오늘의 회복')+'</p>'+
-    '<p class="hd">'+msg+'</p>'+
-    arcSvg(Math.min(d,14)/14,{h:58,marks:[0,7/14,1],labels:['수술한 날','1주','2주']})+'</div>';
+  const nm=S.mode==='linked'&&p.name?esc(p.name)+'님':'오늘의 회복';
+  const msg=d<=0?'오늘은 푹<br>쉬는 날이에요':d<=2?'붓기가 가장<br>큰 시기예요':d<=7?'조금씩 편해지고<br>있어요':'거의 다<br>나아가고 있어요';
+  return '<div class="hero">'+SWOOSH+'<img class="masc" src="img/mascot.png" alt=""><div class="ht"><p class="hg">'+nm+(cn?' · '+esc(cn):'')+'</p>'+
+    '<p class="hd">'+msg+'</p><span class="pill">'+ic('cal')+(d<=0?'수술한 날':'수술 후 '+d+'일째')+'</span></div>'+
+    arcSvg(Math.min(d,14)/14,{h:54,light:true,marks:[0,7/14,1],labels:['수술한 날','1주','2주']})+'</div>';
 }
+function heroSetup(){
+  const cn=S.clinic&&S.clinic.clinicName;
+  return '<div class="hero">'+SWOOSH+'<img class="masc" src="img/mascot.png" alt=""><div class="ht"><p class="hg">'+(cn?esc(cn):'반가워요')+'</p>'+
+    '<p class="hd">세 가지만 알려 주시면<br>오늘 지킬 것을<br>알려 드려요</p></div></div>';
+}
+const SWOOSH='<svg class="swoosh" viewBox="0 0 400 300" fill="none" aria-hidden="true"><path d="M10 250C90 250 110 70 200 70S300 230 390 40" stroke="#fff" stroke-width="46" stroke-linecap="round"/></svg>';
 function openIntro(){
   const cn=S.clinic&&S.clinic.clinicName;
-  $('#intro').innerHTML='<div class="iw"><div class="ib"><div class="mark" aria-hidden="true">'+ic('tooth')+'</div>덴티체크'+(cn?'<span>'+esc(cn)+'</span>':'')+'</div>'+
-    '<div class="arcard glass"><span class="chip">'+ic('pulse')+'회복 기록</span>'+arcSvg(null,{h:120,marks:[0,3/14,7/14,1],labels:['수술일','3일','1주','2주']})+'</div>'+
-    '<h1>수술 후 회복,<br>혼자 짐작하지 마세요</h1><p class="lead">하루 1분이면 돼요. 오늘 상태를 보내면 담당 병원에서 직접 확인해요.</p>'+
+  $('#intro').innerHTML='<div class="iw"><div class="top">'+SWOOSH.replace('swoosh','swoosh')+'<div class="ib"><div class="mark" aria-hidden="true"><img src="img/logo-mark.png" alt=""></div>덴티체크'+(cn?'<span>'+esc(cn)+'</span>':'')+'</div>'+
+    '<div class="stage"><img src="img/mascot.png" alt=""></div>'+arcSvg(null,{h:70,light:true,marks:[0,3/14,7/14,1],labels:['수술일','3일','1주','2주']})+'</div>'+
+    '<div class="body"><h1>수술 후 회복,<br>혼자 짐작하지 마세요</h1><p class="lead">하루 1분이면 돼요. 오늘 상태를 보내면 담당 병원에서 직접 확인해요.</p>'+
     '<ul class="ilist">'+
       '<li><span class="ii">'+ic('cal')+'</span><span><b>날짜에 맞춘 안내</b><small>수술 후 며칠째인지에 따라 오늘 지킬 것을 알려 드려요</small></span></li>'+
       '<li><span class="ii">'+ic('send')+'</span><span><b>병원으로 바로 전달</b><small>붓기, 통증, 사진을 보내면 의료진이 확인하고 필요하면 연락드려요</small></span></li>'+
       '<li><span class="ii">'+ic('shield')+'</span><span><b>내 임플란트 카드</b><small>어떤 임플란트를 심었는지 폰에 보관하고 다른 병원에도 보여 줄 수 있어요</small></span></li>'+
-    '</ul><div class="go"><button class="btn dark block" data-act="introGo">시작하기</button><p>이 앱은 진단이나 처방을 하지 않아요</p></div></div>';
+    '</ul></div><div class="go"><button class="btn dark block" data-act="introGo">시작하기</button><p>이 앱은 진단이나 처방을 하지 않아요</p></div></div>';
   $('#intro').classList.add('on'); speak('덴티체크입니다. 시작하기를 눌러 주세요.');
 }
+/* 화면 전환: 같은 화면이 다시 그려질 때는 가만히, 다른 화면으로 넘어갈 때만 부드럽게 */
+const TAB_ORDER=['recover','log','msg','card','clinic']; let _vk=null, _vt=null, _vs=0;
+function viewKey(){ return [S.tab,S.step,S.done?1:0,S.setup&&S.setup.q,S.setupDone?1:0,S.mode,S.patient?1:0,S.loading?1:0,S.loadError?1:0].join('|'); }
+function animView(){
+  const k=viewKey(), app=$('#app'); if(!app) return;
+  app.classList.toggle('still',_vk!==null&&k===_vk);
+  if(_vk!==null && k!==_vk && !document.body.classList.contains('booting') && app.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches){
+    const ti=TAB_ORDER.indexOf(S.tab), st=S.done?9:(S.setupDone||S.mode!=='direct'?S.step:0)+(S.setup?S.setup.q/10:0);
+    let dir=0; if(ti!==_vt) dir=ti>_vt?1:-1; else if(st!==_vs) dir=st>_vs?1:-1;
+    app.animate(dir?[{opacity:0,transform:'translateX('+(dir*34)+'px)'},{opacity:1,transform:'none'}]:[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:dir?560:620,easing:'cubic-bezier(.22,1,.36,1)'});
+  }
+  _vk=k; _vt=TAB_ORDER.indexOf(S.tab); _vs=S.done?9:(S.setupDone||S.mode!=='direct'?S.step:0)+(S.setup?S.setup.q/10:0);
+  moveTabInd();
+}
+function moveTabInd(){ const ind=$('.tabind'), on=$('.tab[aria-selected="true"]'); if(!ind||!on) return; ind.style.width=on.offsetWidth+'px'; ind.style.transform='translateX('+on.offsetLeft+'px)'; }
+window.addEventListener('resize',()=>{ const ind=$('.tabind'); if(ind){ ind.style.transition='none'; moveTabInd(); ind.offsetWidth; ind.style.transition=''; } });
 
 /* ---------- 시작 ---------- */
 (function init(){
@@ -1529,8 +1604,13 @@ function openIntro(){
   setInterval(()=>{ if(!document.hidden) loadMsgs(); },20000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ loadMsgs(); if(S.tab==='msg') markClinicRead(); } });
   window.dcTab=t=>{ if(['recover','log','msg','card','clinic'].includes(t)){ S.tab=t; render(); window.scrollTo(0,0); if(t==='msg') loadMsgs(); } };
-  const _sp=$('#splash'); if(_sp){ setTimeout(()=>{ _sp.classList.add('out'); setTimeout(()=>_sp.remove(),600); }, S.consent?650:900); }
+  const _first=!LS.get('denticheck.patient.booted',false); LS.set('denticheck.patient.booted',true);
   if(!S.consent) openIntro();
+  const _sp=$('#splash'), _t0=Date.now(), _min=_first?2400:1100;
+  const _done=()=>{ document.body.classList.remove('booting'); const m=document.querySelector('meta[name=theme-color]'); if(m) m.content='#F2F3FA';
+    if(_sp){ _sp.classList.add('out'); setTimeout(()=>_sp.remove(),900); } requestAnimationFrame(moveTabInd); };
+  (function _wait(){ const el=Date.now()-_t0; if(el>=_min && (!S.loading||el>4500)) _done(); else setTimeout(_wait,120); })();
+  if(_first&&$('#splashMsg')) setTimeout(()=>{ const m=$('#splashMsg'); if(m) m.textContent='처음 한 번만 잠시 기다려 주세요'; },1100);
   const pend=LS.get('denticheck.patient.pending',null);
   if(pend&&pend.code&&pend.code===S.code) setTimeout(()=>toast('보내지 못한 기록이 있어요. 회복 확인 후 다시 보내 주세요'),1500);
   if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js').catch(()=>{});

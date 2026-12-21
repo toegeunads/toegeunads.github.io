@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=1280">
-<meta name="theme-color" content="#EEF2F7">
+<meta name="theme-color" content="#3170FA">
 <meta name="description" content="덴티체크 병원 관리 OS - 수술 후 환자 경과 관리와 임플란트 카드 발급">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -361,9 +361,47 @@ body.gating .dlg{box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(50,60,120,.05),0 5
 .gate-foot span{display:inline-flex;align-items:center;gap:8px}
 .gate-foot svg{width:16px;height:16px;color:var(--blue)}
 @media (max-width:1280px){.gate-copy h1{font-size:38px}}
+
+/* ===== 브랜드 · 움직임 ===== */
+:root{--brand:linear-gradient(155deg,#4F8BFF 0%,#3170FA 52%,#2459E8 100%);--ease:cubic-bezier(.22,1,.36,1);--ease-io:cubic-bezier(.65,0,.35,1)}
+#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--brand);overflow:hidden;transition:opacity .8s var(--ease),transform 1s var(--ease),visibility .8s}
+#splash.out{opacity:0;transform:scale(1.04);visibility:hidden}
+#splash .swoosh{position:absolute;left:-10%;bottom:-30%;width:120%;opacity:.08}
+#splash .ai{width:104px;height:104px;border-radius:32px;background:#fff;display:grid;place-items:center;box-shadow:0 30px 60px -20px rgba(10,30,120,.55);animation:rise 1s var(--ease) both}
+#splash .ai img{width:64px}
+#splash b{margin-top:24px;font-size:30px;color:#fff;letter-spacing:-.045em;animation:rise 1s .12s var(--ease) both}
+#splash small{margin-top:4px;font-size:14px;color:rgba(255,255,255,.78);animation:rise 1s .2s var(--ease) both}
+#splash .ld{position:absolute;bottom:14vh;animation:fadein 1.2s .5s var(--ease) both}
+.ring{width:36px;height:36px}.ring circle{fill:none;stroke-width:2.4;stroke-linecap:round}.ring .tr{stroke:rgba(255,255,255,.18)}
+.ring .hd{stroke:#fff;stroke-dasharray:22 88;transform-origin:50% 50%;animation:ringSpin 2.4s var(--ease-io) infinite,ringDash 2.4s var(--ease-io) infinite}
+@keyframes ringSpin{to{transform:rotate(720deg)}}
+@keyframes ringDash{0%,100%{stroke-dasharray:14 88}50%{stroke-dasharray:52 88}}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes dlgIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes dlgSide{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+.logo .mk,.gate-logo .mk{background:#fff!important;border:1px solid #fff!important;border-radius:14px!important;box-shadow:0 1px 2px rgba(50,60,120,.06),0 8px 18px -10px rgba(49,112,250,.45)!important}
+.logo .mk img,.gate-logo .mk img{width:62%;height:auto}
+.modal.on{animation:fadein .35s var(--ease) both}
+.modal.on .dlg{animation:dlgIn .55s var(--ease) both}
+body.gating .modal.on .dlg{animation:dlgSide .8s .15s var(--ease) both}
+body.gating .gate-copy h1{animation:rise 1s .1s var(--ease) both}
+body.gating .gate-copy p{animation:rise 1s .2s var(--ease) both}
+body.gating .gf{animation:rise 1s var(--ease) both}
+body.gating .gf:nth-child(1){animation-delay:.35s}body.gating .gf:nth-child(2){animation-delay:.45s}body.gating .gf:nth-child(3){animation-delay:.55s}
+.gate-masc{position:absolute;right:6%;bottom:16%;width:170px;height:auto;filter:drop-shadow(0 24px 26px rgba(49,112,250,.22));animation:rise 1s .6s var(--ease) both,float 5.5s 1.6s ease-in-out infinite;pointer-events:none}
+@media (max-width:1340px){.gate-masc{width:130px;right:3%}}
+.nav button,.nav a,.btn,.item{transition:background .3s var(--ease),box-shadow .3s var(--ease),color .3s,transform .35s var(--ease)}
+.btn:active{transform:scale(.97)}
+#toast.on{animation:toastIn .5s var(--ease) both}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+body.booting #gate *,body.booting .modal,body.booting .dlg{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
-<body>
+<body class="booting">
+<div id="splash" aria-hidden="true"><svg class="swoosh" viewBox="0 0 400 300" fill="none" aria-hidden="true"><path d="M10 250C90 250 110 70 200 70S300 230 390 40" stroke="#fff" stroke-width="46" stroke-linecap="round"/></svg><div class="ai"><img src="img/logo-mark.png" alt=""></div><b>덴티체크</b><small>병원 관리 OS</small><div class="ld"><svg class="ring" viewBox="0 0 34 34"><circle class="tr" cx="17" cy="17" r="14"/><circle class="hd" cx="17" cy="17" r="14"/></svg></div></div>
 <div id="gate" aria-hidden="true">
   <section class="gate-l">
     <div class="gate-arc"><svg viewBox="0 0 900 400" preserveAspectRatio="none" fill="none">
@@ -372,7 +410,7 @@ body.gating .dlg{box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(50,60,120,.05),0 5
       <path d="M-20 384 C 200 384, 300 200, 500 178 S 780 128, 920 104" stroke="#3B71FE" stroke-opacity=".08" stroke-width="1"/>
       <path d="M-20 400 C 220 400, 340 250, 530 232 S 800 180, 920 160" stroke="#3B71FE" stroke-opacity=".05" stroke-width="1"/>
     </svg></div>
-    <div class="gate-logo"><div class="mk"><svg class="i" viewBox="0 0 24 24"><path d="M7.5 3.5c-2.3 0-4 1.8-4 4.1 0 1.9.9 3.2 1.5 5 .7 2.1.8 4.5 1.6 6.6.4 1 1.5 1 1.8 0 .6-1.9.8-4.7 2-4.7h3.2c1.2 0 1.4 2.8 2 4.7.3 1 1.4 1 1.8 0 .8-2.1.9-4.5 1.6-6.6.6-1.8 1.5-3.1 1.5-5 0-2.3-1.7-4.1-4-4.1-1.8 0-2.6.9-4.5.9s-2.7-.9-4.5-.9z"/></svg></div><b>덴티체크</b><span>병원 관리 OS</span></div>
+    <div class="gate-logo"><div class="mk"><img src="img/logo-mark.png" alt=""></div><b>덴티체크</b><span>병원 관리 OS</span></div>
     <div class="gate-copy">
       <h1>수술 다음 날 환자의 상태를<br>진료 시작 전에 먼저 봅니다</h1>
       <p>환자가 휴대폰으로 보낸 회복 기록이 바로 들어오고, 먼저 확인할 순서대로 정리됩니다. 임플란트 카드 발급과 정기검진 관리도 한 화면에서 합니다.</p>
@@ -382,6 +420,7 @@ body.gating .dlg{box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(50,60,120,.05),0 5
         <div class="gf"><div class="av">박</div><div class="tx"><b>박○○ 환자 · 수술 2일째</b><small>통증 2점 · 약 잘 먹고 있어요</small></div><span class="st g">정상</span><time>07:31</time></div>
       </div>
     </div>
+    <img class="gate-masc" src="img/mascot.png" alt="">
     <div class="gate-foot">
       <span><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l2.2-5 4.2 10 2.2-5H21"/></svg>실시간 회복 기록</span>
       <span><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>임플란트 카드 · QR</span>
@@ -392,7 +431,7 @@ body.gating .dlg{box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(50,60,120,.05),0 5
 <div id="alertbar" role="alert"></div>
 <div class="shell">
   <aside class="side">
-    <div class="logo"><div class="mk"><svg class="i" viewBox="0 0 24 24"><path d="M7.5 3.5c-2.3 0-4 1.8-4 4.1 0 1.9.9 3.2 1.5 5 .7 2.1.8 4.5 1.6 6.6.4 1 1.5 1 1.8 0 .6-1.9.8-4.7 2-4.7h3.2c1.2 0 1.4 2.8 2 4.7.3 1 1.4 1 1.8 0 .8-2.1.9-4.5 1.6-6.6.6-1.8 1.5-3.1 1.5-5 0-2.3-1.7-4.1-4-4.1-1.8 0-2.6.9-4.5.9s-2.7-.9-4.5-.9z"/></svg></div><div><b>덴티체크</b><small>병원 관리 OS</small></div></div>
+    <div class="logo"><div class="mk"><img src="img/logo-mark.png" alt=""></div><div><b>덴티체크</b><small>병원 관리 OS</small></div></div>
     <nav class="nav" id="nav"></nav>
     <div class="foot">이 시스템은 의학적 진단이나 처방을 자동으로 내리지 않습니다. 자동 분류는 담당 의료진의 경과 확인 우선순위를 돕는 참고 정보이며, 최종 판단과 안내는 의료진이 합니다.</div>
   </aside>
@@ -854,7 +893,8 @@ function updateTop(){
 }
 function go(p){
   if(ST.page==='cards'&&p!=='cards') stopScan();
-  ST.page=p; renderNav(); renderPage(); $('#content').scrollTop=0;
+  const ch=ST.page!==p; ST.page=p; renderNav(); renderPage(); $('#content').scrollTop=0;
+  const c=$('#content'); if(ch&&c.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches) c.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:560,easing:'cubic-bezier(.22,1,.36,1)'});
 }
 function renderPage(){
   const c=$('#content');
@@ -1535,6 +1575,8 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWo
 if(CFG&&CFG.code&&!CODE_RE.test(CFG.code)){LS.del('denticheck.config');CFG=null;}
 if(CFG&&Auth.ok()){start();}
 else{if(CFG&&CFG.code)LS.set('denticheck.lastCode',CFG.code);CFG=null;LS.del('denticheck.config');renderNav();$('#content').innerHTML='';openSetup();}
+/* 시작 화면 */
+(function(){const _first=!LS.get('denticheck.clinic.booted',false);LS.set('denticheck.clinic.booted',true);const sp=$('#splash');if(!sp){document.body.classList.remove('booting');return;}setTimeout(()=>{document.body.classList.remove('booting');const m=document.querySelector('meta[name=theme-color]');if(m)m.content='#EEF2F7';sp.classList.add('out');setTimeout(()=>sp.remove(),1000);},_first?2200:1000);})();
 /* 로그인 화면: Enter로 바로 진행 */
 $('#dlg').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const pane=e.target.closest('.pane');if(!pane)return;const b=pane.querySelector('.btn.block');if(b){e.preventDefault();b.click();}});
 $('#dlg').addEventListener('input',e=>{if(e.target.classList.contains('code-in'))e.target.value=e.target.value.toUpperCase();});
