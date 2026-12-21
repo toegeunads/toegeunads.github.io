@@ -546,6 +546,21 @@ h1.ezq{font-size:1.6rem;line-height:1.38;letter-spacing:-.04em;margin:20px 0 8px
 .opt.tog b{display:block}
 .opt.tog small{display:block;font-weight:400;font-size:.82rem;opacity:.8;margin-top:2px;line-height:1.4}
 .hbtn{white-space:nowrap}
+
+.lo{text-align:center}
+.lo .sub{text-align:left}
+.lo-ic{width:64px;height:64px;margin:4px auto 10px;border-radius:50%;display:grid;place-items:center;background:#FDE8EC;color:#D61F45}
+.lo-ic svg.i{width:30px;height:30px}
+.lo-ic.ok{background:#E7F7EF;color:#05603F}
+.lo h1{font-size:1.4rem}
+.lo-count{position:relative;width:96px;height:96px;margin:6px auto 8px}
+.lo-count svg{width:100%;height:100%;transform:rotate(-90deg)}
+.lo-count circle{fill:none;stroke-width:6;stroke-linecap:round}
+.lo-count .t{stroke:rgba(214,31,69,.12)}
+.lo-count .p{stroke:#D61F45;stroke-dasharray:1;stroke-dashoffset:0}
+.lo-count b{position:absolute;inset:0;display:grid;place-items:center;font-size:2rem;color:#D61F45;font-variant-numeric:tabular-nums}
+.btn.rose{color:#BE123C}
+.lo-btn{margin:4px 0 14px;border:1.5px solid rgba(225,29,72,.25)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -1488,7 +1503,7 @@ function openConsent(){
   $('#overlay').classList.add('on');
   speak('건강정보 수집 이용 동의 화면입니다. 회복 기록을 병원에 보내려면 동의가 필요해요. 동의하지 않으셔도 회복 안내는 보실 수 있어요.');
 }
-function closeOverlay(){ const o=$('#overlay'), sh=o.firstElementChild; if(!o.classList.contains('on')||!sh||matchMedia('(prefers-reduced-motion:reduce)').matches){ o.classList.remove('on','closing'); o.innerHTML=''; return; }
+function closeOverlay(){ if(typeof LO!=='undefined'&&LO){ clearInterval(LO); LO=null; } const o=$('#overlay'), sh=o.firstElementChild; if(!o.classList.contains('on')||!sh||matchMedia('(prefers-reduced-motion:reduce)').matches){ o.classList.remove('on','closing'); o.innerHTML=''; return; }
   o.classList.add('closing'); setTimeout(()=>{ if(o.firstElementChild===sh){ o.classList.remove('on','closing'); o.innerHTML=''; } else o.classList.remove('closing'); },300); }
 
 /* ---------- 단계 이동 · 검증 ---------- */
@@ -1984,7 +1999,8 @@ function renderSettings(){
   if(linkedOk()) h+=guardianPanel();
   h+=(S.mode==='linked'&&S.pid)?idPanel('병원 연결 정보'):'<div class="glass panel"><h2 class="mt0">병원 연결</h2><p class="sub" style="font-size:.86rem">병원에서 받은 링크가 있으면 눌러 주시고, 없으면 병원코드와 고유번호로 연결할 수 있어요.</p><button class="btn dark block" style="margin-top:12px" data-act="connectOpen">병원코드로 연결하기</button></div>';
   h+='<div class="glass panel"><h2 class="mt0">기타</h2><div class="btns3"><button class="btn block" data-act="consentOpen">개인정보 동의 다시 보기</button><button class="btn block" data-act="introAgain">처음 소개 화면 다시 보기</button></div>'+
-    '<p class="sub center" style="margin-top:14px;font-size:.8rem">덴티체크 환자 앱 · 화면 버전 2026.12.21</p></div>';
+    '<p class="sub center" style="margin-top:14px;font-size:.8rem">덴티체크 환자 앱 · 화면 버전 2026.12.21</p></div>'+
+    (S.mode==='linked'&&S.pid?'<button class="btn block rose lo-btn" data-act="logoutOpen">'+ic('lock')+'로그아웃</button>':'');
   return h+disclaimer();
 }
 Object.assign(ACT,{
@@ -2002,6 +2018,48 @@ Object.assign(ACT,{
   introAgain(){ openIntro(); }
 });
 (function(){ const v=ACT.voice; ACT.voice=function(){ v.apply(this,arguments); if(S.tab==='settings') render(); }; })();
+
+
+/* ---------- 로그아웃 (7초 대기 · 보호자 알림) ---------- */
+let LO=null;
+function logoutOpen(){
+  const g=linkedOk()?guardian():null, cn=(S.clinic&&S.clinic.clinicName)||'병원';
+  $('#overlay').innerHTML='<div class="sheet lo"><div class="grab"></div><div class="lo-ic">'+ic('lock')+'</div><h1>정말 로그아웃하시겠습니까?</h1>'+
+    '<p class="sub">로그아웃하면 이 휴대폰에서 <b>'+esc(cn)+'</b> 연결, 내 임플란트 카드, 메시지 기록이 지워져요. 다시 쓰려면 병원에서 받은 링크를 눌러야 해요.</p>'+
+    (g?'<div class="note" style="margin-top:12px">'+ic('info')+'<span>로그아웃하면 보호자 <b>'+esc(g.name||'')+' '+esc(g.phone)+'</b>님께 알림 문자를 보내요.</span></div>':'')+
+    '<div class="btns3" id="loBtns" style="margin-top:18px"><button class="btn block rose" data-act="logoutStart">'+ic('lock')+'로그아웃</button><button class="btn dark block" data-act="closeOverlay">취소</button></div></div>';
+  $('#overlay').classList.add('on'); speak('정말 로그아웃하시겠습니까? 취소하려면 취소를 눌러 주세요.',true);
+}
+function logoutStart(){
+  const box=$('#loBtns'); if(!box) return; let n=7;
+  box.innerHTML='<div class="lo-count"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" class="t"/><circle cx="40" cy="40" r="34" class="p" pathLength="1"/></svg><b id="loN">7</b></div>'+
+    '<p class="sub center" id="loMsg">7초 뒤에 로그아웃돼요. 멈추려면 취소를 누르세요.</p><button class="btn dark block" data-act="logoutCancel">'+ic('x')+'취소하기</button>';
+  const ring=box.querySelector('.p'); requestAnimationFrame(()=>{ ring.style.transition='stroke-dashoffset 7s linear'; ring.style.strokeDashoffset='1'; });
+  speak('7초 뒤에 로그아웃돼요. 멈추려면 취소를 누르세요.',true);
+  LO=setInterval(()=>{ n--; const e=$('#loN'); if(!e){ clearInterval(LO); LO=null; return; }
+    e.textContent=String(Math.max(n,0)); if(navigator.vibrate) try{ navigator.vibrate(30); }catch(_){}
+    if(n<=0){ clearInterval(LO); LO=null; doLogout(); } },1000);
+}
+function logoutCancel(){ if(LO){ clearInterval(LO); LO=null; } closeOverlay(); toast('로그아웃을 취소했어요'); speak('로그아웃을 취소했어요',true); }
+async function doLogout(){
+  const g=linkedOk()?guardian():null, p=S.patient||{}, c=S.clinic||{}, code=S.code, pid=S.pid;
+  const when=new Date().toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  /* 병원 기록: 환자 메시지로 남김 (병원 OS '환자 메시지'에 보임) */
+  if(linkedOk()) try{ await sendPatientMsg('[알림] '+(p.name||'환자')+'님이 '+when+'에 덴티체크 앱에서 로그아웃했어요.'); }catch(e){}
+  /* 이 휴대폰에서 연결 정보 지우기 */
+  try{ Object.keys(localStorage).filter(k=>k==='denticheck.patient.link'||k==='denticheck.patient.pending'||k==='denticheck.patient.lastSent'||k.indexOf('denticheck.card.')===0||k.indexOf('denticheck.msgs.')===0||k.indexOf('denticheck.hist.')===0||k.indexOf('denticheck.guardian.')===0||k.indexOf('denticheck.care.')===0).forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  if(window.DentiApp){ try{ DentiApp.setReminders('[]'); }catch(e){} try{ DentiApp.setIdentity('','',''); }catch(e){} }
+  try{ history.replaceState(null,'',location.pathname); }catch(e){}
+  Object.assign(S,{mode:'direct',code:'',pid:'',patient:null,clinic:null,msgs:[],hist:[],done:null,step:1,tab:'recover',ezView:'home',setupDone:false,lifeReport:false});
+  S.setup={q:0,day:null,jaw:null,heard:[]}; S.r=Object.assign(S.r,{confirm:false,bleeding:'',swelling:'',pain:0,signs:{},med:'',rules:[],memo:'',photo:null});
+  const sms=g?('sms:'+String(g.phone).replace(/[^0-9+]/g,'')+'?body='+encodeURIComponent('[덴티체크] '+(p.name||'')+'님이 '+when+'에 덴티체크 앱에서 로그아웃했어요.'+(c.clinicName?' 담당 병원: '+c.clinicName+(c.clinicPhone?' '+c.clinicPhone:''):'')+' 본인이 한 것이 아니면 연락해 봐 주세요.')):'';
+  $('#overlay').innerHTML='<div class="sheet lo"><div class="grab"></div><div class="lo-ic ok">'+ic('check')+'</div><h1>로그아웃했어요</h1><p class="sub">이 휴대폰에서 병원 연결을 지웠어요. 병원에도 로그아웃 기록을 남겼어요.</p>'+
+    (sms?'<a class="btn dark block" style="margin-top:16px" id="loSms" href="'+sms+'">'+ic('chat')+'보호자에게 알림 문자 보내기</a><p class="sub center" style="font-size:.8rem;margin-top:8px">문자 앱이 열리면 보내기를 눌러 주세요.</p>':'')+
+    '<button class="btn block" style="margin-top:10px" data-act="closeOverlay">확인</button></div>';
+  render(); speak(sms?'로그아웃했어요. 보호자에게 알림 문자를 보내 주세요.':'로그아웃했어요.',true);
+  if(sms) setTimeout(()=>{ try{ location.href=sms; }catch(e){} },900);
+}
+Object.assign(ACT,{ logoutOpen(){ logoutOpen(); }, logoutStart(){ logoutStart(); }, logoutCancel(){ logoutCancel(); } });
 
 /* ---------- 시작 ---------- */
 (function init(){
