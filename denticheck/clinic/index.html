@@ -258,6 +258,21 @@ pre.code{margin:10px 0 0;padding:16px;border-radius:16px;background:rgba(255,255
 #alertbar{display:none;position:fixed;top:22px;left:50%;transform:translateX(-50%);z-index:40;align-items:center;gap:12px;padding:8px 8px 8px 18px;border-radius:999px;font-weight:700;font-size:13px;color:var(--rose-ink);
   background:linear-gradient(180deg,rgba(255,244,246,.95),rgba(255,255,255,.8)) padding-box,linear-gradient(160deg,#fff,rgba(244,180,194,.6)) border-box;border:1px solid transparent;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--lift)}
 #alertbar.on{display:flex}
+.dlg:has(.auth){width:540px}
+.auth{text-align:left}
+.auth-mk{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff;margin-bottom:22px;background:var(--obs) padding-box,var(--obs-rim) border-box;border:1px solid transparent;box-shadow:var(--obs-lift)}
+.auth-mk svg{width:24px;height:24px}
+.auth h2{font-size:25px}
+.auth-seg{display:flex;margin:22px 0 20px}
+.auth-seg button{flex:1;justify-content:center}
+.auth .pane>label.f,.auth .pane>.grid{margin-bottom:14px}
+.btn.block{width:100%;height:52px;border-radius:16px;font-size:15px;margin-top:8px}
+.linkbtn{display:block;margin:14px auto 0;border:0;background:none;color:var(--sub);font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
+.linkbtn:hover{color:var(--blue-ink)}
+.auth-foot{display:flex;gap:10px;align-items:flex-start;margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--faint);line-height:1.65}
+.auth-foot svg{width:17px;height:17px;flex:none;margin-top:1px}
+.code-big{font-size:40px;font-weight:700;letter-spacing:.1em;margin:20px 0;color:var(--ink)}
+.code-in{text-transform:uppercase;letter-spacing:.08em}
 .hidden{display:none!important}
 #printArea{display:none}
 
@@ -300,6 +315,7 @@ pre.code{margin:10px 0 0;padding:16px;border-radius:16px;background:rgba(255,255
       <span class="chip" id="tbSync" title="마지막 조회">-</span>
       <span class="grow"></span>
       <button class="btn sm" id="tbSound" data-act="toggleSound"></button>
+      <button class="btn sm" data-act="logout" title="로그아웃"><svg class="i" viewBox="0 0 24 24"><path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14M10 16.5 5.5 12 10 7.5M5.5 12H15"/></svg>로그아웃</button>
     </header>
     <main class="content" id="content"></main>
   </div>
@@ -473,6 +489,8 @@ function normSite(s){s=String(s||'').trim().replace(/\s/g,'');if(!s)return '';co
 
 /* ---------- 아이콘 ---------- */
 const IC={
+  lock:'<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7M12 14.5v2.5"/>',
+  logout:'<path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14M10 16.5 5.5 12 10 7.5M5.5 12H15"/>',
   pulse:'<path d="M3 12h4l2.2-5 4.2 10 2.2-5H21"/>',
   userplus:'<circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.8-3.6 3.4-5.6 6.5-5.6s5.7 2 6.5 5.6M18.5 7.5v6M15.5 10.5h6"/>',
   card:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>',
@@ -524,45 +542,89 @@ const ST={page:'monitor',patients:{},reports:{},known:null,unreadNew:new Set(),f
   form:null,cardSel:null,printSel:new Set(),pq:'',delArm:null,stream:null,scanTimer:null,scanned:null,
   sound:LS.get('denticheck.clinic.sound',true)};
 
-/* ---------- 저장소 (덴티체크 서버 REST) ---------- */
-const Store={
-  db(){return SERVER;},
-  base(){return this.db()+'/denticheck/clinics/'+encodeURIComponent(CFG.code);},
-  lk(kind){return 'denticheck.'+CFG.code+'.'+kind;},
-  async all(kind){
-    if(!this.db()) return LS.get(this.lk(kind),{})||{};
-    const r=await fetchT(this.base()+'/'+kind+'.json');
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    return (await r.json())||{};
+/* ---------- 병원 로그인 (Firebase Authentication REST) ----------
+   병원 계정 = 병원코드 + 비밀번호. 내부적으로 {코드}@denticheck.clinic 이메일 계정으로 저장됩니다. */
+const API_KEY='';
+const AUTH_URL='https://identitytoolkit.googleapis.com/v1/accounts:';
+const TOKEN_URL='https://securetoken.googleapis.com/v1/token';
+const Auth={
+  s:LS.get('denticheck.auth',null),
+  email(code){return String(code).toLowerCase()+'@denticheck.clinic';},
+  ok(){return !!(this.s&&this.s.refreshToken&&CFG&&this.s.email===this.email(CFG.code));},
+  save(j,email){this.s={email:email||j.email,idToken:j.idToken||j.id_token,refreshToken:j.refreshToken||j.refresh_token,exp:Date.now()+(Number(j.expiresIn||j.expires_in)||3600)*1000};LS.set('denticheck.auth',this.s);},
+  async call(path,body){
+    if(!API_KEY)throw new Error('API_KEY missing');
+    const r=await fetchT(AUTH_URL+path+'?key='+API_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},15000);
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+    return j;
   },
-  async keys(kind){
-    const r=await fetchT(this.base()+'/'+kind+'.json?shallow=true');
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    return Object.keys((await r.json())||{});
+  async signIn(code,pw){this.save(await this.call('signInWithPassword',{email:this.email(code),password:pw,returnSecureToken:true}),this.email(code));},
+  async signUp(code,pw){this.save(await this.call('signUp',{email:this.email(code),password:pw,returnSecureToken:true}),this.email(code));},
+  async changePw(pw){const em=this.s.email;this.save(await this.call('update',{idToken:await this.token(),password:pw,returnSecureToken:true}),em);},
+  async refresh(){
+    if(!this.s||!this.s.refreshToken)throw new Error('AUTH none');
+    const r=await fetchT(TOKEN_URL+'?key='+API_KEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(this.s.refreshToken)},15000);
+    const j=await r.json().catch(()=>({}));
+    if(r.status>=400&&r.status<500)throw new Error('AUTH '+((j.error&&j.error.message)||r.status));
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    this.save(j,this.s.email);
   },
-  async one(kind,id){const r=await fetchT(this.base()+'/'+kind+'/'+encodeURIComponent(id)+'.json');if(!r.ok)throw new Error('HTTP '+r.status);return r.json();},
-  async put(kind,id,obj){
-    if(!this.db()){const m=LS.get(this.lk(kind),{})||{};m[id]=obj;if(!LS.set(this.lk(kind),m))throw new Error('storage');return;}
-    const r=await fetchT(this.base()+'/'+kind+'/'+encodeURIComponent(id)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)},15000);
-    if(!r.ok) throw new Error('HTTP '+r.status);
-  },
-  async patch(kind,id,fields){
-    if(!this.db()){const m=LS.get(this.lk(kind),{})||{};if(m[id]){Object.assign(m[id],fields);LS.set(this.lk(kind),m);}return;}
-    const r=await fetchT(this.base()+'/'+kind+'/'+encodeURIComponent(id)+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(fields)});
-    if(!r.ok) throw new Error('HTTP '+r.status);
-  },
-  async del(kind,id){
-    if(!this.db()){const m=LS.get(this.lk(kind),{})||{};delete m[id];LS.set(this.lk(kind),m);return;}
-    const r=await fetchT(this.base()+'/'+kind+'/'+encodeURIComponent(id)+'.json',{method:'DELETE'});
-    if(!r.ok) throw new Error('HTTP '+r.status);
-  },
-  async putConfig(){
-    if(!this.db()) return;
-    const c={code:CFG.code,clinicName:CFG.clinicName,clinicPhone:CFG.clinicPhone||'',address:CFG.address||'',director:CFG.director||'',createdAt:CFG.createdAt};
-    const r=await fetchT(this.base()+'/config.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(c)});
-    if(!r.ok) throw new Error('HTTP '+r.status);
-  }
+  async token(force){if(!this.s)throw new Error('AUTH none');if(force||Date.now()>this.s.exp-120000)await this.refresh();return this.s.idToken;},
+  out(){this.s=null;LS.del('denticheck.auth');}
 };
+function authMsg(e){
+  const m=String(e&&e.message||'');
+  if(/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m))return '병원코드 또는 비밀번호가 맞지 않습니다';
+  if(/TOO_MANY_ATTEMPTS/.test(m))return '로그인 시도가 너무 많습니다. 잠시 후 다시 시도하세요';
+  if(/USER_DISABLED/.test(m))return '사용이 중지된 계정입니다. 덴티체크 운영팀에 문의하세요';
+  if(/WEAK_PASSWORD/.test(m))return '비밀번호를 8자 이상으로 정하세요';
+  if(/API_KEY|API key|OPERATION_NOT_ALLOWED|CONFIGURATION_NOT_FOUND/.test(m))return '로그인 서버 준비가 아직 끝나지 않았습니다. 덴티체크 운영팀에 문의하세요';
+  if(/CREDENTIAL_TOO_OLD|TOKEN_EXPIRED|AUTH /.test(m))return '로그인이 만료되었습니다. 다시 로그인하세요';
+  return '인터넷 연결을 확인하세요';
+}
+function sessionEnded(){
+  if(ST.ended)return;ST.ended=true;clearInterval(timer);
+  if(CFG)LS.set('denticheck.lastCode',CFG.code);
+  Auth.out();LS.del('denticheck.config');
+  toast('로그인이 만료되었습니다. 다시 로그인하세요');setTimeout(()=>location.reload(),1400);
+}
+async function denied(){
+  if(ST.denying||ST.ended)return;ST.denying=true;
+  try{const b=await Store.billing();ST.billing=b;if(b&&b.active===false)suspended();}finally{ST.denying=false;}
+}
+function suspended(){
+  clearInterval(timer);ST.ended=true;
+  openModal('<div class="auth-mk">'+ic('lock')+'</div><h2>이용이 일시 중지되었습니다</h2><p class="muted">'+esc(CFG.clinicName)+' ('+esc(CFG.code)+')의 덴티체크 이용이 중지된 상태입니다. 결제 또는 계약 상태를 덴티체크 운영팀에 확인해 주세요.</p>'+
+    '<div class="notice info" style="margin-top:16px">환자는 이용 중지 중에도 자신의 임플란트 카드를 볼 수 있고, 회복 기록도 계속 보낼 수 있습니다. 이용이 다시 시작되면 그동안 들어온 기록을 모두 확인할 수 있습니다.</div>'+
+    '<div class="acts"><button class="btn" data-act="logout">'+ic('logout')+'로그아웃</button><button class="btn dark" data-act="reload">'+ic('refresh')+'다시 확인</button></div>',true);
+}
+
+/* ---------- 저장소 (덴티체크 서버 REST · 로그인 토큰 포함) ---------- */
+const JH={'Content-Type':'application/json'};
+const Store={
+  base(){return SERVER+'/denticheck/clinics/'+encodeURIComponent(CFG.code);},
+  async tok(force){try{return await Auth.token(force);}catch(e){if(/^AUTH/.test(e.message))sessionEnded();throw e;}},
+  async req(path,opt,q,ms,abs){
+    const url=t=>(abs?SERVER+path:this.base()+path)+'.json?auth='+encodeURIComponent(t)+(q?'&'+q:'');
+    let r=await fetchT(url(await this.tok()),opt,ms);
+    if(r.status===401){r=await fetchT(url(await this.tok(true)),opt,ms);if(r.status===401){denied();throw new Error('DENIED');}}
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r;
+  },
+  async all(kind){return (await (await this.req('/'+kind)).json())||{};},
+  async keys(kind){return Object.keys((await (await this.req('/'+kind,null,'shallow=true')).json())||{});},
+  async one(kind,id){return (await this.req('/'+kind+'/'+encodeURIComponent(id))).json();},
+  async put(kind,id,obj){await this.req('/'+kind+'/'+encodeURIComponent(id),{method:'PUT',headers:JH,body:JSON.stringify(obj)},null,15000);},
+  async patch(kind,id,fields){await this.req('/'+kind+'/'+encodeURIComponent(id),{method:'PATCH',headers:JH,body:JSON.stringify(fields)});},
+  async del(kind,id){await this.req('/'+kind+'/'+encodeURIComponent(id),{method:'DELETE'});},
+  async putConfig(){
+    const c={code:CFG.code,clinicName:CFG.clinicName,clinicPhone:CFG.clinicPhone||'',address:CFG.address||'',director:CFG.director||'',createdAt:CFG.createdAt};
+    await this.req('/config',{method:'PUT',headers:JH,body:JSON.stringify(c)});
+  },
+  async billing(){try{return (await (await this.req('/denticheck/billing/'+encodeURIComponent(CFG.code),null,null,null,true)).json())||{};}catch(e){return null;}}
+};
+async function publicConfig(code){const r=await fetchT(SERVER+'/denticheck/clinics/'+encodeURIComponent(code)+'/config.json');if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
 
 /* ---------- 자동 분류 (의료진 확인 우선순위 참고용, 진단 아님) ---------- */
 function triage(r){
@@ -641,11 +703,7 @@ async function sync(force){
   ST.syncing=true;
   const before=new Set(Object.keys(ST.reports));
   try{
-    if(!Store.db()){
-      ST.reports=Store.lk&&LS.get(Store.lk('reports'),{})||{};
-      if(force||ST.tick%5===0) ST.patients=LS.get(Store.lk('patients'),{})||{};
-      ST.conn='local';
-    }else{
+    {
       if(force||ST.known===null||ST.tick%15===0){ ST.reports=await Store.all('reports'); }
       else{
         const keys=await Store.keys('reports'); const ks=new Set(keys);
@@ -661,7 +719,7 @@ async function sync(force){
     const now=Object.keys(ST.reports);
     if(ST.known===null){ST.known=new Set(now);}
     else{const fresh=now.filter(k=>!before.has(k)&&!ST.known.has(k));fresh.forEach(k=>ST.known.add(k));onArrivals(fresh);}
-  }catch(e){ST.conn='err';}
+  }catch(e){ST.conn=e.message==='DENIED'?ST.conn:'err';}
   ST.syncing=false; ST.tick++;
   refreshLive();
 }
@@ -1025,61 +1083,112 @@ function pageSettings(){
     '<div class="row" style="margin-top:14px"><span class="muted small">발급일 '+esc(fmtFull(c.createdAt))+'</span><span class="sp"></span><button class="btn dark" data-act="saveClinic">병원 정보 저장</button></div></div>'+
   '<div class="glass card"><h3>서버 연결</h3><p class="muted small" style="margin-top:-4px">덴티체크 서버에 자동으로 연결됩니다. 병원에서 따로 설정할 것은 없습니다. 4초마다 새 접수를 확인하고, 신규 접수가 오면 알림음을 냅니다.</p>'+
     '<div class="row"><button class="btn" data-act="testDb">'+ic('refresh')+'연결 확인</button></div><div id="dbMsg" class="small" style="margin-top:10px"></div>'+
-    '<p class="muted small" style="margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)">같은 병원의 다른 PC에서는 첫 화면의 [기존 병원코드로 연결]에 병원코드 <b>'+esc(c.code)+'</b>를 넣으면 같은 데이터를 함께 봅니다.</p></div></div>'+
+    '<p class="muted small" style="margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)">같은 병원의 다른 PC에서는 [병원 로그인]에 병원코드 <b>'+esc(c.code)+'</b>와 비밀번호를 넣으면 같은 데이터를 함께 봅니다.</p></div></div>'+
   '<div class="grid g2" style="margin-top:14px"><div class="glass card"><h3>환자 링크</h3><p class="muted small" style="margin-top:-4px">개인 링크는 [환자 등록 · 발급]에서 환자별로 발급됩니다. 아래 공용 접수 링크는 대기실 안내문·QR 포스터용으로, 환자가 직접 이름과 연락처를 입력해 보냅니다.</p><div class="row"><input class="input" readonly value="'+esc(publicLink())+'" style="flex:1"><button class="btn sm" data-act="copyTxt" data-v="'+esc(publicLink())+'" data-l="공용 접수 링크">'+ic('copy')+'복사</button></div>'+
     '<div class="row" style="margin-top:12px;align-items:flex-start"><canvas class="qrc" id="pubQr"></canvas><div class="small muted" style="flex:1">공용 접수 QR (인쇄해서 대기실에 붙여 두세요)<div class="row" style="margin-top:8px"><button class="btn sm" data-act="savePubQr">'+ic('download')+'QR 이미지 저장</button></div></div></div></div>'+
   '<div class="glass card"><h3>알림 · 기타</h3><div class="row"><button class="btn" data-act="toggleSound">'+ic(ST.sound?'bell':'belloff')+(ST.sound?'알림음 켜짐':'알림음 꺼짐')+'</button><button class="btn" data-act="testSound">알림음 시험</button><button class="btn" data-act="notifyPerm">'+ic('bell')+'바탕화면 알림 허용</button></div>'+
     '<div class="notice info" style="margin-top:14px"><b>의료법 안전장치</b><br>덴티체크는 의학적 진단이나 처방을 자동으로 내리지 않습니다. 환자가 보낸 회복 기록을 담당 의료진에게 전달하고 확인 순서를 정리하는 도구이며, 판단·안내·처방은 담당 의료진이 직접 합니다.</div>'+
     '<div class="row" style="margin-top:14px"><span class="small muted">이 PC의 병원 설정을 지우고 처음 화면으로 돌아갑니다 (서버 데이터는 지워지지 않음)</span><span class="sp"></span><button class="btn sm danger'+(ST.delArm==='reset'?' armed':'')+'" data-act="resetPc">'+(ST.delArm==='reset'?'한 번 더 누르면 초기화':'이 PC 초기화')+'</button></div></div></div>'+
-  '<div class="glass card" style="margin-top:14px"><h3>보안 안내</h3><div class="notice"><b>파일럿 기간에는 최소한의 환자 정보만 등록하세요.</b><br>현재는 병원코드만으로 병원 화면에 접속하는 구조입니다. 병원코드를 외부에 공개하지 마세요. 다른 병원은 우리 병원 데이터를 조회할 수 없으며, 환자 폰의 카드(QR)를 통해서만 정보가 전달됩니다.</div></div>';
+  '<div class="glass card" style="margin-top:14px"><h3>로그인 · 이용 상태</h3><div class="grid g2" style="align-items:start"><div>'+
+    '<div class="facts" style="grid-template-columns:repeat(3,1fr);margin:0 0 14px"><div class="fact"><div class="k">계정</div><div class="v">'+esc(c.code)+'</div></div><div class="fact"><div class="k">이용 상태</div><div class="v">'+billingBadge()+'</div></div><div class="fact"><div class="k">이용 기간</div><div class="v">'+(ST.billing&&ST.billing.paidUntil?esc(fmtDot(ST.billing.paidUntil))+'까지':'-')+'</div></div></div>'+
+    '<div class="notice info">병원코드와 비밀번호를 아는 사람만 이 화면에 들어올 수 있습니다. 직원이 바뀌면 비밀번호를 변경하세요. 환자는 개인 링크로 자신의 카드만 볼 수 있고, 다른 환자나 병원 데이터는 볼 수 없습니다.</div>'+
+    '<div class="row" style="margin-top:14px"><button class="btn" data-act="logout">'+ic('logout')+'로그아웃</button></div></div>'+
+    '<div><label class="f"><span>현재 비밀번호</span><input class="input" type="password" id="pCur" autocomplete="current-password"></label>'+
+    '<div class="grid g2" style="margin-top:12px"><label class="f"><span>새 비밀번호</span><input class="input" type="password" id="pNew" placeholder="8자 이상" autocomplete="new-password"></label><label class="f"><span>새 비밀번호 확인</span><input class="input" type="password" id="pNew2" autocomplete="new-password"></label></div>'+
+    '<div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn dark" data-act="changePw">'+ic('lock')+'비밀번호 변경</button></div></div></div></div>';
+}
+function billingBadge(){const b=ST.billing;if(b&&b.active===false)return '<span class="badge critical"><i class="dot rose"></i>중지</span>';return '<span class="badge normal"><i class="dot emerald"></i>이용 중</span>';
 }
 async function testDb(){
   const msg=$('#dbMsg');msg.innerHTML='연결 확인 중...';
-  const base=Store.base();
   try{
-    const r1=await fetchT(base+'/config.json');
-    if(r1.status===401||r1.status===403){msg.innerHTML='<span class="badge critical"><i class="dot rose"></i>권한 거부</span> 서버 접근이 거부되었습니다. 덴티체크 운영팀에 문의하세요.';return false;}
-    if(!r1.ok) throw new Error('HTTP '+r1.status);
+    await Store.req('/config');
     const testId='zz-conn-test-'+rnd(12);
-    const w=await fetchT(base+'/reports/'+testId+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:testId,code:CFG.code,createdAt:new Date().toISOString()})});
-    if(!w.ok){msg.innerHTML='<span class="badge critical"><i class="dot rose"></i>쓰기 실패</span> 읽기는 되지만 저장이 막혀 있습니다 (HTTP '+w.status+'). 덴티체크 운영팀에 문의하세요.';return false;}
-    await fetchT(base+'/reports/'+testId+'.json',{method:'DELETE'});
-    msg.innerHTML='<span class="badge normal"><i class="dot emerald"></i>연결 정상</span> 읽기·쓰기 모두 정상입니다.';return true;
-  }catch(e){msg.innerHTML='<span class="badge critical"><i class="dot rose"></i>연결 실패</span> 인터넷 연결을 확인하세요. ('+esc(e.message||'네트워크 오류')+')';return false;}
+    await Store.req('/reports/'+testId,{method:'PUT',headers:JH,body:JSON.stringify({id:testId,code:CFG.code,createdAt:new Date().toISOString()})});
+    await Store.req('/reports/'+testId,{method:'DELETE'});
+    msg.innerHTML='<span class="badge normal"><i class="dot emerald"></i>연결 정상</span> 로그인 · 읽기 · 쓰기 모두 정상입니다.';return true;
+  }catch(e){
+    if(e.message==='DENIED'){msg.innerHTML='<span class="badge critical"><i class="dot rose"></i>권한 거부</span> 이용 상태를 확인하세요. 계속되면 덴티체크 운영팀에 문의하세요.';return false;}
+    msg.innerHTML='<span class="badge critical"><i class="dot rose"></i>연결 실패</span> 인터넷 연결을 확인하세요. ('+esc(e.message||'네트워크 오류')+')';return false;
+  }
 }
 
 /* ---------- 첫 실행: 병원 정보 입력 → 병원코드 발급 ---------- */
-function openSetup(){
-  openModal('<h2>덴티체크 시작하기</h2><p class="muted">병원 정보를 입력하면 병원코드(예: A1234)가 자동 발급됩니다. 모든 데이터는 이 병원코드 아래에 따로 저장됩니다.</p>'+
-    '<div class="seg" style="margin:14px 0"><button class="on" id="tabNew" data-act="setupTab" data-t="new">새 병원 등록</button><button id="tabOld" data-act="setupTab" data-t="old">기존 병원코드로 연결 (두 번째 PC)</button></div>'+
-    '<div id="setupNew"><div class="grid g2"><label class="f"><span>병원명 <i>*</i></span><input class="input" id="wName" placeholder="예: 서울바른치과"></label><label class="f"><span>대표번호 <i>*</i></span><input class="input" id="wPhone" placeholder="02-000-0000"></label>'+
-    '<label class="f" style="grid-column:span 2"><span>주소</span><input class="input" id="wAddr"></label><label class="f"><span>대표 원장</span><input class="input" id="wDir"></label></div></div>'+
-    '<div id="setupOld" class="hidden"><label class="f" style="max-width:280px"><span>병원코드 <i>*</i></span><input class="input" id="oCode" placeholder="예: A1234" maxlength="5" style="text-transform:uppercase;letter-spacing:.08em"></label><p class="muted small">다른 PC에서 이미 발급받은 병원코드를 넣으면 병원 정보를 불러와 같은 데이터를 함께 봅니다.</p></div>'+
-    '<p class="muted small" style="margin-top:14px">덴티체크는 진단·처방을 자동으로 내리지 않는 경과 기록 전달 도구입니다.</p>'+
-    '<div class="acts"><button class="btn dark" data-act="setupGo">'+ic('check')+'시작하기</button></div>',true);
+function openSetup(mode){
+  const last=LS.get('denticheck.lastCode','')||'';
+  mode=mode||(last?'login':'login');
+  const pw=(id,ph)=>'<input class="input" type="password" id="'+id+'" autocomplete="'+(id==='lPw'?'current-password':'new-password')+'" placeholder="'+(ph||'')+'">';
+  openModal('<div class="auth"><div class="auth-mk">'+ic('tooth')+'</div><h2>덴티체크 병원 관리 OS</h2><p class="muted" style="margin:0">등록된 병원 계정으로만 접속할 수 있습니다.</p>'+
+    '<div class="seg auth-seg"><button id="tabLogin" data-act="setupTab" data-t="login">병원 로그인</button><button id="tabNew" data-act="setupTab" data-t="new">새 병원 등록</button></div>'+
+    '<div id="paneLogin" class="pane"><label class="f"><span>병원코드</span><input class="input code-in" id="lCode" value="'+esc(last)+'" placeholder="예: A1234" maxlength="5" autocomplete="username"></label>'+
+      '<label class="f"><span>비밀번호</span>'+pw('lPw')+'</label>'+
+      '<button class="btn dark block" data-act="loginGo">로그인</button>'+
+      '<button class="linkbtn" data-act="setupTab" data-t="reset">비밀번호를 잊으셨나요?</button></div>'+
+    '<div id="paneNew" class="pane"><div class="grid g2"><label class="f"><span>병원명 <i>*</i></span><input class="input" id="wName" placeholder="예: 서울바른치과"></label><label class="f"><span>대표번호 <i>*</i></span><input class="input" id="wPhone" placeholder="02-000-0000"></label>'+
+      '<label class="f" style="grid-column:span 2"><span>주소</span><input class="input" id="wAddr"></label><label class="f"><span>대표 원장</span><input class="input" id="wDir"></label><span></span>'+
+      '<label class="f"><span>비밀번호 <i>*</i></span>'+pw('wPw','8자 이상')+'</label><label class="f"><span>비밀번호 확인 <i>*</i></span>'+pw('wPw2')+'</label></div>'+
+      '<p class="muted small" style="margin:10px 0 0">병원코드(예: A1234)가 자동 발급됩니다. 로그인할 때 병원코드와 이 비밀번호를 씁니다.</p>'+
+      '<button class="btn dark block" data-act="signupGo">병원 등록</button></div>'+
+    '<div id="paneReset" class="pane"><p class="muted small" style="margin:0 0 12px">비밀번호를 잊으셨으면 먼저 덴티체크 운영팀에 계정 초기화를 요청하세요. 초기화된 뒤에 아래에서 새 비밀번호를 정하면 기존 데이터를 그대로 이어서 씁니다.</p>'+
+      '<label class="f"><span>병원코드</span><input class="input code-in" id="rCode" value="'+esc(last)+'" placeholder="예: A1234" maxlength="5"></label>'+
+      '<div class="grid g2"><label class="f"><span>새 비밀번호</span>'+pw('rPw','8자 이상')+'</label><label class="f"><span>새 비밀번호 확인</span>'+pw('rPw2')+'</label></div>'+
+      '<button class="btn dark block" data-act="resetGo">새 비밀번호로 시작</button>'+
+      '<button class="linkbtn" data-act="setupTab" data-t="login">로그인으로 돌아가기</button></div>'+
+    '<div class="auth-foot">'+ic('shield')+'<span>로그인을 여러 번 틀리면 잠시 제한됩니다. 덴티체크는 진단·처방을 자동으로 내리지 않는 경과 기록 전달 도구입니다.</span></div></div>',true);
+  setupTab(mode);
 }
-async function setupGo(){
-  const old=!$('#setupOld').classList.contains('hidden');
-  if(old){
-    const code=$('#oCode').value.trim().toUpperCase();
-    if(!CODE_RE.test(code))return toast('병원코드 형식을 확인하세요 (영문 1자 + 숫자 4자리, 예: A1234)');
-    try{const r=await fetchT(SERVER+'/denticheck/clinics/'+code+'/config.json');if(!r.ok)throw new Error('HTTP '+r.status);const c=await r.json();if(!c)return toast('등록되지 않은 병원코드입니다');
-      CFG={code,clinicName:c.clinicName,clinicPhone:c.clinicPhone||'',address:c.address||'',director:c.director||'',createdAt:c.createdAt||new Date().toISOString()};}
-    catch(e){return toast('병원 정보를 불러오지 못했습니다 · 인터넷 연결을 확인하세요');}
-  }else{
-    const name=$('#wName').value.trim(),phone=$('#wPhone').value.trim();
-    if(!name)return toast('병원명을 입력하세요');if(!phone)return toast('대표번호를 입력하세요');
-    const cfg={code:'',clinicName:name,clinicPhone:phone,address:$('#wAddr').value.trim(),director:$('#wDir').value.trim(),createdAt:new Date().toISOString()};
-    try{
-      for(let i=0;i<20&&!cfg.code;i++){const c=genCode();const r=await fetchT(SERVER+'/denticheck/clinics/'+c+'/config.json');if(!r.ok)throw new Error('HTTP '+r.status);if(!(await r.json()))cfg.code=c;}
-      if(!cfg.code)throw new Error('code');
-      CFG=cfg;await Store.putConfig();
-    }catch(e){CFG=null;return toast('병원코드 발급 실패 · 인터넷 연결을 확인하세요');}
-  }
-  LS.set('denticheck.config',CFG);closeModal(true);
-  if(old){toast(CFG.clinicName+' ('+CFG.code+') 연결 완료');start();return;}
-  openModal('<h2>병원코드가 발급되었습니다</h2><p class="muted">아래 코드는 병원 데이터를 구분하는 용도입니다. 두 번째 PC를 연결할 때 필요하니 기록해 두세요.</p><div style="font-size:32px;font-weight:700;letter-spacing:.08em;margin:16px 0;color:var(--ink)">'+esc(CFG.code)+'</div><div class="notice">병원코드는 보안 장치가 아닙니다. 외부에 공개하지 마세요.</div><div class="acts"><button class="btn" data-act="copyTxt" data-v="'+esc(CFG.code)+'" data-l="병원코드">'+ic('copy')+'복사</button><button class="btn dark" data-act="closeModal">시작</button></div>');
+function setupTab(t){
+  [['login','paneLogin','tabLogin'],['new','paneNew','tabNew'],['reset','paneReset',null]].forEach(([k,pane,tab])=>{$('#'+pane).classList.toggle('hidden',k!==t);if(tab)$('#'+tab).classList.toggle('on',k===t||(t==='reset'&&k==='login'));});
+  const f={login:$('#lCode').value?'#lPw':'#lCode',new:'#wName',reset:'#rCode'}[t];setTimeout(()=>{const el=$(f);if(el)el.focus();},30);
+}
+function cfgFrom(code,c){return {code,clinicName:c.clinicName,clinicPhone:c.clinicPhone||'',address:c.address||'',director:c.director||'',createdAt:c.createdAt||new Date().toISOString()};}
+function enter(cfg){CFG=cfg;ST.ended=false;LS.set('denticheck.config',CFG);LS.set('denticheck.lastCode',CFG.code);closeModal(true);}
+async function busyRun(fn){if(ST.authBusy)return;ST.authBusy=true;const bs=document.querySelectorAll('#dlg .btn.block');bs.forEach(b=>b.disabled=true);try{await fn();}finally{ST.authBusy=false;bs.forEach(b=>b.disabled=false);}}
+function pwCheck(a,b){if(a.length<8){toast('비밀번호를 8자 이상으로 정하세요');return false;}if(a!==b){toast('비밀번호 확인이 일치하지 않습니다');return false;}return true;}
+async function loginGo(){
+  const code=$('#lCode').value.trim().toUpperCase(),pw=$('#lPw').value;
+  if(!CODE_RE.test(code))return toast('병원코드를 확인하세요 (영문 1자 + 숫자 4자리, 예: A1234)');
+  if(!pw)return toast('비밀번호를 입력하세요');
+  try{await Auth.signIn(code,pw);}catch(e){return toast(authMsg(e));}
+  let c;try{c=await publicConfig(code);}catch(e){return toast('병원 정보를 불러오지 못했습니다 · 인터넷 연결을 확인하세요');}
+  if(!c){Auth.out();return toast('등록되지 않은 병원코드입니다');}
+  enter(cfgFrom(code,c));toast(c.clinicName+' 로그인');start();
+}
+async function signupGo(){
+  const name=$('#wName').value.trim(),phone=$('#wPhone').value.trim(),pw=$('#wPw').value;
+  if(!name)return toast('병원명을 입력하세요');if(!phone)return toast('대표번호를 입력하세요');
+  if(!pwCheck(pw,$('#wPw2').value))return;
+  let code='';
+  try{
+    for(let i=0;i<20&&!code;i++){
+      const c=genCode();if(await publicConfig(c))continue;
+      try{await Auth.signUp(c,pw);code=c;}catch(e){if(/EMAIL_EXISTS/.test(e.message))continue;throw e;}
+    }
+    if(!code)throw new Error('code');
+    CFG={code,clinicName:name,clinicPhone:phone,address:$('#wAddr').value.trim(),director:$('#wDir').value.trim(),createdAt:new Date().toISOString()};
+    await Store.putConfig();
+  }catch(e){CFG=null;Auth.out();return toast('병원 등록 실패 · '+authMsg(e));}
+  enter(CFG);
+  openModal('<div class="auth"><div class="auth-mk">'+ic('check')+'</div><h2>병원 등록이 끝났습니다</h2><p class="muted" style="margin:0">로그인할 때 아래 병원코드와 방금 정한 비밀번호를 씁니다.</p><div class="code-big">'+esc(CFG.code)+'</div><div class="notice">비밀번호는 병원에서 따로 보관하세요. 잊어버리면 덴티체크 운영팀에 계정 초기화를 요청해야 합니다.</div><div class="acts"><button class="btn" data-act="copyTxt" data-v="'+esc(CFG.code)+'" data-l="병원코드">'+ic('copy')+'코드 복사</button><button class="btn dark" data-act="closeModal">시작하기</button></div></div>');
   start();
+}
+async function resetGo(){
+  const code=$('#rCode').value.trim().toUpperCase(),pw=$('#rPw').value;
+  if(!CODE_RE.test(code))return toast('병원코드를 확인하세요 (영문 1자 + 숫자 4자리, 예: A1234)');
+  if(!pwCheck(pw,$('#rPw2').value))return;
+  let c;try{c=await publicConfig(code);}catch(e){return toast('인터넷 연결을 확인하세요');}
+  if(!c)return toast('등록되지 않은 병원코드입니다');
+  try{await Auth.signUp(code,pw);}catch(e){if(/EMAIL_EXISTS/.test(e.message))return toast('아직 계정이 초기화되지 않았습니다. 운영팀에 초기화를 먼저 요청하세요');return toast(authMsg(e));}
+  enter(cfgFrom(code,c));toast('새 비밀번호로 로그인했습니다');start();
+}
+function logout(){clearInterval(timer);if(CFG)LS.set('denticheck.lastCode',CFG.code);Auth.out();LS.del('denticheck.config');location.reload();}
+async function changePw(){
+  const cur=$('#pCur').value,a=$('#pNew').value;
+  if(!cur)return toast('현재 비밀번호를 입력하세요');
+  if(!pwCheck(a,$('#pNew2').value))return;
+  try{await Auth.signIn(CFG.code,cur);}catch(e){return toast(/INVALID|EMAIL_NOT_FOUND/.test(e.message)?'현재 비밀번호가 맞지 않습니다':authMsg(e));}
+  try{await Auth.changePw(a);}catch(e){return toast('변경 실패 · '+authMsg(e));}
+  ['#pCur','#pNew','#pNew2'].forEach(k=>$(k).value='');toast('비밀번호를 변경했습니다');
 }
 
 /* ---------- 모달 ---------- */
@@ -1133,8 +1242,10 @@ const ACT={
   async saveClinic(){const n=$('#sName').value.trim(),ph=$('#sPhone').value.trim();if(!n||!ph)return toast('병원명과 대표번호는 필수입니다');Object.assign(CFG,{clinicName:n,clinicPhone:ph,address:$('#sAddr').value.trim(),director:$('#sDir').value.trim()});LS.set('denticheck.config',CFG);try{await Store.putConfig();toast('병원 정보 저장');}catch(e){toast('이 PC에는 저장했지만 서버 저장에 실패했습니다');}updateTop();},
   testDb(){testDb();},
   savePubQr(){const c=$('#pubQr');const a=document.createElement('a');a.download='덴티체크_공용접수QR_'+CFG.code+'.png';a.href=c.toDataURL('image/png');a.click();},
-  resetPc(){if(!armDel('reset')){renderPage();return;}LS.del('denticheck.config');location.reload();},
-  setupTab(t){const old=t.dataset.t==='old';$('#setupNew').classList.toggle('hidden',old);$('#setupOld').classList.toggle('hidden',!old);$('#tabNew').classList.toggle('on',!old);$('#tabOld').classList.toggle('on',old);},
+  resetPc(){if(!armDel('reset')){renderPage();return;}Auth.out();LS.del('denticheck.lastCode');LS.del('denticheck.config');location.reload();},
+  logout(){logout();},reload(){location.reload();},changePw(){changePw();},
+  loginGo(){busyRun(loginGo);},signupGo(){busyRun(signupGo);},resetGo(){busyRun(resetGo);},
+  setupTab(t){setupTab(t.dataset.t);},
   setupGo(){setupGo();}
 };
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const f=ACT[t.dataset.act];if(f){if(t.tagName==='A')return;f(t,e);}});
@@ -1164,6 +1275,7 @@ let timer=null;
 function start(){
   updateTop();renderNav();renderPage();
   sync(true).then(()=>{if(ST.page==='settings')renderPage();});
+  Store.billing().then(b=>{ST.billing=b;if(b&&b.active===false)suspended();else if(ST.page==='settings')renderPage();});
   clearInterval(timer);timer=setInterval(()=>sync(false),4000);
   if(ST.page==='settings')setTimeout(drawPubQr,50);
 }
@@ -1171,7 +1283,11 @@ function drawPubQr(){const c=$('#pubQr');if(c)try{QR.draw(c,publicLink(),null,{p
 const _renderPage=renderPage;renderPage=function(){_renderPage();if(ST.page==='settings')drawPubQr();};
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(CFG&&CFG.code&&!CODE_RE.test(CFG.code)){LS.del('denticheck.config');CFG=null;}
-if(CFG&&CFG.code){start();}else{updateTop();renderNav();$('#content').innerHTML='';openSetup();}
+if(CFG&&Auth.ok()){start();}
+else{if(CFG&&CFG.code)LS.set('denticheck.lastCode',CFG.code);CFG=null;LS.del('denticheck.config');renderNav();$('#content').innerHTML='';openSetup();}
+/* 로그인 화면: Enter로 바로 진행 */
+$('#dlg').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const pane=e.target.closest('.pane');if(!pane)return;const b=pane.querySelector('.btn.block');if(b){e.preventDefault();b.click();}});
+$('#dlg').addEventListener('input',e=>{if(e.target.classList.contains('code-in'))e.target.value=e.target.value.toUpperCase();});
 </script>
 </body>
 </html>

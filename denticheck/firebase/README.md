@@ -1,28 +1,35 @@
 # 덴티체크 서버 (운영자 전용)
 
-덴티체크는 **운영자 서버 1개**에 모든 병원이 자동으로 연결됩니다. 병원은 Firebase를 만들거나 설정할 필요가 없습니다.
+모든 병원은 **운영자 서버 1개**에 자동으로 연결됩니다. 병원은 Firebase를 만들거나 설정하지 않습니다.
 
 | 항목 | 값 |
 |---|---|
-| 서버 | Firebase Realtime Database `denticheak-pilot` (싱가포르) |
-| 주소 | `https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app` |
-| 코드 위치 | 두 앱의 `const SERVER=` 한 줄 (`patient/index.html`, `clinic/index.html`) |
+| 서버 | Firebase 프로젝트 `denticheak-pilot` (Realtime Database, 싱가포르) |
+| DB 주소 | `https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app` |
+| 코드 위치 | `SERVER`, `API_KEY` 상수: `clinic/index.html`, `admin/index.html` (환자 앱은 `SERVER`만) |
 
-서버를 다른 프로젝트로 옮길 때는 두 파일의 `SERVER` 값만 바꾸면 됩니다.
+## 처음 한 번 설정
 
-## 보안 규칙 게시
+1. **로그인 켜기**: Firebase 콘솔 → 빌드 → Authentication → 시작하기 → 로그인 방법 → **이메일/비밀번호** 사용 설정 → 저장
+2. **웹 API 키**: 프로젝트 설정(톱니바퀴) → 일반 → **웹 API 키** 값을 두 파일의 `API_KEY`에 넣습니다. 이 키는 웹 앱에 원래 공개되는 값이라 비밀이 아닙니다.
+3. **운영자 계정**: Authentication → 사용자 → 사용자 추가 (운영자 이메일·비밀번호) → 만들어진 행의 **사용자 UID** 복사
+4. **운영자 권한**: Realtime Database → 데이터 탭 → `denticheck` 옆 + → 키 `admins` 아래에 키 `{복사한 UID}`, 값 `true`
+5. **보안 규칙**: Realtime Database → 규칙 탭 → [`database.rules.json`](database.rules.json) 내용을 붙여넣고 **게시**
 
-1. Firebase 콘솔 → Realtime Database → **규칙** 탭
-2. 내용을 모두 지우고 [`database.rules.pilot.json`](database.rules.pilot.json) 내용을 붙여넣기 → **게시**
+새 앱이 먼저 배포된 뒤에 5번 규칙을 게시하세요. 규칙을 먼저 바꾸면 이전 버전 병원 OS가 접속하지 못합니다.
 
-이 규칙이 하는 일:
-- `denticheck/clinics/{병원코드}` 아래만 읽기·쓰기 허용 (그 밖의 경로는 모두 차단)
-- 병원코드 형식 검사: 영문 1자(I, O 제외) + 숫자 4자리 (예: `A1234`)
-- 환자 ID 16자 이상 검사, 회복 기록 필수 항목 검사, 사진 1.5MB 미만 제한
+## 규칙이 하는 일
 
-## 반드시 알아 둘 점 (파일럿 한정)
-- 파일럿 규칙은 **로그인 없이** 동작합니다. 병원코드를 아는 사람은 그 병원의 데이터를 읽을 수 있습니다.
-- 병원코드가 5자리(약 24만 개)라서, 마음먹고 코드를 하나씩 대입하면 모든 병원 데이터를 볼 수 있습니다. **실제 환자 정보를 넣기 전에 병원 로그인(Firebase Authentication)을 반드시 붙여야 합니다.**
-  로그인을 붙이면 미납 병원의 사용 중지 같은 요금 관리도 서버에서 할 수 있습니다.
-- [`database.rules.production-example.json`](database.rules.production-example.json)은 로그인 적용 후 쓸 규칙의 예시입니다.
-- 무료(Spark) 요금제: 저장 1GB, 월 전송 10GB, 동시 접속 100. 병원이 늘면 Blaze(종량제)로 올리세요.
+- 병원 계정(`{병원코드 소문자}@denticheck.clinic`)은 자기 병원 데이터만 읽고 씁니다.
+- 환자는 링크로 자기 카드 1장만 읽고, 회복 기록은 새로 만들기만 할 수 있습니다(덮어쓰기·삭제·목록 조회 불가).
+- `billing/{코드}/active`가 `false`이면 그 병원 계정의 읽기·쓰기가 막힙니다. 환자 쪽은 계속 동작합니다.
+- 운영자(`admins/{UID}` = true)는 전체 병원을 읽고 이용 상태를 바꿀 수 있습니다. 운영자 추가는 콘솔에서만 가능합니다.
+- 병원코드 형식(영문 1자 + 숫자 4자리), 환자 ID 16자 이상, 기록 필수 항목, 사진 1.5MB 미만을 검사합니다.
+
+## 병원 비밀번호 초기화
+
+Authentication → 사용자 → 해당 병원 계정(예: `a1234@denticheck.clinic`) 삭제 → 병원이 로그인 화면의 "비밀번호를 잊으셨나요?"에서 새 비밀번호를 정합니다. 데이터는 그대로 남습니다. 삭제 후 새 비밀번호가 정해지기 전까지는 병원코드를 아는 다른 사람이 먼저 정할 수 있으니, 병원과 통화하면서 진행하세요.
+
+## 요금제
+
+무료(Spark): 저장 1GB, 월 전송 10GB, 동시 접속 100, 로그인 사용자 수 제한 없음(이메일/비밀번호). 병원이 늘면 Blaze(종량제)로 올리세요.

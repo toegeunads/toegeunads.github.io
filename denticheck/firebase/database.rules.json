@@ -1,0 +1,44 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "denticheck": {
+      "admins": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid"
+        }
+      },
+      "billing": {
+        ".read": "auth != null && root.child('denticheck/admins/' + auth.uid).val() === true",
+        "$code": {
+          ".read": "auth != null && auth.token.email === $code.toLowerCase() + '@denticheck.clinic'",
+          ".write": "auth != null && root.child('denticheck/admins/' + auth.uid).val() === true"
+        }
+      },
+      "clinics": {
+        ".read": "auth != null && root.child('denticheck/admins/' + auth.uid).val() === true",
+        "$code": {
+          ".read": "auth != null && ((auth.token.email === $code.toLowerCase() + '@denticheck.clinic' && root.child('denticheck/billing/' + $code + '/active').val() !== false) || root.child('denticheck/admins/' + auth.uid).val() === true)",
+          ".write": "auth != null && ((auth.token.email === $code.toLowerCase() + '@denticheck.clinic' && root.child('denticheck/billing/' + $code + '/active').val() !== false) || root.child('denticheck/admins/' + auth.uid).val() === true)",
+          ".validate": "$code.matches(/^[A-HJ-NP-Z][0-9]{4}$/)",
+          "config": {
+            ".read": true,
+            ".validate": "newData.hasChildren(['code', 'clinicName']) && newData.child('code').val() === $code"
+          },
+          "patients": {
+            "$pid": {
+              ".read": true,
+              ".validate": "$pid.length >= 16 && newData.child('pid').val() === $pid"
+            }
+          },
+          "reports": {
+            "$rid": {
+              ".write": "!data.exists() && newData.exists()",
+              ".validate": "newData.hasChildren(['id', 'code', 'createdAt']) && newData.child('id').val() === $rid && newData.child('code').val() === $code && (!newData.child('photo').exists() || newData.child('photo').val().length < 1500000)"
+            }
+          }
+        }
+      }
+    }
+  }
+}
