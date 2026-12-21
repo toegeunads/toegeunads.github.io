@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<meta name="theme-color" content="#EEF2F7">
+<meta name="description" content="덴티체크 병원 관리 OS - 수술 후 환자 경과 관리와 임플란트 카드 발급">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>덴티체크 병원 관리 OS</title>
+<style>
+:root{
+  --ink:#111318; --ink2:#262A33; --text:#1A1D24; --sub:#5A6270; --faint:#8A93A3;
+  --line:rgba(17,19,24,.09); --line2:rgba(17,19,24,.16);
+  --glass:rgba(255,255,255,.62);
+  --hi:inset 0 1px 0 rgba(255,255,255,.95);
+  --shadow:0 10px 30px rgba(28,36,52,.06),0 1px 2px rgba(28,36,52,.05);
+  --rose:#E11D48; --rose-bg:rgba(225,29,72,.07); --rose-line:rgba(225,29,72,.22); --rose-ink:#9F1239;
+  --amber:#D97706; --amber-bg:rgba(217,119,6,.08); --amber-line:rgba(217,119,6,.24); --amber-ink:#92400E;
+  --emerald:#059669; --emerald-bg:rgba(5,150,105,.08); --emerald-line:rgba(5,150,105,.22); --emerald-ink:#065F46;
+}
+*{box-sizing:border-box;font-family:'Malgun Gothic','맑은 고딕',sans-serif}
+html,body{margin:0;height:100%}
+body{min-width:1200px;color:var(--text);font-size:14px;line-height:1.5;letter-spacing:-.01em;overflow:hidden;
+  background-color:#EDF1F6;
+  background-image:radial-gradient(120% 70% at 0% 0%,#F1F4F9 0%,rgba(241,244,249,0) 60%),radial-gradient(110% 80% at 100% 100%,#E8EDF4 0%,rgba(232,237,244,0) 60%),linear-gradient(160deg,#F1F4F9 0%,#ECF0F5 50%,#E8EDF4 100%)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:var(--hi),var(--shadow);border-radius:18px}
+
+.shell{display:grid;grid-template-columns:248px 1fr;height:100vh}
+.side{display:flex;flex-direction:column;padding:18px 14px;border-right:1px solid var(--line);background:rgba(255,255,255,.38);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset -1px 0 0 rgba(255,255,255,.7)}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.logo .mk{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;background-image:linear-gradient(160deg,#262A33,#111318);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.logo b{display:block;font-size:15px;color:var(--ink)}
+.logo small{display:block;font-size:11px;color:var(--sub);letter-spacing:.04em}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border-radius:12px;border:1px solid transparent;background:transparent;font-weight:700;color:var(--sub);text-align:left}
+.nav button:hover{background:rgba(255,255,255,.7);color:var(--ink)}
+.nav button.on{background-image:linear-gradient(180deg,#2A2E37,#111318);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 16px rgba(17,19,24,.16)}
+.nav .cnt{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;font-size:12px;background:var(--rose);color:#fff}
+.nav .cnt.zero{display:none}
+.side .foot{margin-top:auto;font-size:11.5px;color:var(--sub);line-height:1.6;padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.5)}
+
+.main{display:flex;flex-direction:column;min-width:0;height:100vh}
+.topbar{height:64px;flex:none;display:flex;align-items:center;gap:14px;padding:0 24px;border-bottom:1px solid var(--line);background:rgba(241,244,249,.6);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 -1px 0 rgba(255,255,255,.6)}
+.topbar h1{font-size:17px;margin:0;color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.8);border:1px solid var(--line);box-shadow:var(--hi);font-size:12.5px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.chip.code{letter-spacing:.06em}
+.grow{flex:1}
+.content{flex:1;overflow:auto;padding:22px 24px 28px}
+.page-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px}
+.page-h h2{margin:0;font-size:21px;color:var(--ink);letter-spacing:-.02em}
+.page-h p{margin:2px 0 0;color:var(--sub)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 15px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.92);box-shadow:var(--hi);font-weight:700;font-size:13px;color:var(--ink);white-space:nowrap;text-decoration:none}
+.btn:hover{background:#fff}
+.btn.dark{background-image:linear-gradient(180deg,#2A2E37,#111318);color:#fff;border-color:#111318;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 14px rgba(17,19,24,.16)}
+.btn.dark:hover{background-image:linear-gradient(180deg,#323743,#181B22)}
+.btn.sm{height:32px;padding:0 12px;font-size:12.5px}
+.btn.danger{color:var(--rose-ink);border-color:var(--rose-line)}
+.btn.danger.armed{background:var(--rose);color:#fff;border-color:var(--rose)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.icon{width:38px;padding:0}
+
+.badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.75);border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none;display:inline-block}
+.dot.critical,.dot.rose{background:var(--rose)} .dot.caution,.dot.amber{background:var(--amber)} .dot.normal,.dot.emerald{background:var(--emerald)}
+.badge.critical{background:var(--rose-bg);border-color:var(--rose-line);color:var(--rose-ink)}
+.badge.caution{background:var(--amber-bg);border-color:var(--amber-line);color:var(--amber-ink)}
+.badge.normal{background:var(--emerald-bg);border-color:var(--emerald-line);color:var(--emerald-ink)}
+
+.input,select.input,textarea.input{width:100%;height:38px;padding:0 12px;border-radius:11px;border:1px solid var(--line2);background:rgba(255,255,255,.92);box-shadow:inset 0 1px 2px rgba(17,19,24,.04);outline:none;font-size:13.5px}
+textarea.input{height:auto;min-height:80px;padding:10px 12px;resize:vertical;line-height:1.55}
+.input:focus{border-color:#262A33;box-shadow:0 0 0 3px rgba(38,42,51,.1)}
+label.f{display:block}
+label.f>span{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin-bottom:5px}
+label.f>span i{font-style:normal;color:var(--rose)}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{padding:18px}
+.card h3{margin:0 0 12px;font-size:15px;color:var(--ink);display:flex;align-items:center;gap:8px}
+.muted{color:var(--sub)}
+.small{font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.kpi{padding:16px 18px}
+.kpi .k{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--sub)}
+.kpi .v{font-size:30px;font-weight:700;color:var(--ink);margin-top:4px;letter-spacing:-.02em}
+.kpi .v small{font-size:13px;color:var(--sub);font-weight:400;margin-left:4px}
+
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid var(--line);box-shadow:var(--hi)}
+.seg button{height:30px;padding:0 13px;border-radius:999px;border:0;background:transparent;font-weight:700;font-size:12.5px;color:var(--sub);display:inline-flex;align-items:center;gap:6px}
+.seg button.on{background-image:linear-gradient(180deg,#2A2E37,#111318);color:#fff}
+.search{position:relative;width:300px}
+.search svg{position:absolute;left:12px;top:10px;color:var(--faint)}
+.search input{padding-left:36px}
+
+.mon{display:grid;grid-template-columns:400px 1fr;gap:14px;height:calc(100vh - 64px - 248px);min-height:420px}
+.list{overflow:auto;padding:6px}
+.item{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:13px;border:1px solid transparent;background:transparent;margin-bottom:4px}
+.item:hover{background:rgba(255,255,255,.7)}
+.item.on{background:#fff;border-color:var(--line2);box-shadow:var(--hi),0 4px 14px rgba(28,36,52,.06)}
+.item .l1{display:flex;align-items:center;gap:8px}
+.item .nm{font-weight:700;color:var(--ink);font-size:14px}
+.item .tm{margin-left:auto;font-size:11.5px;color:var(--faint)}
+.item .l2{display:flex;gap:6px;margin-top:6px;align-items:center;font-size:12px;color:var(--sub)}
+.item .new{font-size:10.5px;font-weight:700;color:#fff;background:#111318;border-radius:999px;padding:1px 7px}
+.item.unread .nm::after{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#111318;margin-left:6px;vertical-align:middle}
+.empty{padding:40px 20px;text-align:center;color:var(--sub)}
+.empty svg{width:34px;height:34px;color:var(--faint);margin-bottom:8px}
+
+.insp{overflow:auto;padding:20px 22px}
+.insp-h{display:flex;align-items:flex-start;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.insp-h h3{margin:0;font-size:20px;color:var(--ink)}
+.reasons{margin:12px 0;padding:14px 16px;border-radius:14px;border:1px solid var(--line)}
+.reasons.critical{background:var(--rose-bg);border-color:var(--rose-line)}
+.reasons.caution{background:var(--amber-bg);border-color:var(--amber-line)}
+.reasons.normal{background:var(--emerald-bg);border-color:var(--emerald-line)}
+.reasons ul{margin:6px 0 0;padding-left:18px}
+.reasons li{margin:3px 0}
+.reasons .t{font-weight:700;display:flex;align-items:center;gap:8px}
+.reasons .tag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;margin-right:6px;border:1px solid var(--line2);background:#fff}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.fact{padding:12px 14px;border-radius:13px;background:rgba(255,255,255,.75);border:1px solid var(--line);box-shadow:var(--hi)}
+.fact .k{font-size:11.5px;color:var(--sub);font-weight:700}
+.fact .v{font-weight:700;color:var(--ink);margin-top:3px;display:flex;align-items:center;gap:6px}
+.signs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.sec{margin-top:16px}
+.sec>h4{margin:0 0 8px;font-size:12.5px;color:var(--sub);font-weight:700;display:flex;align-items:center;gap:6px}
+.photo{max-width:260px;border-radius:12px;border:1px solid var(--line);cursor:zoom-in;display:block}
+.tpls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tpl{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.85);text-align:left;box-shadow:var(--hi)}
+.tpl:hover{background:#fff}
+.tpl b{font-size:12.5px;color:var(--ink)}
+.tpl span{font-size:11.5px;color:var(--sub)}
+.stat-btns{display:flex;gap:6px;flex-wrap:wrap}
+.stat-btns button.on{background-image:linear-gradient(180deg,#2A2E37,#111318);color:#fff;border-color:#111318}
+
+table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+table.t th{position:sticky;top:0;background:rgba(246,248,251,.96);text-align:left;font-size:12px;color:var(--sub);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line2);white-space:nowrap}
+table.t td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tr:hover td{background:rgba(255,255,255,.55)}
+.tbl-wrap{overflow:auto;max-height:calc(100vh - 210px)}
+.rp{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700}
+.rp.ok{color:var(--emerald-ink)} .rp.miss{color:var(--amber-ink)} .rp.wait{color:var(--faint)}
+
+.imps{width:100%;border-collapse:collapse;font-size:12.5px}
+.imps th{text-align:left;font-size:11.5px;color:var(--sub);font-weight:700;padding:6px 4px}
+.imps td{padding:4px}
+.imps .input{height:34px;padding:0 8px;font-size:12.5px}
+.imps td.c{text-align:center}
+.imps input[type=checkbox]{width:18px;height:18px;accent-color:#111318}
+.reg{display:grid;grid-template-columns:1fr;gap:14px}
+
+/* 카드 미리보기 */
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cardbox{container-type:inline-size;position:relative}
+.cardbox .ratio{position:relative;width:100%;aspect-ratio:85.6/54}
+.face{position:absolute;inset:0;border-radius:4.6cqw;overflow:hidden;background-image:linear-gradient(140deg,#FFFFFF 0%,#F4F6FA 46%,#E9EDF3 100%);border:1px solid rgba(17,19,24,.12);box-shadow:inset 0 1px 0 #fff,0 18px 40px rgba(28,36,52,.12),0 2px 6px rgba(28,36,52,.06);padding:5.2cqw 5.6cqw;font-size:3.6cqw;color:var(--ink);display:flex;flex-direction:column}
+.face .strip{position:absolute;left:0;right:0;bottom:0;height:1.4cqw;background-image:linear-gradient(90deg,#111318,#3A3F4A,#111318)}
+.cf-head{display:flex;justify-content:space-between;align-items:center}
+.cf-brand{display:flex;align-items:center;gap:1.8cqw;font-weight:700;font-size:.9em;letter-spacing:.02em}
+.cf-brand .mk{width:6.4cqw;height:6.4cqw;border-radius:1.8cqw;display:grid;place-items:center;color:#fff;background-image:linear-gradient(160deg,#262A33,#111318)}
+.cf-brand .mk svg{width:4cqw;height:4cqw}
+.cf-kind{font-size:.78em;color:var(--sub);font-weight:700;border:1px solid var(--line2);border-radius:999px;padding:.3em .9em;background:rgba(255,255,255,.7)}
+.cf-name{font-size:1.9em;font-weight:700;margin-top:auto;letter-spacing:-.02em;line-height:1.2}
+.cf-clinic{font-size:.95em;color:var(--ink2);font-weight:700;margin-top:.2em}
+.cf-meta{display:flex;gap:4cqw;margin-top:2.4cqw;font-size:.82em;color:var(--sub)}
+.cf-meta b{display:block;color:var(--ink);font-size:1.08em}
+.cf-sites{display:flex;flex-wrap:wrap;gap:1.4cqw;margin-top:2.6cqw;margin-bottom:1.2cqw}
+.cf-sites span{font-size:.78em;font-weight:700;padding:.25em .8em;border-radius:999px;background:#fff;border:1px solid var(--line2)}
+.cb-title{font-size:.82em;color:var(--sub);font-weight:700;display:flex;justify-content:space-between}
+.cb-list{flex:1;overflow:auto;margin:1.6cqw 0;padding-right:1cqw}
+.cb-item{padding:1.6cqw 0;border-top:1px solid var(--line)}
+.cb-item:first-child{border-top:0}
+.cb-item div{font-size:.8em;color:var(--ink2);line-height:1.45}
+.cb-foot{font-size:.8em;color:var(--sub);display:flex;justify-content:space-between;margin-bottom:1.2cqw}
+.cb-foot b{color:var(--ink)}
+.plist{max-height:calc(100vh - 220px);overflow:auto;padding:6px}
+.pitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid transparent;background:transparent;margin-bottom:3px}
+.pitem:hover{background:rgba(255,255,255,.7)}
+.pitem.on{background:#fff;border-color:var(--line2);box-shadow:var(--hi)}
+.pitem input{width:16px;height:16px;accent-color:#111318}
+.qrc{width:150px;height:150px;image-rendering:pixelated;border-radius:10px;border:1px solid var(--line);background:#fff}
+.scan video{width:100%;max-height:340px;border-radius:14px;background:#111318;object-fit:cover}
+.ro{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--amber-ink);background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:999px;padding:3px 10px}
+
+/* 통계 */
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:200px 1fr 50px;gap:12px;align-items:center;font-size:13px}
+.bar .track{height:12px;border-radius:999px;background:rgba(17,19,24,.07);overflow:hidden}
+.bar .fill{height:100%;border-radius:999px;background-image:linear-gradient(90deg,#3A3F4A,#111318)}
+.bar .fill.rose{background:var(--rose)} .bar .fill.amber{background:var(--amber)}
+.bar b{text-align:right;color:var(--ink)}
+pre.code{margin:8px 0 0;padding:14px;border-radius:12px;background:#fff;border:1px solid var(--line);font-family:Consolas,'Malgun Gothic',monospace;font-size:12px;line-height:1.5;overflow:auto;max-height:320px;white-space:pre}
+.notice{padding:14px 16px;border-radius:14px;border:1px solid var(--amber-line);background:var(--amber-bg);color:#451A03;line-height:1.65}
+.notice b{color:var(--amber-ink)}
+.notice.info{border-color:var(--line2);background:rgba(255,255,255,.6);color:var(--ink2)}
+
+/* 모달 */
+.modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(232,237,244,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.modal.on{display:flex}
+.dlg{width:600px;max-width:92vw;max-height:90vh;overflow:auto;padding:24px;border-radius:22px;background:rgba(255,255,255,.96);border:1px solid var(--line);box-shadow:var(--hi),0 30px 80px rgba(28,36,52,.18)}
+.dlg h2{margin:0 0 4px;font-size:19px;color:var(--ink)}
+.dlg .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.lightbox{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(17,19,24,.82);cursor:zoom-out}
+.lightbox.on{display:flex}
+.lightbox img{max-width:94vw;max-height:94vh;border-radius:10px;background:#fff}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:90;background:#111318;color:#fff;padding:11px 18px;border-radius:999px;font-weight:700;display:none;box-shadow:0 10px 30px rgba(17,19,24,.25)}
+#toast.on{display:block}
+#alertbar{display:none;align-items:center;gap:10px;padding:10px 24px;background:var(--rose-bg);border-bottom:1px solid var(--rose-line);color:var(--rose-ink);font-weight:700}
+#alertbar.on{display:flex}
+.hidden{display:none!important}
+#printArea{display:none}
+
+@media print{
+  @page{size:A4;margin:12mm}
+  body{overflow:visible;background:#fff;min-width:0}
+  .shell,.modal,#toast,.lightbox,#alertbar{display:none!important}
+  #printArea{display:block}
+  .psheet{page-break-after:always;display:flex;flex-direction:column;gap:7mm}
+  .psheet:last-child{page-break-after:auto}
+  .prow{display:flex;gap:6mm;align-items:flex-start}
+  .pcard{width:85.6mm;height:54mm;border:0.3mm solid #999;border-radius:3.2mm;padding:4mm 4.4mm;position:relative;overflow:hidden;font-size:2.6mm;color:#111;display:flex;flex-direction:column;-webkit-print-color-adjust:exact;print-color-adjust:exact;background:linear-gradient(140deg,#fff,#EEF1F5)}
+  .pcard .pk{display:flex;justify-content:space-between;font-weight:700;font-size:2.3mm;color:#444}
+  .pcard .pn{font-size:5.4mm;font-weight:700;margin-top:auto}
+  .pcard .pc{font-weight:700;font-size:2.8mm}
+  .pcard .pm{display:flex;gap:5mm;font-size:2.3mm;color:#555;margin-top:1.4mm}
+  .pcard .pm b{display:block;color:#111;font-size:2.6mm}
+  .pcard .ps{position:absolute;left:0;right:0;bottom:0;height:1.2mm;background:#111}
+  .pcard .pl{flex:1;overflow:hidden;font-size:2.2mm;line-height:1.35}
+  .pcard .pl div{padding:.7mm 0;border-top:0.2mm solid #ddd}
+  .pcard .pl div:first-child{border-top:0}
+  .pcard .pq{position:absolute;right:3mm;bottom:3mm;width:15mm;height:15mm;image-rendering:pixelated}
+  .pcard.back .pl{padding-right:17mm}
+}
+</style>
+</head>
+<body>
+<div id="alertbar" role="alert"></div>
+<div class="shell">
+  <aside class="side">
+    <div class="logo"><div class="mk"><svg class="i" viewBox="0 0 24 24"><path d="M7.5 3.5c-2.3 0-4 1.8-4 4.1 0 1.9.9 3.2 1.5 5 .7 2.1.8 4.5 1.6 6.6.4 1 1.5 1 1.8 0 .6-1.9.8-4.7 2-4.7h3.2c1.2 0 1.4 2.8 2 4.7.3 1 1.4 1 1.8 0 .8-2.1.9-4.5 1.6-6.6.6-1.8 1.5-3.1 1.5-5 0-2.3-1.7-4.1-4-4.1-1.8 0-2.6.9-4.5.9s-2.7-.9-4.5-.9z"/></svg></div><div><b>덴티체크</b><small>CLINIC OS</small></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">이 시스템은 의학적 진단이나 처방을 자동으로 내리지 않습니다. 자동 분류는 담당 의료진의 경과 확인 우선순위를 돕는 참고 정보이며, 최종 판단과 안내는 의료진이 합니다.</div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <h1 id="tbClinic">-</h1>
+      <span class="chip code" id="tbCode" title="병원코드">-</span>
+      <span class="chip" id="tbConn"><i class="dot"></i>-</span>
+      <span class="chip" id="tbSync" title="마지막 조회">-</span>
+      <span class="grow"></span>
+      <button class="btn sm" id="tbSound" data-act="toggleSound"></button>
+    </header>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+<div class="lightbox" id="lightbox" data-act="closeLightbox"><img id="lbImg" alt="첨부 사진 확대"></div>
+<div id="toast" role="status"></div>
+<div id="printArea"></div>
+
+<script>
+'use strict';
+/* =========================================================================
+   덴티체크 병원 관리 OS (clinic/index.html)
+   - 순수 HTML/CSS/JS. 외부 라이브러리·CDN 없음.
+   - Firebase Realtime Database REST(주소 1개) 또는 localStorage(로컬 모드)
+   - 자동 분류는 진단이 아니라 의료진 확인 우선순위 참고 정보입니다.
+   ========================================================================= */
+/*QR-BEGIN*/
+const QR = (function(){
+  const ECC_PER_BLOCK = [
+    [-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+    [-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],
+    [-1,13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30,28,30,30,30,30,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+    [-1,17,28,22,16,22,28,26,26,24,28,24,28,22,24,24,30,28,28,26,28,30,24,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30]];
+  const NUM_BLOCKS = [
+    [-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
+    [-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49],
+    [-1,1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20,23,23,25,27,29,34,34,35,38,40,43,45,48,51,53,56,59,62,65,68],
+    [-1,1,1,2,4,4,4,5,6,8,8,11,11,16,16,18,16,19,21,25,25,25,34,30,32,35,37,40,42,45,48,51,54,57,60,63,66,70,74,77,81]];
+  const FORMAT_BITS = [1,0,3,2]; // L, M, Q, H
+  function rawModules(v){ let r=(16*v+128)*v+64; if(v>=2){ const na=Math.floor(v/7)+2; r-=(25*na-10)*na-55; if(v>=7) r-=36; } return r; }
+  function dataCodewords(v,e){ return Math.floor(rawModules(v)/8)-ECC_PER_BLOCK[e][v]*NUM_BLOCKS[e][v]; }
+  function gfMul(x,y){ let z=0; for(let i=7;i>=0;i--){ z=(z<<1)^((z>>>7)*0x11D); z^=((y>>>i)&1)*x; } return z&255; }
+  function rsDivisor(deg){ const r=new Array(deg).fill(0); r[deg-1]=1; let root=1;
+    for(let i=0;i<deg;i++){ for(let j=0;j<r.length;j++){ r[j]=gfMul(r[j],root); if(j+1<r.length) r[j]^=r[j+1]; } root=gfMul(root,2); } return r; }
+  function rsRemainder(data,div){ const r=div.map(()=>0);
+    for(const b of data){ const f=b^r.shift(); r.push(0); div.forEach((c,i)=>{ r[i]^=gfMul(c,f); }); } return r; }
+  function alignPos(v){ if(v===1) return []; const n=Math.floor(v/7)+2; const step=Math.floor((v*8+n*3+5)/(n*4-4))*2;
+    const res=[6]; for(let p=v*4+17-7; res.length<n; p-=step) res.splice(1,0,p); return res; }
+  function utf8(str){ if(window.TextEncoder) return Array.from(new TextEncoder().encode(str));
+    return Array.from(unescape(encodeURIComponent(str))).map(c=>c.charCodeAt(0)); }
+
+  function encode(text, eclName){
+    const bytes = utf8(text);
+    let ecl = {L:0,M:1,Q:2,H:3}[eclName||'M'];
+    let ver=0;
+    for(let v=1; v<=40; v++){
+      const cap = dataCodewords(v,ecl)*8;
+      const need = 4 + (v<=9?8:16) + bytes.length*8;
+      if(need<=cap){ ver=v; break; }
+    }
+    if(!ver){ if(ecl>0) return encode(text,'L'); throw new Error('QR 데이터가 너무 깁니다'); }
+    const capBits = dataCodewords(ver,ecl)*8;
+    const bits=[];
+    const push=(val,len)=>{ for(let i=len-1;i>=0;i--) bits.push((val>>>i)&1); };
+    push(4,4); push(bytes.length, ver<=9?8:16); bytes.forEach(b=>push(b,8));
+    push(0, Math.min(4, capBits-bits.length));
+    push(0, (8-bits.length%8)%8);
+    for(let pad=0xEC; bits.length<capBits; pad^=0xEC^0x11) push(pad,8);
+    const data=[]; for(let i=0;i<bits.length;i+=8){ let b=0; for(let j=0;j<8;j++) b=(b<<1)|bits[i+j]; data.push(b); }
+
+    // 오류 정정 + 인터리브
+    const nb=NUM_BLOCKS[ecl][ver], eccLen=ECC_PER_BLOCK[ecl][ver], raw=Math.floor(rawModules(ver)/8);
+    const nShort=nb-raw%nb, shortLen=Math.floor(raw/nb), div=rsDivisor(eccLen), blocks=[];
+    for(let i=0,k=0;i<nb;i++){
+      const dat=data.slice(k,k+shortLen-eccLen+(i<nShort?0:1)); k+=dat.length;
+      const ecc=rsRemainder(dat,div); if(i<nShort) dat.push(0); blocks.push(dat.concat(ecc));
+    }
+    const cw=[];
+    for(let i=0;i<blocks[0].length;i++) blocks.forEach((b,j)=>{ if(i!==shortLen-eccLen || j>=nShort) cw.push(b[i]); });
+
+    // 매트릭스
+    const size=ver*4+17;
+    const M=[], F=[];
+    for(let y=0;y<size;y++){ M.push(new Array(size).fill(false)); F.push(new Array(size).fill(false)); }
+    const setF=(x,y,d)=>{ M[y][x]=d; F[y][x]=true; };
+    for(let i=0;i<size;i++){ setF(6,i,i%2===0); setF(i,6,i%2===0); }
+    const finder=(cx,cy)=>{ for(let dy=-4;dy<=4;dy++) for(let dx=-4;dx<=4;dx++){ const d=Math.max(Math.abs(dx),Math.abs(dy)), x=cx+dx, y=cy+dy; if(x>=0&&x<size&&y>=0&&y<size) setF(x,y,d!==2&&d!==4); } };
+    finder(3,3); finder(size-4,3); finder(3,size-4);
+    const ap=alignPos(ver), na=ap.length;
+    for(let i=0;i<na;i++) for(let j=0;j<na;j++){
+      if((i===0&&j===0)||(i===0&&j===na-1)||(i===na-1&&j===0)) continue;
+      for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++) setF(ap[i]+dx,ap[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+    }
+    const drawFormat=(mask)=>{
+      const d=(FORMAT_BITS[ecl]<<3)|mask; let rem=d; for(let i=0;i<10;i++) rem=(rem<<1)^((rem>>>9)*0x537);
+      const b=((d<<10)|rem)^0x5412; const g=i=>((b>>>i)&1)!==0;
+      for(let i=0;i<=5;i++) setF(8,i,g(i));
+      setF(8,7,g(6)); setF(8,8,g(7)); setF(7,8,g(8));
+      for(let i=9;i<15;i++) setF(14-i,8,g(i));
+      for(let i=0;i<8;i++) setF(size-1-i,8,g(i));
+      for(let i=8;i<15;i++) setF(8,size-15+i,g(i));
+      setF(8,size-8,true);
+    };
+    drawFormat(0);
+    if(ver>=7){ let rem=ver; for(let i=0;i<12;i++) rem=(rem<<1)^((rem>>>11)*0x1F25); const b=(ver<<12)|rem;
+      for(let i=0;i<18;i++){ const bit=((b>>>i)&1)!==0, a=size-11+i%3, c=Math.floor(i/3); setF(a,c,bit); setF(c,a,bit); } }
+    // 데이터 배치
+    let bi=0;
+    for(let right=size-1; right>=1; right-=2){
+      if(right===6) right=5;
+      for(let vert=0; vert<size; vert++) for(let j=0;j<2;j++){
+        const x=right-j, up=((right+1)&2)===0, y=up?size-1-vert:vert;
+        if(!F[y][x] && bi<cw.length*8){ M[y][x]=((cw[bi>>>3]>>>(7-(bi&7)))&1)!==0; bi++; }
+      }
+    }
+    const maskFn=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,
+      (x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,
+      (x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+    const applyMask=m=>{ for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(!F[y][x]&&maskFn[m](x,y)) M[y][x]=!M[y][x]; };
+    const penalty=()=>{
+      let p=0;
+      for(let a=0;a<2;a++) for(let i=0;i<size;i++){ let run=1;
+        for(let j=1;j<size;j++){ const c=a?M[j][i]:M[i][j], pr=a?M[j-1][i]:M[i][j-1];
+          if(c===pr) run++; else { if(run>=5) p+=run-2; run=1; } }
+        if(run>=5) p+=run-2; }
+      for(let y=0;y<size-1;y++) for(let x=0;x<size-1;x++){ const c=M[y][x]; if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1]) p+=3; }
+      const P1=[1,0,1,1,1,0,1,0,0,0,0], P2=[0,0,0,0,1,0,1,1,1,0,1];
+      for(let i=0;i<size;i++) for(let j=0;j<=size-11;j++){
+        let h1=true,h2=true,v1=true,v2=true;
+        for(let k=0;k<11;k++){ const h=M[i][j+k]?1:0, v=M[j+k][i]?1:0;
+          if(h!==P1[k]) h1=false; if(h!==P2[k]) h2=false; if(v!==P1[k]) v1=false; if(v!==P2[k]) v2=false; }
+        if(h1) p+=40; if(h2) p+=40; if(v1) p+=40; if(v2) p+=40;
+      }
+      let dark=0; for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(M[y][x]) dark++;
+      const tot=size*size; p+=Math.max(0,Math.ceil(Math.abs(dark*20-tot*10)/tot)-1)*10;
+      return p;
+    };
+    let best=0, bestP=Infinity;
+    for(let m=0;m<8;m++){ applyMask(m); drawFormat(m); const p=penalty(); if(p<bestP){bestP=p;best=m;} applyMask(m); }
+    applyMask(best); drawFormat(best);
+    return {size, modules:M, version:ver};
+  }
+  function draw(canvas, text, scale, opt){
+    opt=opt||{}; const q=encode(text, opt.ecl||'M'); const border=opt.border==null?4:opt.border;
+    const s=scale||Math.max(2,Math.floor((opt.px||264)/(q.size+border*2)));
+    const dim=(q.size+border*2)*s; canvas.width=dim; canvas.height=dim;
+    const c=canvas.getContext('2d'); c.fillStyle=opt.light||'#ffffff'; c.fillRect(0,0,dim,dim); c.fillStyle=opt.dark||'#000000';
+    for(let y=0;y<q.size;y++) for(let x=0;x<q.size;x++) if(q.modules[y][x]) c.fillRect((x+border)*s,(y+border)*s,s,s);
+    return q;
+  }
+  return {encode, draw};
+})();
+/*QR-END*/
+
+
+/* ---------- 유틸 ---------- */
+const $=s=>document.querySelector(s);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){toast('브라우저 저장 공간이 부족합니다');return false;}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function rnd(n,alpha){const a=alpha||'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=new Uint32Array(n);crypto.getRandomValues(b);let s='';for(let i=0;i<n;i++)s+=a[b[i]%a.length];return s;}
+const CODE_ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const CODE_RE=/^DC-[A-HJ-NP-Z2-9]{6}$/;
+function normDb(u){u=String(u||'').trim();if(!u)return '';if(!/^https:\/\/[a-z0-9.-]+\.(firebasedatabase\.app|firebaseio\.com)\/?$/i.test(u))return null;return u.replace(/\/+$/,'');}
+function parseDate(s){if(!s||!/^\d{4}-\d{2}-\d{2}/.test(s))return null;const[y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d);}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function today0(){const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());}
+function addDays(s,n){const d=parseDate(s);if(!d)return '';d.setDate(d.getDate()+n);return ymd(d);}
+function addYears(s,y){const d=parseDate(s);if(!d||!y)return '';return ymd(new Date(d.getFullYear()+Number(y),d.getMonth(),d.getDate()));}
+function dayOf(s){const d=parseDate(s);if(!d)return null;return Math.round((today0()-d)/86400000);}
+function fmtDot(s){const d=parseDate(s);if(!d)return '-';return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');}
+function fmtTime(iso){if(!iso)return '-';const d=new Date(iso);if(isNaN(d))return '-';const t=today0();const same=d>=t;const hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return same?'오늘 '+hm:(d.getMonth()+1)+'/'+d.getDate()+' '+hm;}
+function fmtFull(iso){if(!iso)return '-';const d=new Date(iso);return isNaN(d)?'-':d.toLocaleString('ko-KR');}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2600);}
+async function copy(text,label){try{await navigator.clipboard.writeText(text);}catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(_){}ta.remove();}toast((label||'내용')+' 복사 완료');}
+async function fetchT(url,opt,ms){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms||10000);try{return await fetch(url,Object.assign({cache:'no-store',signal:ac.signal},opt||{}));}finally{clearTimeout(t);}}
+function telHref(p){return 'tel:'+String(p||'').replace(/[^0-9+]/g,'');}
+function normSite(s){s=String(s||'').trim().replace(/\s/g,'');if(!s)return '';const m=s.match(/^#?(\d{2})$/);return m?'#'+m[1]:s;}
+
+/* ---------- 아이콘 ---------- */
+const IC={
+  pulse:'<path d="M3 12h4l2.2-5 4.2 10 2.2-5H21"/>',
+  userplus:'<circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.8-3.6 3.4-5.6 6.5-5.6s5.7 2 6.5 5.6M18.5 7.5v6M15.5 10.5h6"/>',
+  card:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
+  phone:'<path d="M5.2 3.8h3l1.6 4.1-2 1.3a11.5 11.5 0 0 0 5.9 5.9l1.3-2 4.1 1.6v3a2 2 0 0 1-2.2 2A15.8 15.8 0 0 1 3.2 6a2 2 0 0 1 2-2.2z"/>',
+  alert:'<path d="M12 3.8 2.8 19.6h18.4z"/><path d="M12 10v4.6M12 17.3v.2"/>',
+  check:'<path d="M5 12.5l4.2 4.2L19 7"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  belloff:'<path d="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l1.5 2H8M10 20.5a2 2 0 0 0 4 0M3 3l18 18"/>',
+  download:'<path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/>',
+  upload:'<path d="M12 20V9M7 13.5l5-5 5 5M5 4.5h14"/>',
+  printer:'<path d="M7 9V3.5h10V9M7 17H4.5V9.5h15V17H17"/><rect x="7" y="14" width="10" height="6.5" rx="1"/>',
+  scan:'<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"/>',
+  db:'<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  shield:'<path d="M12 3.2l7.2 3v5.6c0 4.4-3 8.1-7.2 9.6-4.2-1.5-7.2-5.2-7.2-9.6V6.2z"/>',
+  tooth:'<path d="M7.5 3.5c-2.3 0-4 1.8-4 4.1 0 1.9.9 3.2 1.5 5 .7 2.1.8 4.5 1.6 6.6.4 1 1.5 1 1.8 0 .6-1.9.8-4.7 2-4.7h3.2c1.2 0 1.4 2.8 2 4.7.3 1 1.4 1 1.8 0 .8-2.1.9-4.5 1.6-6.6.6-1.8 1.5-3.1 1.5-5 0-2.3-1.7-4.1-4-4.1-1.8 0-2.6.9-4.5.9s-2.7-.9-4.5-.9z"/>',
+  inbox:'<path d="M3.5 13.5 6 5h12l2.5 8.5V19H3.5z"/><path d="M3.5 13.5H9l1 2h4l1-2h5.5"/>',
+  camera:'<path d="M4 8h3l1.5-2.2h7L17 8h3v11H4z"/><circle cx="12" cy="13.3" r="3.4"/>',
+  refresh:'<path d="M19.5 11.5a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4.5H15"/>',
+  flask:'<path d="M9.5 3.5h5M10.5 3.5v5.2L5 18.5A1.5 1.5 0 0 0 6.3 20.7h11.4a1.5 1.5 0 0 0 1.3-2.2l-5.5-9.8V3.5"/><path d="M7.5 14.5h9"/>'
+};
+const ic=(n,st)=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"'+(st?' style="'+st+'"':'')+'>'+(IC[n]||'')+'</svg>';
+
+/* ---------- 상수 ---------- */
+const PROC={normal:'일반 식립',gbr:'뼈이식(GBR)',sinus:'상악동 거상술',nerve:'하악 신경 근접'};
+const STATUS={new:'미확인',called:'통화·안내 완료',visit:'우선 내원 예약',closed:'종결'};
+const LEVEL={critical:'긴급',caution:'주의',normal:'정상'};
+const BLEED={stopped:'멈춤',little:'침에 소량 섞임',heavy:'거즈 압박에도 지속'};
+const SWELL={better:'호전 중',swollen:'붓기·멍 (예상 범위)',worse:'점점 악화'};
+const MED={yes:'복용 중',no:'미복용',none:'처방 없음'};
+const JAW={upper:'상악',lower:'하악',both:'상·하악'};
+const SIGNS={emergency:'응급(호흡·삼킴 곤란, 급격한 부종)',numb:'감각 저하(입술·턱·혀)',infection:'발열·고름·악취',wound:'상처 벌어짐·실밥·어벗먼트 흔들림',allergy:'약물 이상반응',sinus:'상악동 신호(비출혈·누공·공기 샘)'};
+const MAKERS=['오스템 (Osstem)','덴티움 (Dentium)','네오바이오텍 (Neobiotech)','메가젠 (MegaGen)','디오 (DIO)','덴티스 (Dentis)','스트라우만 (Straumann)','노벨바이오케어 (Nobel Biocare)','덴츠플라이 시로나 (Dentsply Sirona)','짐머 바이오메트 (Zimmer Biomet)','바이오호라이즌 (BioHorizons)'];
+const SYS_DEFAULT={'오스템 (Osstem)':['TS III SA','TS IV SA','SOI','KS'],'덴티움 (Dentium)':['SuperLine','Implantium','NR Line'],'네오바이오텍 (Neobiotech)':['IS-III active','IS-II active','CMI IS-III'],'메가젠 (MegaGen)':['AnyRidge','BlueDiamond','AnyOne'],'디오 (DIO)':['UF II','UF(II) Narrow'],'덴티스 (Dentis)':['i-Clean','SQ'],'스트라우만 (Straumann)':['BLT','BLX','TL','TLX'],'노벨바이오케어 (Nobel Biocare)':['NobelActive','NobelParallel CC','NobelReplace'],'덴츠플라이 시로나 (Dentsply Sirona)':['Astra Tech EV','Ankylos'],'짐머 바이오메트 (Zimmer Biomet)':['Tapered Screw-Vent','T3'],'바이오호라이즌 (BioHorizons)':['Tapered Internal','Tapered Pro']};
+const ABUT=['기성 어벗먼트','맞춤형(커스텀) 어벗먼트','멀티유닛 어벗먼트','힐링 어벗먼트(임시)','앵글 어벗먼트','로케이터'];
+const PROS=['지르코니아 크라운','PFM 크라운','골드 크라운','임시 보철','브릿지','오버덴처'];
+
+/* ---------- 상태 ---------- */
+let CFG=LS.get('denticheck.config',null);
+const ST={page:'monitor',patients:{},reports:{},known:null,unreadNew:new Set(),filter:'all',q:'',sel:null,conn:'local',lastSync:null,syncing:false,tick:0,
+  form:null,cardSel:null,printSel:new Set(),pq:'',delArm:null,stream:null,scanTimer:null,scanned:null,
+  sound:LS.get('denticheck.clinic.sound',true)};
+
+/* ---------- 저장소 (Firebase REST 또는 localStorage) ---------- */
+const Store={
+  db(){return CFG&&CFG.db?CFG.db:'';},
+  base(){return this.db()+'/denticheck/clinics/'+encodeURIComponent(CFG.code);},
+  lk(kind){return 'denticheck.'+CFG.code+'.'+kind;},
+  async all(kind){
+    if(!this.db()) return LS.get(this.lk(kind),{})||{};
+    const r=await fetchT(this.base()+'/'+kind+'.json');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return (await r.json())||{};
+  },
+  async keys(kind){
+    const r=await fetchT(this.base()+'/'+kind+'.json?shallow=true');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return Object.keys((await r.json())||{});
+  },
+  async one(kind,id){const r=await fetchT(this.base()+'/'+kind+'/'+encodeURIComponent(id)+'.json');if(!r.ok)throw new Error('HTTP '+r.status);return r.json();},
+  async put(kind,id,obj){
+    if(!this.db()){const m=LS.get(this.lk(kind),{})||{};m[id]=obj;if(!LS.set(this.lk(kind),m))throw new Error('storage');return;}
+    const r=await fetchT(this.base()+'/'+kind+'/'+encodeURIComponent(id)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)},15000);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+  },
+  async patch(kind,id,fields){
+    if(!this.db()){const m=LS.get(this.lk(kind),{})||{};if(m[id]){Object.assign(m[id],fields);LS.set(this.lk(kind),m);}return;}
+    const r=await fetchT(this.base()+'/'+kind+'/'+encodeURIComponent(id)+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(fields)});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+  },
+  async del(kind,id){
+    if(!this.db()){const m=LS.get(this.lk(kind),{})||{};delete m[id];LS.set(this.lk(kind),m);return;}
+    const r=await fetchT(this.base()+'/'+kind+'/'+encodeURIComponent(id)+'.json',{method:'DELETE'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+  },
+  async putConfig(){
+    if(!this.db()) return;
+    const c={code:CFG.code,clinicName:CFG.clinicName,clinicPhone:CFG.clinicPhone||'',address:CFG.address||'',director:CFG.director||'',db:CFG.db,createdAt:CFG.createdAt};
+    const r=await fetchT(this.base()+'/config.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(c)});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+  }
+};
+
+/* ---------- 자동 분류 (의료진 확인 우선순위 참고용, 진단 아님) ---------- */
+function triage(r){
+  const s=r.signs||{},d=+r.day||0,p=+r.pain||0,C=[],W=[];
+  if(s.emergency)C.push('응급 증상: 호흡·삼킴 곤란 또는 급격한 안면·경부 부종');
+  if(r.bleeding==='heavy')C.push('거즈 압박 후에도 계속되는 출혈');
+  if(s.numb&&d>=1)C.push('수술 '+d+'일째에도 감각 저하 지속');
+  if(s.infection)C.push('발열·오한, 고름 맛 또는 악취');
+  if(d>=4&&r.swelling==='worse')C.push(d+'일째 붓기·통증 재악화');
+  if(d>=4&&p>=4)C.push(d+'일째 통증 '+p+'점');
+  if(s.sinus)C.push('상악동 이상 신호 (지속 비출혈·음수 시 비강 역류·공기 샘)');
+  if(s.allergy)C.push('약물 알레르기·이상반응 의심 (두드러기, 심한 구토·설사)');
+  if(s.wound)W.push('상처 벌어짐, 실밥 풀림 또는 힐링 어벗먼트 흔들림');
+  if(r.bleeding==='little'&&d>=3)W.push(d+'일째 소량 출혈 지속');
+  if(d<4&&p>=4)W.push('초기('+d+'일째) 통증 '+p+'점');
+  if(r.med==='no')W.push('처방약 미복용');
+  if(s.numb&&d<1)W.push('수술 당일 감각 저하 (마취 지속 여부 확인)');
+  return {level:C.length?'critical':W.length?'caution':'normal',crit:C,warn:W};
+}
+const TRIAGE_TABLE=[
+  ['critical','응급 증상 (호흡·삼킴 곤란, 급격한 안면·경부 부종)','환자 앱에서 즉시 119 안내'],
+  ['critical','거즈 압박 후에도 계속되는 출혈','출혈 = 계속'],
+  ['critical','1일째 이후에도 감각 저하 지속','감각 저하 = 예, 경과일 ≥ 1'],
+  ['critical','발열·오한, 고름 맛, 악취','감염 신호 = 예'],
+  ['critical','4일째 이후 붓기·통증 재악화 또는 통증 4~5점','경과일 ≥ 4 그리고 (악화 또는 통증 ≥ 4)'],
+  ['critical','상악동 이상 신호','윗니·코 주의·뼈이식 환자에게만 질문'],
+  ['critical','약물 알레르기·이상반응','이상반응 = 예'],
+  ['caution','상처 벌어짐, 실밥 풀림, 힐링 어벗먼트 흔들림','상처 = 예'],
+  ['caution','3일째 이후 소량 출혈 지속','출혈 = 소량, 경과일 ≥ 3'],
+  ['caution','초기(3일째까지) 통증 4~5점','경과일 < 4 그리고 통증 ≥ 4'],
+  ['caution','처방약 미복용','복약 = 미복용'],
+  ['caution','수술 당일 감각 저하 (마취 지속 확인)','감각 저하 = 예, 경과일 0'],
+  ['normal','위 조건에 해당 없음','정상 회복 범위 응답']
+];
+
+/* ---------- 문자 템플릿 ---------- */
+function tplVars(r){const c=CFG||{};return {name:(r&&r.name)||'환자',clinic:c.clinicName||'',phone:c.clinicPhone||''};}
+const TPLS=[
+  {k:'normal',t:'정상 회복',s:'경과일 따라 찜질 자동 분기',f:(r)=>{const v=tplVars(r);const d=+r.day||0;
+    return '['+v.clinic+'] '+v.name+'님, 보내주신 회복 기록을 담당 의료진이 확인했습니다. 현재 응답 내용은 수술 후 흔히 나타나는 회복 범위입니다.\n'+
+    (d<3?'수술 후 48시간까지는 얼음찜질을 20분 대고 10분 쉬기를 반복해 주세요. 2~3일째 붓기와 멍이 가장 심할 수 있습니다.\n':'3일째부터는 냉찜질을 멈추고 미지근한 온찜질로 바꿔 주세요. 열감이나 고름이 있으면 온찜질을 중단하고 연락 주세요.\n')+
+    '빨대·흡연·음주·사우나는 피해 주시고, 처방약은 시간 맞춰 드세요. 더 나빠지면 언제든 '+v.phone+'로 연락 주세요.';}},
+  {k:'bleed',t:'출혈 거즈 압박',s:'30분 압박 지도',f:(r)=>{const v=tplVars(r);return '['+v.clinic+'] '+v.name+'님, 출혈 관련 안내드립니다.\n깨끗한 거즈를 수술 부위에 대고 30분간 말하지 말고 꽉 물어 주세요. 침과 피는 뱉지 말고 삼키시고, 머리를 높게 하고 쉬어 주세요.\n30분 압박 후에도 피가 계속 고이면 바로 '+v.phone+'로 전화 주세요. 진료 시간 외에는 가까운 응급실을 이용해 주세요.';}},
+  {k:'numb',t:'감각이상 당일 확인',s:'오늘 중 통화·내원',f:(r)=>{const v=tplVars(r);return '['+v.clinic+'] '+v.name+'님, 입술·턱·혀의 감각 저하 응답을 확인했습니다.\n정확한 확인이 필요하여 오늘 중 담당 의료진이 연락드리겠습니다. 가능하시면 오늘 내원해 주세요.\n그 사이 뜨거운 음식은 화상 위험이 있으니 피하시고, 감각이 없는 부위를 깨물지 않도록 주의해 주세요. 문의: '+v.phone;}},
+  {k:'sinus',t:'상악동·이식부 확인 내원',s:'코 관련 주의 + 내원',f:(r)=>{const v=tplVars(r);return '['+v.clinic+'] '+v.name+'님, 코 관련 증상(코피, 음료가 코로 넘어감, 바람 샘) 응답을 확인했습니다.\n수술 부위 확인이 필요하여 가능한 빨리 내원을 부탁드립니다. 그 전까지 코를 풀지 마시고, 재채기는 입을 벌리고 하시며, 빨대 사용과 세게 입을 헹구는 것은 피해 주세요.\n예약·문의: '+v.phone;}},
+  {k:'infection',t:'감염 의심 즉시 내원',s:'발열·고름·악취',f:(r)=>{const v=tplVars(r);return '['+v.clinic+'] '+v.name+'님, 열·고름 맛·냄새 관련 응답을 확인했습니다.\n담당 의료진의 확인이 필요하니 오늘 바로 내원해 주세요. 온찜질은 멈추시고, 처방받은 약은 임의로 중단하지 마세요.\n숨쉬기가 힘들거나 얼굴·목이 빠르게 부으면 즉시 119에 연락해 주세요. 문의: '+v.phone;}},
+  {k:'wound',t:'실밥·어벗먼트 확인 내원',s:'상처·나사 흔들림',f:(r)=>{const v=tplVars(r);return '['+v.clinic+'] '+v.name+'님, 꿰맨 자리 벌어짐·실밥 풀림 또는 잇몸 위 은색 나사(뚜껑) 흔들림 응답을 확인했습니다.\n확인이 필요하여 내원 예약을 도와드리겠습니다. 그 전까지 혀나 손으로 건드리지 마시고, 해당 부위로 씹지 말아 주세요. 나사가 빠졌다면 버리지 말고 가져와 주세요.\n예약·문의: '+v.phone;}}
+];
+
+/* ---------- 알림음 ---------- */
+let AC=null;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+document.addEventListener('pointerdown',()=>audio(),{once:true});
+function chime(level){
+  if(!ST.sound)return;const a=audio();if(!a)return;
+  const seq=level==='critical'?[[988,0],[740,.18],[988,.36],[740,.54]]:[[880,0],[1175,.16]];
+  seq.forEach(([f,t])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(a.destination);
+    const s=a.currentTime+t;g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(0.22,s+0.02);g.gain.exponentialRampToValueAtTime(0.0001,s+0.16);o.start(s);o.stop(s+0.18);});
+}
+
+/* ---------- 동기화 (4초 간격) ---------- */
+function reportList(){return Object.values(ST.reports).filter(r=>r&&r.id).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));}
+function onArrivals(ids){
+  if(!ids.length)return;
+  let lv='normal';
+  ids.forEach(id=>{const r=ST.reports[id];if(!r)return;ST.unreadNew.add(id);const t=triage(r).level;if(t==='critical')lv='critical';else if(t==='caution'&&lv!=='critical')lv='caution';});
+  chime(lv);
+  const r0=ST.reports[ids[0]];
+  toast('신규 접수 '+ids.length+'건'+(r0?' · '+r0.name:''));
+  if(lv==='critical'){const ab=$('#alertbar');ab.innerHTML=ic('alert')+'긴급 분류 신규 접수가 있습니다. 실시간 모니터링에서 확인하세요.<span class="sp"></span><button class="btn sm" data-act="goMonitorAlert">바로 보기</button>';ab.classList.add('on');}
+  if(document.hidden&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('덴티체크 신규 접수',{body:(r0?r0.name+' · ':'')+LEVEL[lv]+' 분류',icon:'icons/icon-192.png'});}catch(e){}}
+  document.title='('+ST.unreadNew.size+') 덴티체크 병원 관리 OS';
+}
+async function sync(force){
+  if(!CFG||ST.syncing)return;
+  ST.syncing=true;
+  const before=new Set(Object.keys(ST.reports));
+  try{
+    if(!Store.db()){
+      ST.reports=Store.lk&&LS.get(Store.lk('reports'),{})||{};
+      if(force||ST.tick%5===0) ST.patients=LS.get(Store.lk('patients'),{})||{};
+      ST.conn='local';
+    }else{
+      if(force||ST.known===null||ST.tick%15===0){ ST.reports=await Store.all('reports'); }
+      else{
+        const keys=await Store.keys('reports'); const ks=new Set(keys);
+        const add=keys.filter(k=>!ST.reports[k]);
+        Object.keys(ST.reports).forEach(k=>{if(!ks.has(k))delete ST.reports[k];});
+        const got=await Promise.all(add.map(k=>Store.one('reports',k).catch(()=>null)));
+        got.forEach((r,i)=>{if(r)ST.reports[add[i]]=r;});
+      }
+      if(force||ST.tick%5===0) ST.patients=await Store.all('patients');
+      ST.conn='ok';
+    }
+    ST.lastSync=new Date();
+    const now=Object.keys(ST.reports);
+    if(ST.known===null){ST.known=new Set(now);}
+    else{const fresh=now.filter(k=>!before.has(k)&&!ST.known.has(k));fresh.forEach(k=>ST.known.add(k));onArrivals(fresh);}
+  }catch(e){ST.conn='err';}
+  ST.syncing=false; ST.tick++;
+  refreshLive();
+}
+function refreshLive(){
+  updateTop(); renderNav();
+  if(ST.page==='monitor'){renderKpis();renderList();const a=document.activeElement;const inInsp=a&&a.closest&&a.closest('#insp')&&/TEXTAREA|INPUT/.test(a.tagName);
+    const r=ST.sel&&ST.reports[ST.sel];const sig=r?JSON.stringify([r.status,r.clinicMemo,r.updatedAt]):'';if(!inInsp&&sig!==ST._inspSig)renderInsp();}
+  if(ST.page==='register') renderTrack();
+}
+window.addEventListener('storage',e=>{if(CFG&&e.key&&e.key.startsWith('denticheck.'+CFG.code+'.'))sync();});
+
+/* ---------- 상단 · 사이드바 ---------- */
+const PAGES=[['monitor','실시간 모니터링','pulse'],['register','환자 등록 · 발급','userplus'],['cards','임플란트 카드 관리','card'],['stats','임상 프로토콜 · 통계','chart'],['settings','시스템 설정','gear']];
+function critUnread(){return reportList().filter(r=>r.status==='new'&&triage(r).level==='critical').length;}
+function renderNav(){
+  const n=critUnread();
+  $('#nav').innerHTML=PAGES.map(([k,l,i])=>'<button class="'+(ST.page===k?'on':'')+'" data-act="go" data-p="'+k+'">'+ic(i)+l+(k==='monitor'?'<span class="cnt'+(n?'':' zero')+'" title="미확인 긴급">'+n+'</span>':'')+'</button>').join('');
+}
+function updateTop(){
+  if(!CFG)return;
+  $('#tbClinic').textContent=CFG.clinicName;
+  $('#tbCode').innerHTML=ic('shield','width:14px;height:14px')+esc(CFG.code);
+  const c=ST.conn==='ok'?['emerald','연결됨 · 실시간']:ST.conn==='err'?['rose','DB 연결 오류']:['amber','로컬 모드'];
+  $('#tbConn').innerHTML='<i class="dot '+c[0]+'"></i>'+c[1];
+  $('#tbSync').textContent=ST.lastSync?'조회 '+String(ST.lastSync.getHours()).padStart(2,'0')+':'+String(ST.lastSync.getMinutes()).padStart(2,'0')+':'+String(ST.lastSync.getSeconds()).padStart(2,'0'):'조회 대기';
+  $('#tbSound').innerHTML=ic(ST.sound?'bell':'belloff')+(ST.sound?'알림음 켜짐':'알림음 꺼짐');
+}
+function go(p){
+  if(ST.page==='cards'&&p!=='cards') stopScan();
+  ST.page=p; renderNav(); renderPage(); $('#content').scrollTop=0;
+}
+function renderPage(){
+  const c=$('#content');
+  if(ST.page==='monitor'){c.innerHTML=pageMonitor();renderKpis();renderList();renderInsp();}
+  else if(ST.page==='register'){c.innerHTML=pageRegister();renderImpRows();renderTrack();}
+  else if(ST.page==='cards'){c.innerHTML=pageCards();renderCardList();renderCardPreview();}
+  else if(ST.page==='stats'){c.innerHTML=pageStats();}
+  else if(ST.page==='settings'){c.innerHTML=pageSettings();}
+}
+
+/* ---------- 1. 실시간 모니터링 ---------- */
+function pageMonitor(){
+  return '<div class="page-h"><div><h2>실시간 모니터링</h2><p>4초마다 새 회복 기록을 확인합니다. 자동 분류는 확인 순서를 돕는 참고 정보입니다.</p></div><div class="row"><button class="btn sm" data-act="syncNow">'+ic('refresh')+'지금 조회</button></div></div>'+
+    '<div class="kpis" id="kpis"></div>'+
+    '<div class="toolbar"><div class="seg" id="seg"></div><span class="sp"></span><div class="search">'+ic('search')+'<input class="input" id="q" placeholder="이름 · 연락처 · 부위 검색" value="'+esc(ST.q)+'"></div></div>'+
+    '<div class="mon"><div class="glass list" id="list"></div><div class="glass insp" id="insp"></div></div>';
+}
+function renderKpis(){
+  const el=$('#kpis');if(!el)return;const L=reportList();
+  const cu=L.filter(r=>r.status==='new'&&triage(r).level==='critical').length, wu=L.filter(r=>r.status==='new'&&triage(r).level==='caution').length, un=L.filter(r=>r.status==='new').length;
+  el.innerHTML=[['rose','긴급 미처리',cu,'건'],['amber','주의 미처리',wu,'건'],['','전체 미확인',un,'건'],['emerald','누적 접수',L.length,'건']].map(([d,k,v,u])=>'<div class="glass kpi"><div class="k"><i class="dot '+d+'"></i>'+k+'</div><div class="v">'+v+'<small>'+u+'</small></div></div>').join('');
+  const seg=$('#seg');if(seg){const F=[['all','전체',L.length],['critical','긴급',L.filter(r=>triage(r).level==='critical').length],['caution','주의',L.filter(r=>triage(r).level==='caution').length],['normal','정상',L.filter(r=>triage(r).level==='normal').length],['new','미확인',un],['closed','종결',L.filter(r=>r.status==='closed').length]];
+    seg.innerHTML=F.map(([k,l,n])=>'<button class="'+(ST.filter===k?'on':'')+'" data-act="filter" data-f="'+k+'">'+(['critical','caution','normal'].includes(k)?'<i class="dot '+k+'"></i>':'')+l+' '+n+'</button>').join('');}
+}
+function filtered(){
+  const q=ST.q.trim().toLowerCase().replace(/-/g,'');
+  return reportList().filter(r=>{const lv=triage(r).level;
+    if(['critical','caution','normal'].includes(ST.filter)&&lv!==ST.filter)return false;
+    if(ST.filter==='new'&&r.status!=='new')return false;
+    if(ST.filter==='closed'&&r.status!=='closed')return false;
+    if(q&&!((r.name||'')+(r.phone||'').replace(/-/g,'')+(r.site||'')).toLowerCase().includes(q))return false;
+    return true;});
+}
+function renderList(){
+  const el=$('#list');if(!el)return;const L=filtered();
+  if(!L.length){el.innerHTML='<div class="empty">'+ic('inbox')+'<div>'+(reportList().length?'조건에 맞는 접수가 없습니다':'아직 접수된 회복 기록이 없습니다')+'</div><div class="small" style="margin-top:6px">환자 등록 후 개인 링크를 보내면 이곳에 실시간으로 들어옵니다.</div></div>';return;}
+  el.innerHTML=L.map(r=>{const t=triage(r);
+    return '<button class="item'+(ST.sel===r.id?' on':'')+(r.status==='new'?' unread':'')+'" data-act="sel" data-id="'+esc(r.id)+'"><div class="l1"><i class="dot '+t.level+'"></i><span class="nm">'+esc(r.name||'(이름 없음)')+'</span>'+(ST.unreadNew.has(r.id)?'<span class="new">NEW</span>':'')+'<span class="tm">'+esc(fmtTime(r.createdAt))+'</span></div>'+
+      '<div class="l2"><span class="badge '+t.level+'">'+LEVEL[t.level]+'</span><span>'+esc(r.site||'-')+'</span><span>·</span><span>'+esc((r.day||0)+'일째')+'</span><span class="sp"></span><span>'+esc(STATUS[r.status]||'미확인')+'</span></div></button>';}).join('');
+}
+function renderInsp(){
+  const el=$('#insp');if(!el)return;const r=ST.sel&&ST.reports[ST.sel];
+  ST._inspSig=r?JSON.stringify([r.status,r.clinicMemo,r.updatedAt]):'';
+  if(!r){el.innerHTML='<div class="empty" style="padding-top:100px">'+ic('pulse')+'<div>왼쪽 목록에서 접수 건을 선택하세요</div></div>';return;}
+  const t=triage(r), s=r.signs||{}, p=r.pid&&ST.patients[r.pid];
+  const reasons=t.crit.map(x=>'<li><span class="tag" style="color:var(--rose-ink)">긴급</span>'+esc(x)+'</li>').concat(t.warn.map(x=>'<li><span class="tag" style="color:var(--amber-ink)">주의</span>'+esc(x)+'</li>'));
+  const signOn=Object.keys(SIGNS).filter(k=>s[k]);
+  let h='<div class="insp-h"><div><div class="row"><h3>'+esc(r.name||'(이름 없음)')+'</h3><span class="badge '+t.level+'"><i class="dot '+t.level+'"></i>'+LEVEL[t.level]+'</span><span class="badge">'+(r.source==='linked'?'개인 링크':'공용 접수')+'</span></div>'+
+    '<div class="muted small" style="margin-top:4px">'+esc(r.phone||'-')+' · '+esc(r.site||'-')+' · '+esc(PROC[r.procedure]||'-')+(r.jaw?' · '+esc(JAW[r.jaw]):'')+' · 수술 '+esc(r.day)+'일째 · 접수 '+esc(fmtFull(r.createdAt))+'</div></div><span class="sp"></span>'+
+    (r.phone?'<a class="btn sm" href="'+telHref(r.phone)+'">'+ic('phone')+'전화</a><button class="btn sm" data-act="copyTxt" data-v="'+esc(r.phone)+'" data-l="연락처">'+ic('copy')+'번호 복사</button>':'')+'</div>';
+  h+='<div class="reasons '+t.level+'"><div class="t">'+ic(t.level==='normal'?'check':'alert')+'판정 근거</div>'+(reasons.length?'<ul>'+reasons.join('')+'</ul>':'<div class="small" style="margin-top:4px">위험 신호에 해당하는 응답이 없습니다. 정상 회복 범위 응답입니다.</div>')+'</div>';
+  h+='<div class="facts">'+
+    '<div class="fact"><div class="k">출혈</div><div class="v"><i class="dot '+(r.bleeding==='heavy'?'rose':r.bleeding==='little'&&r.day>=3?'amber':'emerald')+'"></i>'+esc(BLEED[r.bleeding]||'-')+'</div></div>'+
+    '<div class="fact"><div class="k">붓기·통증 양상</div><div class="v"><i class="dot '+(r.swelling==='worse'?(r.day>=4?'rose':'amber'):'emerald')+'"></i>'+esc(SWELL[r.swelling]||'-')+'</div></div>'+
+    '<div class="fact"><div class="k">통증 점수</div><div class="v"><i class="dot '+(r.pain>=4?(r.day>=4?'rose':'amber'):'emerald')+'"></i>'+esc(r.pain||'-')+' / 5</div></div>'+
+    '<div class="fact"><div class="k">복약</div><div class="v"><i class="dot '+(r.med==='no'?'amber':'emerald')+'"></i>'+esc(MED[r.med]||'-')+'</div></div></div>';
+  h+='<div class="sec"><h4>위험 신호 요약</h4><div class="signs">'+(signOn.length?signOn.map(k=>'<span class="badge '+(k==='wound'?'caution':(k==='numb'&&r.day<1?'caution':'critical'))+'"><i class="dot '+(k==='wound'||(k==='numb'&&r.day<1)?'amber':'rose')+'"></i>'+esc(SIGNS[k])+'</span>').join(''):'<span class="badge normal"><i class="dot emerald"></i>해당 없음</span>')+'</div></div>';
+  h+='<div class="sec"><h4>오늘 지킨 회복 수칙</h4><div class="small">'+(r.rules&&r.rules.length?r.rules.map(esc).join(' · '):'<span class="muted">선택 없음</span>')+'</div></div>';
+  if(r.memo) h+='<div class="sec"><h4>환자 메모</h4><div class="glass" style="padding:12px 14px;border-radius:12px">'+esc(r.memo)+'</div></div>';
+  if(r.photo) h+='<div class="sec"><h4>첨부 사진 (클릭 시 2배 확대)</h4><img class="photo" src="'+esc(r.photo)+'" data-act="lightbox" alt="환자 첨부 사진"></div>';
+  if(p) h+='<div class="sec"><h4>식립 정보</h4><div class="small">'+(p.implants||[]).map(i=>esc(i.site+' '+[i.maker,i.system].filter(Boolean).join(' ')+(i.diameter?' Ø'+i.diameter+'×'+i.length:'')+(i.graft?' · 골이식':''))).join('<br>')+'<br><span class="muted">수술일 '+esc(fmtDot(p.surgeryDate))+' · 실밥 제거 '+esc(fmtDot(p.sutureDate))+' · 담당 '+esc(p.doctor||'-')+'</span></div></div>';
+  h+='<div class="sec"><h4>처리 상태</h4><div class="stat-btns">'+Object.entries(STATUS).map(([k,l])=>'<button class="btn sm'+(r.status===k?' on':'')+'" data-act="status" data-s="'+k+'">'+l+'</button>').join('')+'</div>'+(r.updatedAt?'<div class="muted small" style="margin-top:6px">마지막 변경 '+esc(fmtFull(r.updatedAt))+'</div>':'')+'</div>';
+  h+='<div class="sec"><h4>병원 내부 메모 (환자에게 보이지 않음)</h4><textarea class="input" id="cmemo" placeholder="예: 14:20 통화, 내일 오전 내원 예약">'+esc(r.clinicMemo||'')+'</textarea><div class="row" style="margin-top:8px"><button class="btn sm dark" data-act="saveMemo">메모 저장</button></div></div>';
+  h+='<div class="sec"><h4>문자 응대 템플릿 (클릭하면 복사)</h4><div class="tpls">'+TPLS.map((x,i)=>'<button class="tpl" data-act="tpl" data-i="'+i+'"><b>'+(i+1)+'. '+esc(x.t)+'</b><span>'+esc(x.s)+'</span></button>').join('')+'</div></div>';
+  h+='<div class="sec" style="padding-top:12px;border-top:1px solid var(--line);margin-top:20px"><div class="row"><span class="muted small">동의 시각 '+esc(fmtFull(r.consentAt))+' · 접수 ID '+esc(r.id)+'</span><span class="sp"></span><button class="btn sm danger'+(ST.delArm==='r:'+r.id?' armed':'')+'" data-act="delReport">'+ic('trash')+(ST.delArm==='r:'+r.id?'한 번 더 누르면 영구 삭제':'삭제')+'</button></div></div>';
+  el.innerHTML=h;
+}
+async function setStatus(s){
+  const r=ST.reports[ST.sel];if(!r)return;const f={status:s,updatedAt:new Date().toISOString()};
+  try{await Store.patch('reports',r.id,f);Object.assign(r,f);ST.unreadNew.delete(r.id);document.title=(ST.unreadNew.size?'('+ST.unreadNew.size+') ':'')+'덴티체크 병원 관리 OS';toast('상태: '+STATUS[s]);refreshLive();renderInsp();}
+  catch(e){toast('저장 실패 · DB 연결을 확인하세요');}
+}
+
+/* ---------- 2. 환자 등록 · 발급 ---------- */
+function blankImp(sd){return {site:'',maker:'',system:'',diameter:'',length:'',lot:'',abutment:'',prosthesis:'',graft:false,placedAt:sd||'',loadedAt:'',warrantyYears:10};}
+function blankForm(){return {editPid:null,name:'',phone:'',birthYear:'',surgeryDate:ymd(today0()),sutureDate:addDays(ymd(today0()),7),procedure:'normal',doctor:CFG.director||'',nextCheckup:'',implants:[blankImp(ymd(today0()))]};}
+function AC_get(){return LS.get('denticheck.ac',{makers:[],systems:{},abut:[],pros:[]});}
+function AC_learn(imps){const a=AC_get();imps.forEach(i=>{if(i.maker&&!a.makers.includes(i.maker)&&!MAKERS.includes(i.maker))a.makers.push(i.maker);if(i.maker&&i.system){a.systems[i.maker]=a.systems[i.maker]||[];if(!a.systems[i.maker].includes(i.system))a.systems[i.maker].push(i.system);}
+  if(i.abutment&&!ABUT.includes(i.abutment)&&!a.abut.includes(i.abutment))a.abut.push(i.abutment);if(i.prosthesis&&!PROS.includes(i.prosthesis)&&!a.pros.includes(i.prosthesis))a.pros.push(i.prosthesis);});LS.set('denticheck.ac',a);}
+function datalists(){
+  const a=AC_get();const makers=MAKERS.concat(a.makers);
+  const sys=new Set();Object.values(SYS_DEFAULT).forEach(l=>l.forEach(x=>sys.add(x)));Object.values(a.systems).forEach(l=>l.forEach(x=>sys.add(x)));
+  return '<datalist id="dlMaker">'+makers.map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist>'+
+    '<datalist id="dlSys">'+[...sys].map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist>'+
+    '<datalist id="dlAbut">'+ABUT.concat(a.abut).map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist>'+
+    '<datalist id="dlPros">'+PROS.concat(a.pros).map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist>';
+}
+function sysListFor(maker){const a=AC_get();return (SYS_DEFAULT[maker]||[]).concat(a.systems[maker]||[]);}
+function pageRegister(){
+  if(!ST.form) ST.form=blankForm();const F=ST.form;
+  const fld=(k,l,req,attr)=>'<label class="f"><span>'+l+(req?' <i>*</i>':'')+'</span><input class="input" data-ff="'+k+'" value="'+esc(F[k])+'" '+(attr||'')+'></label>';
+  return datalists()+'<div class="page-h"><div><h2>환자 등록 · 발급</h2><p>환자와 식립 정보를 등록하면 개인 링크와 임플란트 카드가 함께 발급됩니다.</p></div><div class="row">'+(F.editPid?'<span class="badge caution"><i class="dot amber"></i>수정 중: '+esc(F.name)+'</span><button class="btn sm" data-act="newForm">새 환자로 전환</button>':'')+'</div></div>'+
+  '<div class="reg"><div class="glass card"><h3>'+ic('userplus')+'환자 정보</h3><div class="grid g4">'+
+    fld('name','환자명',1,'placeholder="홍길동"')+fld('phone','휴대폰',1,'placeholder="010-0000-0000" inputmode="tel"')+fld('birthYear','출생연도',0,'placeholder="1960" inputmode="numeric" maxlength="4"')+
+    '<label class="f"><span>담당의</span><input class="input" data-ff="doctor" value="'+esc(F.doctor)+'" placeholder="담당 원장"></label>'+
+    fld('surgeryDate','수술일',1,'type="date"')+fld('sutureDate','실밥 제거 예정일',0,'type="date"')+
+    '<label class="f"><span>시술 유형 <i>*</i></span><select class="input" data-ff="procedure">'+Object.entries(PROC).map(([k,l])=>'<option value="'+k+'"'+(F.procedure===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
+    fld('nextCheckup','다음 정기검진일',0,'type="date"')+'</div></div>'+
+  '<div class="glass card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">'+ic('tooth')+'식립 정보 (부위별)</h3><span class="sp"></span><span class="muted small">제조사는 목록에서 고르거나 직접 입력 · 입력한 값은 자동완성으로 기억합니다</span><button class="btn sm" data-act="addImp">'+ic('plus')+'부위 추가</button></div>'+
+    '<div style="overflow:auto"><table class="imps"><thead><tr><th style="width:70px">부위</th><th style="width:170px">제조사</th><th style="width:140px">시스템</th><th style="width:70px">직경</th><th style="width:70px">길이</th><th style="width:120px">LOT</th><th style="width:150px">어벗먼트</th><th style="width:140px">보철</th><th style="width:56px">뼈이식</th><th style="width:76px">보증(년)</th><th style="width:130px">식립일</th><th></th></tr></thead><tbody id="impRows"></tbody></table></div></div>'+
+  '<div class="row"><span class="muted small">저장하면 카드가 '+(F.editPid?'재발급':'발급')+'되고 개인 링크 안내창이 열립니다.</span><span class="sp"></span>'+(F.editPid?'<button class="btn" data-act="newForm">취소</button>':'<button class="btn" data-act="resetForm">입력 초기화</button>')+'<button class="btn dark" data-act="savePatient">'+ic('check')+(F.editPid?'수정 저장 · 카드 재발급':'등록 · 링크 발급')+'</button></div>'+
+  '<div class="glass card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">'+ic('pulse')+'회신 추적</h3><span class="muted small">1일째(1~2일) · 3일째(3~5일) · 7일째(6~9일) 회신 여부 자동 표시</span><span class="sp"></span><div class="search" style="width:240px">'+ic('search')+'<input class="input" id="pq" placeholder="환자 검색" value="'+esc(ST.pq)+'"></div></div><div class="tbl-wrap" style="max-height:none" id="track"></div></div></div>';
+}
+function renderImpRows(){
+  const tb=$('#impRows');if(!tb)return;
+  tb.innerHTML=ST.form.implants.map((i,n)=>'<tr>'+
+    '<td><input class="input" data-imp="'+n+'" data-f="site" value="'+esc(i.site)+'" placeholder="#46"></td>'+
+    '<td><input class="input" data-imp="'+n+'" data-f="maker" value="'+esc(i.maker)+'" list="dlMaker" placeholder="선택 또는 입력"></td>'+
+    '<td><input class="input" data-imp="'+n+'" data-f="system" value="'+esc(i.system)+'" list="dlSys'+n+'" placeholder="TS III SA"><datalist id="dlSys'+n+'">'+sysListFor(i.maker).map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist></td>'+
+    '<td><input class="input" data-imp="'+n+'" data-f="diameter" value="'+esc(i.diameter)+'" placeholder="4.5" inputmode="decimal"></td>'+
+    '<td><input class="input" data-imp="'+n+'" data-f="length" value="'+esc(i.length)+'" placeholder="10" inputmode="decimal"></td>'+
+    '<td><input class="input" data-imp="'+n+'" data-f="lot" value="'+esc(i.lot)+'" placeholder="LOT 번호"></td>'+
+    '<td><input class="input" data-imp="'+n+'" data-f="abutment" value="'+esc(i.abutment)+'" list="dlAbut"></td>'+
+    '<td><input class="input" data-imp="'+n+'" data-f="prosthesis" value="'+esc(i.prosthesis)+'" list="dlPros"></td>'+
+    '<td class="c"><input type="checkbox" data-imp="'+n+'" data-f="graft"'+(i.graft?' checked':'')+'></td>'+
+    '<td><input class="input" data-imp="'+n+'" data-f="warrantyYears" value="'+esc(i.warrantyYears)+'" inputmode="numeric"></td>'+
+    '<td><input class="input" type="date" data-imp="'+n+'" data-f="placedAt" value="'+esc(i.placedAt)+'"></td>'+
+    '<td>'+(ST.form.implants.length>1?'<button class="btn sm icon" data-act="delImp" data-n="'+n+'" title="이 줄 삭제">'+ic('x')+'</button>':'')+'</td></tr>').join('');
+}
+function patientList(){return Object.values(ST.patients).filter(p=>p&&p.pid).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));}
+function replyState(p,from,to){
+  const d=dayOf(p.surgeryDate);
+  const has=reportList().some(r=>r.pid===p.pid&&r.day>=from&&r.day<=to);
+  if(has)return '<span class="rp ok">'+ic('check','width:14px;height:14px')+'회신</span>';
+  if(d!=null&&d>to)return '<span class="rp miss"><i class="dot amber"></i>미회신</span>';
+  if(d!=null&&d>=from)return '<span class="rp wait"><i class="dot"></i>대기</span>';
+  return '<span class="rp wait">-</span>';
+}
+function renderTrack(){
+  const el=$('#track');if(!el)return;const q=ST.pq.trim().toLowerCase().replace(/-/g,'');
+  const L=patientList().filter(p=>!q||((p.name||'')+(p.phone||'').replace(/-/g,'')+(p.implants||[]).map(i=>i.site).join('')).toLowerCase().includes(q));
+  if(!L.length){el.innerHTML='<div class="empty">'+ic('userplus')+'<div>등록된 환자가 없습니다</div></div>';return;}
+  el.innerHTML='<table class="t"><thead><tr><th>환자</th><th>연락처</th><th>수술일</th><th>경과</th><th>시술</th><th>부위</th><th>1일째</th><th>3일째</th><th>7일째</th><th>최근 판정</th><th></th></tr></thead><tbody>'+
+    L.map(p=>{const d=dayOf(p.surgeryDate);const last=reportList().find(r=>r.pid===p.pid);const lt=last&&triage(last).level;
+      return '<tr><td><b>'+esc(p.name)+'</b>'+(p.birthYear?' <span class="muted small">'+esc(p.birthYear)+'</span>':'')+(p.sample?' <span class="badge">샘플</span>':'')+'</td><td>'+esc(p.phone)+'</td><td>'+esc(fmtDot(p.surgeryDate))+'</td><td>'+(d==null?'-':d<0?'예정':d+'일째')+'</td><td>'+esc(PROC[p.procedure]||'-')+'</td><td>'+esc((p.implants||[]).map(i=>i.site).join(', '))+'</td>'+
+      '<td>'+replyState(p,1,2)+'</td><td>'+replyState(p,3,5)+'</td><td>'+replyState(p,6,9)+'</td><td>'+(lt?'<span class="badge '+lt+'"><i class="dot '+lt+'"></i>'+LEVEL[lt]+'</span>':'<span class="muted small">-</span>')+'</td>'+
+      '<td style="white-space:nowrap"><button class="btn sm" data-act="linkModal" data-pid="'+esc(p.pid)+'">'+ic('link')+'안내문·링크</button> <button class="btn sm" data-act="editPatient" data-pid="'+esc(p.pid)+'">'+ic('edit')+'수정</button> <button class="btn sm danger'+(ST.delArm==='p:'+p.pid?' armed':'')+'" data-act="delPatient" data-pid="'+esc(p.pid)+'">'+(ST.delArm==='p:'+p.pid?'한 번 더 누르면 삭제':ic('trash'))+'</button></td></tr>';}).join('')+'</tbody></table>';
+}
+async function savePatient(){
+  const F=ST.form;
+  const imps=F.implants.map(i=>Object.assign({},i,{site:normSite(i.site),maker:String(i.maker).trim(),system:String(i.system).trim(),lot:String(i.lot).trim(),
+    diameter:i.diameter===''?'':Number(i.diameter)||String(i.diameter),length:i.length===''?'':Number(i.length)||String(i.length),warrantyYears:i.warrantyYears===''?'':Number(i.warrantyYears)||'',placedAt:i.placedAt||F.surgeryDate})).filter(i=>i.site);imps.forEach(i=>delete i._autoPlaced);
+  if(!F.name.trim())return toast('환자명을 입력하세요');
+  if(String(F.phone).replace(/\D/g,'').length<9)return toast('휴대폰 번호를 입력하세요');
+  if(!parseDate(F.surgeryDate))return toast('수술일을 입력하세요');
+  if(!imps.length)return toast('식립 부위를 1개 이상 입력하세요 (예: #46)');
+  const bad=imps.find(i=>!/^#[1-8][1-8]$/.test(i.site));if(bad)return toast('부위 번호 형식을 확인하세요: '+bad.site+' (예: #46)');
+  const old=F.editPid&&ST.patients[F.editPid];
+  const pid=F.editPid||rnd(20);
+  const p={pid,code:CFG.code,name:F.name.trim(),phone:F.phone.trim(),birthYear:String(F.birthYear||'').trim(),createdAt:old?old.createdAt:new Date().toISOString(),
+    surgeryDate:F.surgeryDate,sutureDate:F.sutureDate||'',procedure:F.procedure,implants:imps,nextCheckup:F.nextCheckup||'',doctor:F.doctor.trim(),cardIssuedAt:new Date().toISOString()};
+  if(old&&old.sample)p.sample=true;
+  try{await Store.put('patients',pid,p);}catch(e){return toast('저장 실패 · DB 연결을 확인하세요');}
+  ST.patients[pid]=p;AC_learn(imps);
+  toast(old?'수정 저장 · 카드 재발급 완료':'등록 완료 · 카드 발급');
+  ST.form=blankForm();renderPage();openLinkModal(pid);
+}
+function patientLink(p){
+  const u=new URL('../patient/index.html',location.href);u.search='';u.hash='';
+  return u.href+'?c='+encodeURIComponent(CFG.code)+'&pid='+encodeURIComponent(p.pid)+(Store.db()?'&db='+encodeURIComponent(Store.db()):'');
+}
+function publicLink(){const u=new URL('../patient/index.html',location.href);return u.href.split('?')[0]+'?c='+encodeURIComponent(CFG.code)+(Store.db()?'&db='+encodeURIComponent(Store.db()):'');}
+function guideText(p){
+  const link=patientLink(p);
+  return '['+CFG.clinicName+'] '+p.name+'님, 수술 받으시느라 고생 많으셨습니다.\n\n'+
+    '아래 링크를 누르시면 오늘의 회복 안내를 보실 수 있고, 회복 상태를 병원에 바로 보내실 수 있습니다. 내 임플란트 카드도 함께 발급되었습니다.\n\n'+link+'\n\n'+
+    '- 수술 다음 날, 3일째, 7일째에 한 번씩 보내 주세요.\n- 링크를 잃어버리시면 병원코드 '+CFG.code+' 와 고유번호로 다시 연결할 수 있습니다.\n- 이 앱은 진단이나 처방을 하지 않습니다. 급한 증상은 바로 전화 주세요.\n\n'+
+    '문의 '+(CFG.clinicPhone||'')+(p.sutureDate?'\n실밥 제거 예정일 '+fmtDot(p.sutureDate):'');
+}
+function openLinkModal(pid){
+  const p=ST.patients[pid];if(!p)return;
+  openModal('<h2>안내문 · 개인 링크</h2><p class="muted">카카오톡이나 문자에 붙여 넣어 보내세요. 링크에 병원코드와 고유번호'+(Store.db()?', DB 주소':'')+'가 들어 있습니다.</p>'+
+    (Store.db()?'':'<div class="notice" style="margin:12px 0"><b>로컬 모드입니다.</b> DB가 연결되지 않아 이 링크는 이 PC의 브라우저에서만 동작합니다. 환자 휴대폰과 연동하려면 [시스템 설정]에서 DB 주소를 먼저 저장하세요.</div>')+
+    '<div class="grid g2" style="margin:12px 0"><div class="glass" style="padding:12px 14px;border-radius:12px"><div class="muted small">병원코드</div><b style="letter-spacing:.05em">'+esc(CFG.code)+'</b></div><div class="glass" style="padding:12px 14px;border-radius:12px"><div class="muted small">환자 고유번호</div><b style="letter-spacing:.03em;word-break:break-all">'+esc(p.pid)+'</b></div></div>'+
+    '<textarea class="input" id="guideTxt" style="min-height:240px">'+esc(guideText(p))+'</textarea>'+
+    '<div class="acts"><button class="btn" data-act="closeModal">닫기</button><button class="btn" data-act="copyLink" data-pid="'+esc(pid)+'">'+ic('link')+'링크만 복사</button><button class="btn dark" data-act="copyGuide">'+ic('copy')+'안내문 전체 복사</button></div>');
+}
+
+/* ---------- 3. 임플란트 카드 관리 ---------- */
+function pageCards(){
+  return '<div class="page-h"><div><h2>임플란트 카드 관리</h2><p>환자 앱과 같은 디자인의 카드 미리보기, 재발급, A4 인쇄(한 장에 4명), 다른 병원 카드 QR 읽기</p></div><div class="row"><button class="btn" data-act="printCards">'+ic('printer')+'선택 카드 인쇄 ('+ST.printSel.size+')</button><button class="btn dark" data-act="openScan">'+ic('scan')+'QR 읽기 (다른 병원 카드)</button></div></div>'+
+    '<div style="display:grid;grid-template-columns:300px 1fr;gap:14px"><div class="glass"><div style="padding:12px 12px 4px"><div class="search" style="width:100%">'+ic('search')+'<input class="input" id="cq" placeholder="환자 검색"></div><div class="row small muted" style="margin-top:8px"><span>체크한 환자를 A4에 4장씩 인쇄</span><span class="sp"></span><button class="btn sm" data-act="printAll">전체 선택</button></div></div><div class="plist" id="plist"></div></div><div id="cardPrev"></div></div>';
+}
+function renderCardList(){
+  const el=$('#plist');if(!el)return;const q=(($('#cq')||{}).value||'').trim().toLowerCase();
+  const L=patientList().filter(p=>!q||(p.name+p.phone).toLowerCase().includes(q));
+  if(!ST.cardSel&&L[0])ST.cardSel=L[0].pid;
+  el.innerHTML=L.length?L.map(p=>'<div class="pitem'+(ST.cardSel===p.pid?' on':'')+'" data-act="cardSel" data-pid="'+esc(p.pid)+'" role="button"><input type="checkbox" data-act="printToggle" data-pid="'+esc(p.pid)+'"'+(ST.printSel.has(p.pid)?' checked':'')+' title="인쇄 선택"><div style="flex:1;min-width:0"><b>'+esc(p.name)+'</b><div class="small muted">'+esc((p.implants||[]).map(i=>i.site).join(', '))+' · 발급 '+esc(fmtDot(String(p.cardIssuedAt||'').slice(0,10)))+'</div></div></div>').join(''):'<div class="empty">등록된 환자가 없습니다</div>';
+}
+function cardFaces(p,c){
+  const imps=p.implants||[];const placed=(imps.map(i=>i.placedAt).filter(Boolean).sort()[0])||p.surgeryDate;
+  const front='<div class="cardbox"><div class="ratio"><div class="face"><div class="cf-head"><div class="cf-brand"><span class="mk">'+ic('tooth')+'</span>IMPLANT CARD</div><span class="cf-kind">임플란트 카드</span></div><div class="cf-name">'+esc(p.name)+'</div><div class="cf-clinic">'+esc(c.clinicName||'')+'</div><div class="cf-meta"><div>식립일<b>'+esc(fmtDot(placed))+'</b></div><div>대표번호<b>'+esc(c.clinicPhone||'-')+'</b></div></div><div class="cf-sites">'+imps.slice(0,6).map(i=>'<span>'+esc(i.site)+' '+esc(i.maker||'')+'</span>').join('')+'</div><div class="strip"></div></div></div></div>';
+  const back='<div class="cardbox"><div class="ratio"><div class="face"><div class="cb-title"><span>임플란트 상세 정보</span><span>'+imps.length+'개</span></div><div class="cb-list">'+imps.map(i=>{const exp=addYears(i.placedAt||p.surgeryDate,i.warrantyYears);return '<div class="cb-item"><b>'+esc(i.site+' · '+[i.maker,i.system].filter(Boolean).join(' '))+'</b><div>'+esc([(i.diameter||i.length)?'Ø'+(i.diameter||'-')+' × '+(i.length||'-')+'mm':'',i.lot?'LOT '+i.lot:''].filter(Boolean).join(' · '))+'</div><div>'+esc([i.abutment?'어벗먼트 '+i.abutment:'',i.prosthesis?'보철 '+i.prosthesis:''].filter(Boolean).join(' · '))+'</div>'+(i.warrantyYears?'<div>보증 '+esc(i.warrantyYears)+'년 · '+esc(fmtDot(exp))+'까지</div>':'')+'</div>';}).join('')+'</div><div class="cb-foot"><span>다음 정기검진</span><b>'+esc(p.nextCheckup?fmtDot(p.nextCheckup):'병원 안내에 따름')+'</b></div><div class="strip"></div></div></div></div>';
+  return front+back;
+}
+function cardPayload(p,c){return JSON.stringify({t:'DC1',n:p.name||'',by:p.birthYear||'',cn:c.clinicName||'',cp:c.clinicPhone||'',cc:p.code||'',sd:p.surgeryDate||'',nc:p.nextCheckup||'',dr:p.doctor||'',ci:String(p.cardIssuedAt||'').slice(0,10),
+  im:(p.implants||[]).map(i=>[i.site||'',i.maker||'',i.system||'',i.diameter||'',i.length||'',i.lot||'',i.abutment||'',i.prosthesis||'',i.graft?1:0,i.placedAt||'',i.loadedAt||'',i.warrantyYears||''])});}
+function renderCardPreview(){
+  const el=$('#cardPrev');if(!el)return;
+  if(ST.scanned!==null){el.innerHTML=scanView();return;}
+  const p=ST.cardSel&&ST.patients[ST.cardSel];
+  if(!p){el.innerHTML='<div class="glass card empty">'+ic('card')+'<div>환자를 선택하세요</div></div>';return;}
+  el.innerHTML='<div class="glass card"><div class="row" style="margin-bottom:14px"><h3 style="margin:0">'+esc(p.name)+' 님의 카드</h3><span class="badge">발급 '+esc(fmtFull(p.cardIssuedAt))+'</span><span class="sp"></span><button class="btn sm" data-act="editPatient" data-pid="'+esc(p.pid)+'">'+ic('edit')+'정보 수정</button><button class="btn sm" data-act="reissue">'+ic('refresh')+'재발급</button><button class="btn sm" data-act="linkModal" data-pid="'+esc(p.pid)+'">'+ic('link')+'링크 보내기</button></div>'+
+    '<div class="cards2">'+cardFaces(p,CFG)+'</div><div class="row" style="margin-top:18px;align-items:flex-start"><canvas class="qrc" id="cardQr"></canvas><div style="flex:1"><b>카드 QR</b><p class="muted small" style="margin:4px 0">환자 앱의 카드에 표시되는 QR과 같습니다. 다른 병원은 이 QR로 임플란트 정보를 읽을 수 있으며, 우리 병원 DB에는 접근하지 않습니다. 환자 연락처와 고유번호는 QR에 넣지 않습니다.</p>'+
+    '<table class="t" style="margin-top:8px"><thead><tr><th>부위</th><th>제조사 · 시스템</th><th>규격</th><th>LOT</th><th>뼈이식</th><th>보증 만료</th></tr></thead><tbody>'+(p.implants||[]).map(i=>'<tr><td>'+esc(i.site)+'</td><td>'+esc([i.maker,i.system].filter(Boolean).join(' '))+'</td><td>'+esc(i.diameter?'Ø'+i.diameter+' × '+i.length+'mm':'-')+'</td><td>'+esc(i.lot||'-')+'</td><td>'+(i.graft?'예':'-')+'</td><td>'+esc(i.warrantyYears?fmtDot(addYears(i.placedAt||p.surgeryDate,i.warrantyYears)):'-')+'</td></tr>').join('')+'</tbody></table></div></div></div>';
+  try{QR.draw($('#cardQr'),cardPayload(p,CFG),null,{px:300});}catch(e){}
+}
+function buildPrint(){
+  const L=[...ST.printSel].map(id=>ST.patients[id]).filter(Boolean);
+  if(!L.length){toast('인쇄할 환자를 체크하세요');return false;}
+  let h='';
+  for(let i=0;i<L.length;i+=4){h+='<div class="psheet">'+L.slice(i,i+4).map(p=>{const imps=p.implants||[];const placed=(imps.map(x=>x.placedAt).filter(Boolean).sort()[0])||p.surgeryDate;
+    const cv=document.createElement('canvas');let qr='';try{QR.draw(cv,cardPayload(p,CFG),4,{border:2});qr=cv.toDataURL('image/png');}catch(e){}
+    return '<div class="prow"><div class="pcard"><div class="pk"><span>IMPLANT CARD</span><span>임플란트 카드</span></div><div class="pn">'+esc(p.name)+'</div><div class="pc">'+esc(CFG.clinicName)+'</div><div class="pm"><div>식립일<b>'+esc(fmtDot(placed))+'</b></div><div>대표번호<b>'+esc(CFG.clinicPhone||'-')+'</b></div></div><div class="ps"></div></div>'+
+      '<div class="pcard back"><div class="pk"><span>임플란트 상세 정보</span><span>검진 '+esc(p.nextCheckup?fmtDot(p.nextCheckup):'-')+'</span></div><div class="pl">'+imps.map(x=>'<div><b>'+esc(x.site+' '+[x.maker,x.system].filter(Boolean).join(' '))+'</b> '+esc((x.diameter?'Ø'+x.diameter+'×'+x.length+'mm ':'')+(x.lot?'LOT '+x.lot:''))+'<br>'+esc([x.abutment,x.prosthesis].filter(Boolean).join(' · ')+(x.warrantyYears?' · 보증 '+fmtDot(addYears(x.placedAt||p.surgeryDate,x.warrantyYears))+'까지':''))+'</div>').join('')+'</div>'+(qr?'<img class="pq" src="'+qr+'" alt="">':'')+'<div class="ps"></div></div></div>';}).join('')+'</div>';}
+  $('#printArea').innerHTML=h;return true;
+}
+function scanView(){
+  const d=ST.scanned;
+  let h='<div class="glass card scan"><div class="row" style="margin-bottom:12px"><h3 style="margin:0">'+ic('scan')+'다른 병원 임플란트 카드 읽기</h3><span class="ro">'+ic('shield','width:14px;height:14px')+'읽기 전용 · 우리 병원 DB에 저장하지 않음</span><span class="sp"></span><button class="btn sm" data-act="closeScan">'+ic('x')+'닫기</button></div>'+
+    '<div class="grid g2"><div><video id="scanVideo" playsinline muted class="'+(ST.stream?'':'hidden')+'"></video><div class="row" style="margin-top:10px"><button class="btn sm dark" data-act="startCam">'+ic('camera')+'웹캠으로 스캔</button><label class="btn sm">'+ic('upload')+'QR 사진 파일<input type="file" accept="image/*" id="qrFile" class="hidden"></label>'+(ST.stream?'<button class="btn sm" data-act="stopCam">카메라 끄기</button>':'')+'</div>'+
+    '<p class="muted small" id="scanMsg">'+(('BarcodeDetector' in window)?'웹캠 또는 사진으로 QR을 읽습니다.':'이 브라우저는 QR 자동 인식을 지원하지 않습니다. 휴대폰 QR 스캐너로 읽은 글자를 아래에 붙여 넣으세요.')+'</p></div>'+
+    '<div><label class="f"><span>QR 내용 붙여넣기</span><textarea class="input" id="qrText" placeholder=\'{"t":"DC1",...}\' style="min-height:120px"></textarea></label><div class="row" style="margin-top:8px"><button class="btn sm dark" data-act="readText">읽기</button></div></div></div>';
+  if(d&&d.p){h+='<div style="margin-top:18px"><div class="cards2">'+cardFaces(d.p,d.c)+'</div><table class="t" style="margin-top:14px"><thead><tr><th>부위</th><th>제조사 · 시스템</th><th>규격</th><th>LOT</th><th>어벗먼트</th><th>보철</th><th>뼈이식</th><th>식립일</th><th>보증 만료</th></tr></thead><tbody>'+
+    d.p.implants.map(i=>'<tr><td>'+esc(i.site)+'</td><td>'+esc([i.maker,i.system].filter(Boolean).join(' '))+'</td><td>'+esc(i.diameter?'Ø'+i.diameter+' × '+i.length+'mm':'-')+'</td><td>'+esc(i.lot||'-')+'</td><td>'+esc(i.abutment||'-')+'</td><td>'+esc(i.prosthesis||'-')+'</td><td>'+(i.graft?'예':'-')+'</td><td>'+esc(fmtDot(i.placedAt))+'</td><td>'+esc(i.warrantyYears?fmtDot(addYears(i.placedAt||d.p.surgeryDate,i.warrantyYears)):'-')+'</td></tr>').join('')+'</tbody></table>'+
+    '<p class="muted small">발급 병원 '+esc(d.c.clinicName)+' ('+esc(d.c.clinicPhone||'-')+') · 병원코드 '+esc(d.p.code||'-')+' · 카드 발급일 '+esc(fmtDot(d.p.cardIssuedAt))+' · 담당 '+esc(d.p.doctor||'-')+(d.p.birthYear?' · '+esc(d.p.birthYear)+'년생':'')+'</p></div>';}
+  else if(d&&d.err) h+='<div class="notice" style="margin-top:14px">'+esc(d.err)+'</div>';
+  return h+'</div>';
+}
+function decodeCard(text){
+  let o;try{o=JSON.parse(String(text).trim());}catch(e){return {err:'덴티체크 카드 QR 형식이 아닙니다. 내용을 다시 확인하세요.'};}
+  if(!o||o.t!=='DC1'||!Array.isArray(o.im))return {err:'덴티체크 카드 QR 형식(DC1)이 아닙니다.'};
+  return {p:{name:o.n,birthYear:o.by,code:o.cc,surgeryDate:o.sd,nextCheckup:o.nc,doctor:o.dr,cardIssuedAt:o.ci,
+    implants:o.im.map(a=>({site:a[0],maker:a[1],system:a[2],diameter:a[3],length:a[4],lot:a[5],abutment:a[6],prosthesis:a[7],graft:!!a[8],placedAt:a[9],loadedAt:a[10],warrantyYears:a[11]}))},c:{clinicName:o.cn,clinicPhone:o.cp}};
+}
+async function startCam(){
+  if(!('BarcodeDetector' in window)){toast('이 브라우저는 QR 자동 인식을 지원하지 않습니다 · 붙여넣기를 이용하세요');return;}
+  try{ST.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});}catch(e){toast('카메라를 사용할 수 없습니다');return;}
+  renderCardPreview();const v=$('#scanVideo');v.srcObject=ST.stream;await v.play().catch(()=>{});
+  const det=new BarcodeDetector({formats:['qr_code']});
+  clearInterval(ST.scanTimer);ST.scanTimer=setInterval(async()=>{try{const r=await det.detect(v);if(r&&r[0]){const d=decodeCard(r[0].rawValue);stopScan(true);ST.scanned=d;renderCardPreview();toast(d.err?'다른 형식의 QR입니다':'카드를 읽었습니다');}}catch(e){}},350);
+}
+function stopScan(keep){clearInterval(ST.scanTimer);ST.scanTimer=null;if(ST.stream){ST.stream.getTracks().forEach(t=>t.stop());ST.stream=null;}if(!keep&&ST.page==='cards'&&ST.scanned!==null)renderCardPreview();}
+
+/* ---------- 4. 임상 프로토콜 · 통계 ---------- */
+function pageStats(){
+  const L=reportList();const n=L.length||1;
+  const cnt=(f)=>L.filter(f).length;
+  const B=[['응급 증상',cnt(r=>r.signs&&r.signs.emergency),'rose'],['지속 출혈 (거즈 압박에도)',cnt(r=>r.bleeding==='heavy'),'rose'],['감각 저하',cnt(r=>r.signs&&r.signs.numb),'rose'],['감염 신호 (발열·고름·악취)',cnt(r=>r.signs&&r.signs.infection),'rose'],['상악동 신호',cnt(r=>r.signs&&r.signs.sinus),'rose'],['약물 이상반응',cnt(r=>r.signs&&r.signs.allergy),'rose'],['상처·실밥·어벗먼트',cnt(r=>r.signs&&r.signs.wound),'amber'],['통증 4~5점',cnt(r=>r.pain>=4),'amber'],['처방약 미복용',cnt(r=>r.med==='no'),'amber']];
+  const max=Math.max(1,...B.map(b=>b[1]));
+  const lv={critical:0,caution:0,normal:0};L.forEach(r=>lv[triage(r).level]++);
+  const mk={};patientList().forEach(p=>(p.implants||[]).forEach(i=>{const k=i.maker||'(미입력)';mk[k]=(mk[k]||0)+1;}));
+  const mkE=Object.entries(mk).sort((a,b)=>b[1]-a[1]);const mmax=Math.max(1,...mkE.map(x=>x[1]));const totalImp=mkE.reduce((s,x)=>s+x[1],0);
+  return '<div class="page-h"><div><h2>임상 프로토콜 · 통계</h2><p>위험 신호 분포, 적용 중인 분류 기준, 제조사별 식립 현황, 데이터 내보내기와 테스트 도구</p></div></div>'+
+  '<div class="kpis"><div class="glass kpi"><div class="k">누적 접수</div><div class="v">'+L.length+'<small>건</small></div></div><div class="glass kpi"><div class="k"><i class="dot rose"></i>긴급 분류</div><div class="v">'+lv.critical+'<small>건 · '+Math.round(lv.critical/n*100)+'%</small></div></div><div class="glass kpi"><div class="k"><i class="dot amber"></i>주의 분류</div><div class="v">'+lv.caution+'<small>건 · '+Math.round(lv.caution/n*100)+'%</small></div></div><div class="glass kpi"><div class="k"><i class="dot emerald"></i>정상 분류</div><div class="v">'+lv.normal+'<small>건 · '+Math.round(lv.normal/n*100)+'%</small></div></div></div>'+
+  '<div class="grid g2"><div class="glass card"><h3>'+ic('chart')+'위험 신호 유형별 건수</h3><div class="bars">'+B.map(([l,v,c])=>'<div class="bar"><span>'+l+'</span><div class="track"><div class="fill '+c+'" style="width:'+(v/max*100)+'%"></div></div><b>'+v+'</b></div>').join('')+'</div></div>'+
+  '<div class="glass card"><h3>'+ic('tooth')+'제조사별 식립 현황 <span class="muted small" style="font-weight:400">총 '+totalImp+'개</span></h3>'+(mkE.length?'<div class="bars">'+mkE.map(([k,v])=>'<div class="bar"><span>'+esc(k)+'</span><div class="track"><div class="fill" style="width:'+(v/mmax*100)+'%"></div></div><b>'+v+'</b></div>').join('')+'</div>':'<div class="empty">등록된 식립 정보가 없습니다</div>')+'</div></div>'+
+  '<div class="glass card" style="margin-top:14px"><h3>'+ic('shield')+'적용된 자동 분류 기준표</h3><p class="muted small" style="margin:-6px 0 10px">진단이 아니라 회신 확인 순서를 정하는 참고 규칙입니다. 최종 판단은 담당 의료진이 합니다.</p><table class="t"><thead><tr><th style="width:90px">분류</th><th>조건</th><th>환자 앱 응답 기준</th></tr></thead><tbody>'+TRIAGE_TABLE.map(([l,c,k])=>'<tr><td><span class="badge '+l+'"><i class="dot '+l+'"></i>'+LEVEL[l]+'</span></td><td>'+esc(c)+'</td><td class="muted">'+esc(k)+'</td></tr>').join('')+'</tbody></table></div>'+
+  '<div class="grid g2" style="margin-top:14px"><div class="glass card"><h3>'+ic('download')+'내보내기 · 백업</h3><div class="row"><button class="btn" data-act="csvReports">'+ic('download')+'회복 기록 CSV (엑셀)</button><button class="btn" data-act="csvPatients">'+ic('download')+'환자·식립 CSV</button></div><div class="row" style="margin-top:10px"><button class="btn" data-act="backup">'+ic('download')+'JSON 전체 백업</button><label class="btn">'+ic('upload')+'JSON 복원<input type="file" accept="application/json,.json" id="restoreFile" class="hidden"></label></div><p class="muted small" style="margin-bottom:0">CSV는 UTF-8 BOM으로 저장되어 엑셀에서 한글이 깨지지 않습니다. 복원은 현재 저장소('+(Store.db()?'Firebase DB':'이 PC')+')에 덮어씁니다.</p></div>'+
+  '<div class="glass card"><h3>'+ic('flask')+'임상 시나리오 샘플 5건</h3><ol class="small" style="margin:0 0 12px;padding-left:18px;line-height:1.8"><li>1일째 하악 신경 감각이상 (긴급)</li><li>1일째 상악동 누공 의심 (긴급)</li><li>5일째 감염 의심 (긴급)</li><li>3일째 실밥 풀림 (주의)</li><li>2일째 정상 회복 (정상)</li></ol><div class="row"><button class="btn dark" data-act="samples">'+ic('plus')+'샘플 5건 넣기 (식립 정보 포함)</button><button class="btn danger'+(ST.delArm==='samples'?' armed':'')+'" data-act="delSamples">'+(ST.delArm==='samples'?'한 번 더 누르면 샘플 삭제':'샘플 삭제')+'</button></div></div></div>';
+}
+function csvCell(v){v=v==null?'':String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function downloadFile(name,content,type){const b=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+function stamp(){return ymd(new Date()).replace(/-/g,'');}
+function csvReports(){
+  const H=['접수시각','분류','처리상태','이름','연락처','부위','시술','상하악','경과일','출혈','붓기','통증','복약','응급','감각저하','감염','상처','이상반응','상악동','판정근거','지킨수칙','환자메모','병원메모','동의시각','접수경로','접수ID'];
+  const rows=reportList().map(r=>{const t=triage(r),s=r.signs||{};return [fmtFull(r.createdAt),LEVEL[t.level],STATUS[r.status]||'',r.name,r.phone,r.site,PROC[r.procedure]||'',JAW[r.jaw]||'',r.day,BLEED[r.bleeding]||'',SWELL[r.swelling]||'',r.pain,MED[r.med]||'',s.emergency?'Y':'',s.numb?'Y':'',s.infection?'Y':'',s.wound?'Y':'',s.allergy?'Y':'',s.sinus?'Y':'',t.crit.concat(t.warn).join(' / '),(r.rules||[]).join(' / '),r.memo,r.clinicMemo,fmtFull(r.consentAt),r.source==='linked'?'개인 링크':'공용 접수',r.id];});
+  downloadFile('덴티체크_회복기록_'+stamp()+'.csv','\uFEFF'+[H].concat(rows).map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+}
+function csvPatients(){
+  const H=['환자명','휴대폰','출생연도','수술일','실밥제거','시술','담당의','다음검진','부위','제조사','시스템','직경','길이','LOT','어벗먼트','보철','뼈이식','식립일','보증(년)','보증만료','카드발급','고유번호'];
+  const rows=[];patientList().forEach(p=>(p.implants&&p.implants.length?p.implants:[{}]).forEach(i=>rows.push([p.name,p.phone,p.birthYear,p.surgeryDate,p.sutureDate,PROC[p.procedure]||'',p.doctor,p.nextCheckup,i.site,i.maker,i.system,i.diameter,i.length,i.lot,i.abutment,i.prosthesis,i.graft?'Y':'',i.placedAt,i.warrantyYears,addYears(i.placedAt||p.surgeryDate,i.warrantyYears),fmtFull(p.cardIssuedAt),p.pid])));
+  downloadFile('덴티체크_환자식립_'+stamp()+'.csv','\uFEFF'+[H].concat(rows).map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+}
+async function restore(file){
+  let o;try{o=JSON.parse(await file.text());}catch(e){return toast('JSON 파일을 읽을 수 없습니다');}
+  if(!o||!o.patients||!o.reports)return toast('덴티체크 백업 파일이 아닙니다');
+  if(o.config&&o.config.code&&o.config.code!==CFG.code&&!confirm('백업 파일의 병원코드('+o.config.code+')가 현재 병원코드('+CFG.code+')와 다릅니다. 현재 병원으로 가져올까요?'))return;
+  if(!confirm('환자 '+Object.keys(o.patients).length+'명, 회복 기록 '+Object.keys(o.reports).length+'건을 현재 저장소에 덮어씁니다. 진행할까요?'))return;
+  let fail=0;
+  for(const p of Object.values(o.patients)){p.code=CFG.code;try{await Store.put('patients',p.pid,p);}catch(e){fail++;}}
+  for(const r of Object.values(o.reports)){r.code=CFG.code;try{await Store.put('reports',r.id,r);}catch(e){fail++;}}
+  await sync(true);toast(fail?'복원 완료 (실패 '+fail+'건)':'복원 완료');renderPage();
+}
+async function addSamples(){
+  if(ST.busy)return;ST.busy=true;toast('샘플 저장 중...');
+  const T=today0();const sd=d=>{const x=new Date(T);x.setDate(x.getDate()-d);return ymd(x);};
+  const S=[
+    {name:'김민수',phone:'010-2481-3307',by:'1962',d:1,proc:'nerve',imps:[['#36','오스템 (Osstem)','TS III SA',4.5,10,'TS3S4510A2207',false],['#37','오스템 (Osstem)','TS III SA',5.0,8.5,'TS3S5008A2207',false]],
+      r:{bleeding:'little',swelling:'swollen',pain:3,signs:{numb:true},med:'yes',memo:'오른쪽이 아니라 왼쪽 아랫입술이 아직도 얼얼해요'}},
+    {name:'이정희',phone:'010-5530-1182',by:'1958',d:1,proc:'sinus',imps:[['#16','스트라우만 (Straumann)','BLT',4.1,10,'0921AB',true]],
+      r:{bleeding:'little',swelling:'swollen',pain:3,signs:{sinus:true},med:'yes',memo:'물 마실 때 코로 조금 넘어가는 느낌이 있어요'}},
+    {name:'박성호',phone:'010-7714-9065',by:'1970',d:5,proc:'gbr',imps:[['#46','덴티움 (Dentium)','SuperLine',4.5,10,'SL4510-23B',true]],
+      r:{bleeding:'stopped',swelling:'worse',pain:4,signs:{infection:true},med:'yes',memo:'어제부터 다시 붓고 입에서 냄새가 나요'}},
+    {name:'최영자',phone:'010-3329-6640',by:'1955',d:3,proc:'normal',imps:[['#26','메가젠 (MegaGen)','AnyRidge',4.4,10,'AR4410-0412',false]],
+      r:{bleeding:'stopped',swelling:'better',pain:2,signs:{wound:true},med:'yes',memo:'실 하나가 풀려서 혀에 걸려요'}},
+    {name:'정우진',phone:'010-9902-4471',by:'1968',d:2,proc:'normal',imps:[['#45','네오바이오텍 (Neobiotech)','IS-III active',4.0,10,'IS3A4010-88',false]],
+      r:{bleeding:'stopped',swelling:'swollen',pain:2,signs:{},med:'yes',memo:''}}];
+  const RULES={1:['차가운 찜질을 했어요','반대쪽으로 부드러운 음식을 먹었어요','술과 담배를 하지 않았어요'],2:['차가운 찜질을 했어요','빨대를 쓰지 않았어요'],3:['미지근한 찜질로 바꿨어요','술과 담배를 하지 않았어요'],5:['실밥을 직접 건드리지 않았어요']};
+  let i=0;const jobs=[];
+  for(const s of S){
+    const pid=rnd(20),surg=sd(s.d);
+    const imps=s.imps.map(a=>({site:a[0],maker:a[1],system:a[2],diameter:a[3],length:a[4],lot:a[5],abutment:'맞춤형(커스텀) 어벗먼트',prosthesis:'지르코니아 크라운',graft:a[6],placedAt:surg,loadedAt:'',warrantyYears:10}));
+    const p={pid,code:CFG.code,name:s.name,phone:s.phone,birthYear:s.by,createdAt:new Date(Date.now()-86400000*s.d).toISOString(),surgeryDate:surg,sutureDate:addDays(surg,7),procedure:s.proc,implants:imps,nextCheckup:addDays(surg,180),doctor:CFG.director||'',cardIssuedAt:new Date().toISOString(),sample:true};
+    const jaw=imps.some(x=>/^#[12]/.test(x.site))?'upper':'lower';
+    const r=Object.assign({id:'r'+Date.now().toString(36)+rnd(8),code:CFG.code,pid,source:'linked',name:s.name,phone:s.phone,site:imps.map(x=>x.site).join(', '),procedure:s.proc,jaw,day:s.d,
+      rules:RULES[s.d]||[],photo:null,consentAt:new Date(Date.now()-3600000).toISOString(),createdAt:new Date(Date.now()-60000*(5-i)*7).toISOString(),status:'new',clinicMemo:'',sample:true},s.r);
+    r.signs=Object.assign({emergency:false,numb:false,infection:false,wound:false,allergy:false,sinus:false},s.r.signs);
+    r.patientLevel=triage(r).level==='critical'?'urgent':triage(r).level;
+    ST.known&&ST.known.add(r.id);jobs.push(Store.put('patients',pid,p).then(()=>Store.put('reports',r.id,r)));
+    i++;
+  }
+  const res=await Promise.allSettled(jobs);ST.busy=false;
+  if(res.some(x=>x.status==='rejected')){await sync(true);renderPage();return toast('일부 샘플 저장 실패 · DB 연결을 확인하세요');}
+  await sync(true);toast('임상 시나리오 샘플 5건을 넣었습니다');renderPage();
+}
+async function delSamples(){
+  const ps=patientList().filter(p=>p.sample),rs=reportList().filter(r=>r.sample);
+  for(const r of rs){try{await Store.del('reports',r.id);}catch(e){}}
+  for(const p of ps){try{await Store.del('patients',p.pid);}catch(e){}}
+  await sync(true);toast('샘플 '+ps.length+'명 · 기록 '+rs.length+'건 삭제');renderPage();
+}
+
+/* ---------- 5. 시스템 설정 ---------- */
+const RULES_PILOT=`{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "denticheck": {
+      "clinics": {
+        "$code": {
+          ".validate": "$code.matches(/^DC-[A-HJ-NP-Z2-9]{6}$/)",
+          "config": {
+            ".read": true,
+            ".write": true,
+            ".validate": "newData.hasChildren(['code', 'clinicName']) && newData.child('code').val() === $code"
+          },
+          "patients": {
+            ".read": true,
+            "$pid": {
+              ".write": true,
+              ".validate": "$pid.length >= 16 && (!newData.exists() || newData.child('pid').val() === $pid)"
+            }
+          },
+          "reports": {
+            ".read": true,
+            "$rid": {
+              ".write": true,
+              ".validate": "!newData.exists() || (newData.hasChildren(['id', 'code', 'createdAt']) && newData.child('code').val() === $code && (!newData.child('photo').exists() || newData.child('photo').val().length < 1500000))"
+            }
+          }
+        }
+      }
+    }
+  }
+}`;
+const RULES_PROD=`{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "denticheck": {
+      "staff": {
+        "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": false }
+      },
+      "clinics": {
+        "$code": {
+          ".read":  "auth != null && root.child('denticheck/staff/' + auth.uid + '/clinic').val() === $code",
+          ".write": "auth != null && root.child('denticheck/staff/' + auth.uid + '/clinic').val() === $code",
+          "config":   { ".read": true },
+          "patients": { "$pid": { ".read": true } },
+          "reports": {
+            "$rid": {
+              ".write": "!data.exists() && newData.child('code').val() === $code",
+              ".validate": "newData.hasChildren(['id', 'code', 'createdAt', 'consentAt'])"
+            }
+          }
+        }
+      }
+    }
+  }
+}`;
+function pageSettings(){
+  const c=CFG;
+  return '<div class="page-h"><div><h2>시스템 설정</h2><p>병원 정보, 병원코드, 실시간 연동 DB 주소, 보안 안내</p></div></div>'+
+  '<div class="grid g2"><div class="glass card"><h3>'+ic('userplus')+'병원 정보</h3><div class="grid g2">'+
+    '<label class="f"><span>병원명 <i>*</i></span><input class="input" id="sName" value="'+esc(c.clinicName)+'"></label><label class="f"><span>대표번호 <i>*</i></span><input class="input" id="sPhone" value="'+esc(c.clinicPhone)+'"></label>'+
+    '<label class="f" style="grid-column:span 2"><span>주소</span><input class="input" id="sAddr" value="'+esc(c.address)+'"></label><label class="f"><span>대표 원장</span><input class="input" id="sDir" value="'+esc(c.director)+'"></label>'+
+    '<label class="f"><span>병원코드 (자동 발급 · 변경 불가)</span><div class="row"><input class="input" value="'+esc(c.code)+'" readonly style="letter-spacing:.06em;font-weight:700;flex:1"><button class="btn sm" data-act="copyTxt" data-v="'+esc(c.code)+'" data-l="병원코드">'+ic('copy')+'</button></div></label></div>'+
+    '<div class="row" style="margin-top:14px"><span class="muted small">발급일 '+esc(fmtFull(c.createdAt))+'</span><span class="sp"></span><button class="btn dark" data-act="saveClinic">병원 정보 저장</button></div></div>'+
+  '<div class="glass card"><h3>'+ic('db')+'실시간 연동 (Firebase Realtime Database)</h3><label class="f"><span>DB 주소</span><input class="input" id="sDb" value="'+esc(c.db||'')+'" placeholder="https://프로젝트명-default-rtdb.asia-southeast1.firebasedatabase.app"></label>'+
+    '<p class="muted small">주소 1개만 넣으면 휴대폰(환자 앱)과 이 PC가 REST API로 연동됩니다. 4초마다 새로 조회하고 신규 접수 시 알림음을 냅니다. 비워 두면 이 PC 안에서만 동작하는 로컬 모드로 전환됩니다.</p>'+
+    '<div class="row"><button class="btn" data-act="testDb">'+ic('refresh')+'연결 테스트</button><button class="btn dark" data-act="saveDb">저장 · 연결</button><span class="sp"></span>'+(c.db?'<button class="btn sm" data-act="clearDb">로컬 모드로 전환</button>':'')+'</div>'+
+    '<div id="dbMsg" class="small" style="margin-top:10px"></div>'+
+    '<div class="row" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><span class="small muted">이 PC에 남은 로컬 데이터: 환자 '+Object.keys(LS.get('denticheck.'+c.code+'.patients',{})||{}).length+'명, 기록 '+Object.keys(LS.get('denticheck.'+c.code+'.reports',{})||{}).length+'건</span><span class="sp"></span>'+(c.db?'<button class="btn sm" data-act="migrate">'+ic('upload')+'로컬 데이터를 DB로 올리기</button>':'')+'</div></div></div>'+
+  '<div class="grid g2" style="margin-top:14px"><div class="glass card"><h3>'+ic('link')+'환자 링크</h3><p class="muted small" style="margin-top:-4px">개인 링크는 [환자 등록 · 발급]에서 환자별로 발급됩니다. 아래 공용 접수 링크는 대기실 안내문·QR 포스터용으로, 환자가 직접 이름과 연락처를 입력해 보냅니다.</p><div class="row"><input class="input" readonly value="'+esc(publicLink())+'" style="flex:1"><button class="btn sm" data-act="copyTxt" data-v="'+esc(publicLink())+'" data-l="공용 접수 링크">'+ic('copy')+'복사</button></div>'+
+    '<div class="row" style="margin-top:12px;align-items:flex-start"><canvas class="qrc" id="pubQr"></canvas><div class="small muted" style="flex:1">공용 접수 QR (인쇄해서 대기실에 붙여 두세요)<div class="row" style="margin-top:8px"><button class="btn sm" data-act="savePubQr">'+ic('download')+'QR 이미지 저장</button></div></div></div></div>'+
+  '<div class="glass card"><h3>'+ic('bell')+'알림 · 기타</h3><div class="row"><button class="btn" data-act="toggleSound">'+ic(ST.sound?'bell':'belloff')+(ST.sound?'알림음 켜짐':'알림음 꺼짐')+'</button><button class="btn" data-act="testSound">알림음 시험</button><button class="btn" data-act="notifyPerm">'+ic('bell')+'바탕화면 알림 허용</button></div>'+
+    '<div class="notice info" style="margin-top:14px"><b>의료법 안전장치</b><br>덴티체크는 의학적 진단이나 처방을 자동으로 내리지 않습니다. 환자가 보낸 회복 기록을 담당 의료진에게 전달하고 확인 순서를 정리하는 도구이며, 판단·안내·처방은 담당 의료진이 직접 합니다.</div>'+
+    '<div class="row" style="margin-top:14px"><span class="small muted">이 PC의 병원 설정을 지우고 처음 화면으로 돌아갑니다 (DB 데이터는 지워지지 않음)</span><span class="sp"></span><button class="btn sm danger'+(ST.delArm==='reset'?' armed':'')+'" data-act="resetPc">'+(ST.delArm==='reset'?'한 번 더 누르면 초기화':'이 PC 초기화')+'</button></div></div></div>'+
+  '<div class="glass card" style="margin-top:14px"><h3>'+ic('shield')+'보안 안내</h3><div class="notice"><b>파일럿용 공개 DB 구조이며, 여러 병원 운영 전 Firebase 인증과 보안 규칙 적용이 필요합니다.</b><br>병원코드는 데이터를 병원별로 나누는 용도이지 보안 장치가 아닙니다. 병원코드를 아는 사람은 해당 병원의 환자 목록과 기록을 읽을 수 있으므로, 파일럿 기간에는 최소한의 정보만 등록하고 병원코드를 외부에 공개하지 마세요. 다른 병원은 중앙 DB를 조회하지 않으며, 환자 폰의 카드(QR)를 통해서만 정보가 전달됩니다.</div>'+
+    '<div class="grid g2" style="margin-top:12px"><div><b class="small">파일럿 규칙 (현재 권장 · 로그인 없이 동작)</b><pre class="code">'+esc(RULES_PILOT)+'</pre><button class="btn sm" style="margin-top:8px" data-act="copyRules" data-k="pilot">'+ic('copy')+'파일럿 규칙 복사</button></div>'+
+    '<div><b class="small">운영 전환용 예시 (병원 직원 Firebase 인증 필요)</b><pre class="code">'+esc(RULES_PROD)+'</pre><button class="btn sm" style="margin-top:8px" data-act="copyRules" data-k="prod">'+ic('copy')+'운영 규칙 예시 복사</button></div></div>'+
+    '<p class="muted small" style="margin-bottom:0">적용 방법: Firebase 콘솔 → Realtime Database → 규칙 탭 → 붙여넣기 → 게시. 운영 규칙은 직원 로그인 기능과 denticheck/staff/{uid}/clinic 값 등록이 필요합니다.</p></div>';
+}
+async function testDb(url){
+  const msg=$('#dbMsg');const u=normDb(url);
+  if(u===null){msg.innerHTML='<span class="badge critical"><i class="dot rose"></i>주소 형식 오류</span> https://...firebasedatabase.app 형식의 주소를 넣으세요.';return false;}
+  if(!u){msg.innerHTML='<span class="badge caution"><i class="dot amber"></i>주소 없음</span> 로컬 모드로 동작합니다.';return false;}
+  msg.innerHTML='연결 확인 중...';
+  const base=u+'/denticheck/clinics/'+encodeURIComponent(CFG.code);
+  try{
+    const r1=await fetchT(base+'/config.json');
+    if(r1.status===401||r1.status===403){msg.innerHTML='<span class="badge critical"><i class="dot rose"></i>권한 거부</span> 보안 규칙이 잠금 상태입니다. 아래 파일럿 규칙을 Firebase 규칙 탭에 게시하세요.';return false;}
+    if(!r1.ok) throw new Error('HTTP '+r1.status);
+    const testId='zz-conn-test-'+rnd(12);
+    const w=await fetchT(base+'/reports/'+testId+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:testId,code:CFG.code,createdAt:new Date().toISOString()})});
+    if(!w.ok){msg.innerHTML='<span class="badge critical"><i class="dot rose"></i>쓰기 실패</span> 읽기는 되지만 쓰기가 막혀 있습니다 (HTTP '+w.status+'). 파일럿 규칙을 확인하세요.';return false;}
+    await fetchT(base+'/reports/'+testId+'.json',{method:'DELETE'});
+    msg.innerHTML='<span class="badge normal"><i class="dot emerald"></i>연결 성공</span> 읽기·쓰기 모두 정상입니다.';return true;
+  }catch(e){msg.innerHTML='<span class="badge critical"><i class="dot rose"></i>연결 실패</span> 주소와 인터넷 연결을 확인하세요. ('+esc(e.message||'네트워크 오류')+')';return false;}
+}
+
+/* ---------- 첫 실행: 병원 정보 입력 → 병원코드 발급 ---------- */
+function openSetup(){
+  openModal('<h2>덴티체크 시작하기</h2><p class="muted">병원 정보를 입력하면 병원코드(DC-XXXXXX)가 자동 발급됩니다. 모든 데이터는 이 병원코드 아래에 따로 저장됩니다.</p>'+
+    '<div class="seg" style="margin:14px 0"><button class="on" id="tabNew" data-act="setupTab" data-t="new">새 병원 등록</button><button id="tabOld" data-act="setupTab" data-t="old">기존 병원코드로 연결 (두 번째 PC)</button></div>'+
+    '<div id="setupNew"><div class="grid g2"><label class="f"><span>병원명 <i>*</i></span><input class="input" id="wName" placeholder="예: 서울바른치과"></label><label class="f"><span>대표번호 <i>*</i></span><input class="input" id="wPhone" placeholder="02-000-0000"></label>'+
+    '<label class="f" style="grid-column:span 2"><span>주소</span><input class="input" id="wAddr"></label><label class="f"><span>대표 원장</span><input class="input" id="wDir"></label>'+
+    '<label class="f"><span>Firebase DB 주소 (선택)</span><input class="input" id="wDb" placeholder="비워 두면 로컬 모드"></label></div></div>'+
+    '<div id="setupOld" class="hidden"><div class="grid g2"><label class="f"><span>병원코드 <i>*</i></span><input class="input" id="oCode" placeholder="DC-XXXXXX" style="text-transform:uppercase"></label><label class="f"><span>Firebase DB 주소 <i>*</i></span><input class="input" id="oDb" placeholder="https://...firebasedatabase.app"></label></div><p class="muted small">다른 PC에서 이미 발급받은 병원코드와 DB 주소를 넣으면 병원 정보를 불러와 같은 데이터를 함께 봅니다.</p></div>'+
+    '<p class="muted small" style="margin-top:14px">덴티체크는 진단·처방을 자동으로 내리지 않는 경과 기록 전달 도구입니다.</p>'+
+    '<div class="acts"><button class="btn dark" data-act="setupGo">'+ic('check')+'시작하기</button></div>',true);
+}
+async function setupGo(){
+  const old=!$('#setupOld').classList.contains('hidden');
+  if(old){
+    const code=$('#oCode').value.trim().toUpperCase(),db=normDb($('#oDb').value);
+    if(!CODE_RE.test(code))return toast('병원코드 형식을 확인하세요 (DC-XXXXXX)');
+    if(!db)return toast('Firebase DB 주소를 정확히 넣으세요');
+    try{const r=await fetchT(db+'/denticheck/clinics/'+code+'/config.json');if(!r.ok)throw new Error('HTTP '+r.status);const c=await r.json();if(!c)return toast('해당 병원코드의 병원 정보가 DB에 없습니다');
+      CFG={code,clinicName:c.clinicName,clinicPhone:c.clinicPhone||'',address:c.address||'',director:c.director||'',db,createdAt:c.createdAt||new Date().toISOString()};}
+    catch(e){return toast('DB에서 병원 정보를 불러오지 못했습니다');}
+  }else{
+    const name=$('#wName').value.trim(),phone=$('#wPhone').value.trim(),dbRaw=$('#wDb').value.trim();const db=normDb(dbRaw);
+    if(!name)return toast('병원명을 입력하세요');if(!phone)return toast('대표번호를 입력하세요');
+    if(dbRaw&&db===null)return toast('DB 주소 형식을 확인하세요');
+    CFG={code:'DC-'+rnd(6,CODE_ALPHA),clinicName:name,clinicPhone:phone,address:$('#wAddr').value.trim(),director:$('#wDir').value.trim(),db:db||'',createdAt:new Date().toISOString()};
+    if(CFG.db){try{const r=await fetchT(CFG.db+'/denticheck/clinics/'+CFG.code+'/config.json');const ex=r.ok&&await r.json();if(ex)CFG.code='DC-'+rnd(6,CODE_ALPHA);await Store.putConfig();}catch(e){toast('DB 저장 실패 · 로컬 모드로 시작합니다');CFG.db='';}}
+  }
+  LS.set('denticheck.config',CFG);closeModal(true);
+  openModal('<h2>병원코드가 발급되었습니다</h2><p class="muted">아래 코드는 병원 데이터를 구분하는 용도입니다. 두 번째 PC를 연결할 때 필요하니 기록해 두세요.</p><div style="font-size:32px;font-weight:700;letter-spacing:.08em;margin:16px 0;color:var(--ink)">'+esc(CFG.code)+'</div><div class="notice">병원코드는 보안 장치가 아닙니다. 외부에 공개하지 마세요.</div><div class="acts"><button class="btn" data-act="copyTxt" data-v="'+esc(CFG.code)+'" data-l="병원코드">'+ic('copy')+'복사</button><button class="btn dark" data-act="closeModal">시작</button></div>');
+  start();
+}
+
+/* ---------- 모달 ---------- */
+function openModal(html,locked){$('#dlg').innerHTML=html;const m=$('#modal');m.classList.add('on');m.dataset.locked=locked?'1':'';}
+function closeModal(force){const m=$('#modal');if(m.dataset.locked&&!force)return;m.classList.remove('on');m.dataset.locked='';$('#dlg').innerHTML='';}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+
+/* ---------- 이벤트 ---------- */
+function armDel(key){if(ST.delArm===key){ST.delArm=null;return true;}ST.delArm=key;clearTimeout(armDel._t);armDel._t=setTimeout(()=>{ST.delArm=null;renderPage();},4000);return false;}
+const ACT={
+  go(t){go(t.dataset.p);},
+  goMonitorAlert(){$('#alertbar').classList.remove('on');ST.filter='critical';go('monitor');},
+  syncNow(){sync(true).then(()=>toast('조회 완료'));},
+  toggleSound(){ST.sound=!ST.sound;LS.set('denticheck.clinic.sound',ST.sound);updateTop();if(ST.page==='settings')renderPage();if(ST.sound)chime('normal');},
+  testSound(){const s=ST.sound;ST.sound=true;chime('critical');ST.sound=s;},
+  notifyPerm(){if(!('Notification' in window))return toast('이 브라우저는 바탕화면 알림을 지원하지 않습니다');Notification.requestPermission().then(p=>toast(p==='granted'?'바탕화면 알림 허용됨':'알림이 허용되지 않았습니다'));},
+  filter(t){ST.filter=t.dataset.f;renderKpis();renderList();},
+  sel(t){ST.sel=t.dataset.id;ST.unreadNew.delete(ST.sel);ST.delArm=null;document.title=(ST.unreadNew.size?'('+ST.unreadNew.size+') ':'')+'덴티체크 병원 관리 OS';renderList();renderInsp();},
+  status(t){setStatus(t.dataset.s);},
+  async saveMemo(){const r=ST.reports[ST.sel];if(!r)return;const f={clinicMemo:$('#cmemo').value,updatedAt:new Date().toISOString()};try{await Store.patch('reports',r.id,f);Object.assign(r,f);toast('메모 저장');renderInsp();}catch(e){toast('저장 실패');}},
+  tpl(t){const r=ST.reports[ST.sel];const x=TPLS[+t.dataset.i];copy(x.f(r),'문자 템플릿 "'+x.t+'"');},
+  lightbox(t){$('#lbImg').src=t.src;$('#lbImg').style.width=Math.min(t.naturalWidth*2,window.innerWidth*0.94)+'px';$('#lightbox').classList.add('on');},
+  closeLightbox(){$('#lightbox').classList.remove('on');},
+  async delReport(){const r=ST.reports[ST.sel];if(!r)return;if(!armDel('r:'+r.id)){renderInsp();return;}try{await Store.del('reports',r.id);delete ST.reports[r.id];ST.sel=null;toast('삭제했습니다');refreshLive();renderInsp();}catch(e){toast('삭제 실패');}},
+  copyTxt(t){copy(t.dataset.v,t.dataset.l);},
+  addImp(){ST.form.implants.push(blankImp(ST.form.surgeryDate));renderImpRows();},
+  delImp(t){ST.form.implants.splice(+t.dataset.n,1);renderImpRows();},
+  resetForm(){ST.form=blankForm();renderPage();},
+  newForm(){ST.form=blankForm();renderPage();},
+  savePatient(){savePatient();},
+  editPatient(t){const p=ST.patients[t.dataset.pid];if(!p)return;ST.form={editPid:p.pid,name:p.name,phone:p.phone,birthYear:p.birthYear||'',surgeryDate:p.surgeryDate,sutureDate:p.sutureDate||'',procedure:p.procedure||'normal',doctor:p.doctor||'',nextCheckup:p.nextCheckup||'',implants:JSON.parse(JSON.stringify(p.implants&&p.implants.length?p.implants:[blankImp(p.surgeryDate)]))};go('register');},
+  async delPatient(t){const id=t.dataset.pid;if(!armDel('p:'+id)){renderTrack();return;}try{await Store.del('patients',id);delete ST.patients[id];ST.printSel.delete(id);if(ST.cardSel===id)ST.cardSel=null;toast('환자를 삭제했습니다 (회복 기록은 유지)');renderTrack();}catch(e){toast('삭제 실패');}},
+  linkModal(t){openLinkModal(t.dataset.pid);},
+  copyGuide(){copy($('#guideTxt').value,'안내문');},
+  copyLink(t){copy(patientLink(ST.patients[t.dataset.pid]),'개인 링크');},
+  closeModal(){closeModal(true);},
+  cardSel(t,e){if(e.target.tagName==='INPUT')return;ST.cardSel=t.dataset.pid;ST.scanned=null;stopScan(true);renderCardList();renderCardPreview();},
+  printToggle(t){const id=t.dataset.pid;if(t.checked)ST.printSel.add(id);else ST.printSel.delete(id);const b=document.querySelector('[data-act=printCards]');if(b)b.innerHTML=ic('printer')+'선택 카드 인쇄 ('+ST.printSel.size+')';},
+  printAll(){const all=patientList();const on=ST.printSel.size<all.length;ST.printSel=new Set(on?all.map(p=>p.pid):[]);renderPage();},
+  printCards(){if(buildPrint())setTimeout(()=>window.print(),80);},
+  async reissue(){const p=ST.patients[ST.cardSel];if(!p)return;const f={cardIssuedAt:new Date().toISOString()};try{await Store.patch('patients',p.pid,f);Object.assign(p,f);toast('카드를 재발급했습니다 · 환자 앱은 다음에 열 때 갱신됩니다');renderCardList();renderCardPreview();}catch(e){toast('재발급 실패');}},
+  openScan(){ST.scanned=false;renderCardPreview();},
+  closeScan(){stopScan(true);ST.scanned=null;renderCardPreview();},
+  startCam(){startCam();},
+  stopCam(){stopScan(true);renderCardPreview();},
+  readText(){ST.scanned=decodeCard($('#qrText').value);renderCardPreview();},
+  csvReports(){csvReports();},csvPatients(){csvPatients();},
+  backup(){downloadFile('덴티체크_백업_'+CFG.code+'_'+stamp()+'.json',JSON.stringify({version:1,exportedAt:new Date().toISOString(),config:CFG,patients:ST.patients,reports:ST.reports},null,1),'application/json');},
+  samples(){addSamples();},
+  delSamples(){if(!armDel('samples')){renderPage();return;}delSamples();},
+  async saveClinic(){const n=$('#sName').value.trim(),ph=$('#sPhone').value.trim();if(!n||!ph)return toast('병원명과 대표번호는 필수입니다');Object.assign(CFG,{clinicName:n,clinicPhone:ph,address:$('#sAddr').value.trim(),director:$('#sDir').value.trim()});LS.set('denticheck.config',CFG);try{await Store.putConfig();toast('병원 정보 저장');}catch(e){toast('이 PC에는 저장했지만 DB 저장에 실패했습니다');}updateTop();},
+  testDb(){testDb($('#sDb').value);},
+  async saveDb(){const raw=$('#sDb').value;const u=normDb(raw);if(u===null)return testDb(raw);
+    if(u){const ok=await testDb(u);if(!ok)return;}
+    CFG.db=u||'';LS.set('denticheck.config',CFG);ST.known=null;ST.reports={};ST.patients={};
+    if(CFG.db){try{await Store.putConfig();}catch(e){}}
+    await sync(true);toast(CFG.db?'DB 연결 완료 · 실시간 연동 시작':'로컬 모드로 전환');renderPage();},
+  async clearDb(){CFG.db='';LS.set('denticheck.config',CFG);ST.known=null;await sync(true);toast('로컬 모드로 전환');renderPage();},
+  async migrate(){const P=LS.get('denticheck.'+CFG.code+'.patients',{})||{},R=LS.get('denticheck.'+CFG.code+'.reports',{})||{};let n=0,f=0;
+    for(const p of Object.values(P)){try{await Store.put('patients',p.pid,p);n++;}catch(e){f++;}}for(const r of Object.values(R)){try{await Store.put('reports',r.id,r);ST.known&&ST.known.add(r.id);n++;}catch(e){f++;}}
+    await sync(true);toast('DB로 '+n+'건 올림'+(f?' (실패 '+f+'건)':''));},
+  copyRules(t){copy(t.dataset.k==='pilot'?RULES_PILOT:RULES_PROD,'보안 규칙');},
+  savePubQr(){const c=$('#pubQr');const a=document.createElement('a');a.download='덴티체크_공용접수QR_'+CFG.code+'.png';a.href=c.toDataURL('image/png');a.click();},
+  resetPc(){if(!armDel('reset')){renderPage();return;}LS.del('denticheck.config');location.reload();},
+  setupTab(t){const old=t.dataset.t==='old';$('#setupNew').classList.toggle('hidden',old);$('#setupOld').classList.toggle('hidden',!old);$('#tabNew').classList.toggle('on',!old);$('#tabOld').classList.toggle('on',old);},
+  setupGo(){setupGo();}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const f=ACT[t.dataset.act];if(f){if(t.tagName==='A')return;f(t,e);}});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='q'){ST.q=t.value;renderList();return;}
+  if(t.id==='pq'){ST.pq=t.value;renderTrack();return;}
+  if(t.id==='cq'){renderCardList();return;}
+  if(t.dataset.ff){const k=t.dataset.ff;ST.form[k]=t.value;
+    if(k==='surgeryDate'&&parseDate(t.value)){ST.form.implants.forEach(i=>{if(!i.placedAt||i._autoPlaced!==false)i.placedAt=t.value;});const sut=document.querySelector('[data-ff=sutureDate]');if(sut){ST.form.sutureDate=addDays(t.value,7);sut.value=ST.form.sutureDate;}renderImpRows();}
+    return;}
+  if(t.dataset.imp!=null){const i=ST.form.implants[+t.dataset.imp];const f=t.dataset.f;i[f]=t.type==='checkbox'?t.checked:t.value;if(f==='placedAt')i._autoPlaced=false;
+    if(f==='maker'){const dl=document.getElementById('dlSys'+t.dataset.imp);if(dl)dl.innerHTML=sysListFor(i.maker).map(x=>'<option value="'+esc(x)+'">').join('');}}
+});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset&&t.dataset.ff==='procedure')ST.form.procedure=t.value;
+  if(t.dataset&&t.dataset.imp!=null&&t.type==='checkbox')ST.form.implants[+t.dataset.imp].graft=t.checked;
+  if(t.dataset&&t.dataset.imp!=null&&t.dataset.f==='site'){t.value=normSite(t.value);ST.form.implants[+t.dataset.imp].site=t.value;}
+  if(t.id==='restoreFile'&&t.files[0]){restore(t.files[0]);t.value='';}
+  if(t.id==='qrFile'&&t.files[0]){const f=t.files[0];t.value='';if(!('BarcodeDetector' in window))return toast('이 브라우저는 이미지 QR 인식을 지원하지 않습니다 · 붙여넣기를 이용하세요');
+    createImageBitmap(f).then(bm=>new BarcodeDetector({formats:['qr_code']}).detect(bm)).then(r=>{if(!r||!r[0])return toast('사진에서 QR을 찾지 못했습니다');ST.scanned=decodeCard(r[0].rawValue);renderCardPreview();}).catch(()=>toast('사진을 읽지 못했습니다'));}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#lightbox').classList.remove('on');closeModal();}});
+
+/* ---------- 시작 ---------- */
+let timer=null;
+function start(){
+  updateTop();renderNav();renderPage();
+  sync(true).then(()=>{if(ST.page==='settings')renderPage();});
+  clearInterval(timer);timer=setInterval(()=>sync(false),4000);
+  if(ST.page==='settings')setTimeout(drawPubQr,50);
+}
+function drawPubQr(){const c=$('#pubQr');if(c)try{QR.draw(c,publicLink(),null,{px:300});}catch(e){}}
+const _renderPage=renderPage;renderPage=function(){_renderPage();if(ST.page==='settings')drawPubQr();};
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(CFG&&CFG.code){start();}else{updateTop();renderNav();$('#content').innerHTML='';openSetup();}
+</script>
+</body>
+</html>

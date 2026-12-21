@@ -1,0 +1,15 @@
+{
+  "name": "덴티체크 병원 관리 OS",
+  "short_name": "덴티체크 OS",
+  "description": "수술 후 환자 경과 관리와 임플란트 카드 발급. 진단·처방을 자동으로 내리지 않습니다.",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EEF2F7",
+  "theme_color": "#EEF2F7",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
