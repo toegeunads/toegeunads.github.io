@@ -333,7 +333,7 @@ const ic=(n,st)=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"'+(st?' s
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2600);}
 async function fetchT(url,opt,ms){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms||10000);try{return await fetch(url,Object.assign({cache:'no-store',signal:ac.signal},opt||{}));}finally{clearTimeout(t);}}
 const SERVER='https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app';
-const API_KEY='';
+const API_KEY='AIzaSyC8_Qpz02BtanDQ5Bb5TT7TXMPXvedE6Us';
 const AUTH_URL='https://identitytoolkit.googleapis.com/v1/accounts:';
 const TOKEN_URL='https://securetoken.googleapis.com/v1/token';
 const A={s:LS.get('denticheck.admin.auth',null),
