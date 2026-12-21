@@ -5,7 +5,7 @@
     "denticheck": {
       "clinics": {
         "$code": {
-          ".validate": "$code.matches(/^DC-[A-HJ-NP-Z2-9]{6}$/)",
+          ".validate": "$code.matches(/^[A-HJ-NP-Z][0-9]{4}$/)",
           "config": {
             ".read": true,
             ".write": true,

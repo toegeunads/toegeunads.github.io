@@ -15,34 +15,33 @@
 <style>
 /* ===== 덴티체크 · Pearl Liquid Glass ===== */
 :root{
-  --ink:#0E1014; --ink2:#2A2E37; --text:#1B1E25; --sub:#666D7A; --faint:#9AA1AD;
-  --hair:rgba(14,16,20,.07); --hair2:rgba(14,16,20,.13);
-  --rose:#E11D48; --amber:#D97706; --emerald:#059669;
+  --ink:#151A2D; --ink2:#394056; --text:#1D2235; --sub:#626A82; --faint:#A1A7B9;
+  --hair:rgba(40,52,100,.08); --hair2:rgba(40,52,100,.14);
+  --blue:#3B71FE; --rose:#E11D48; --amber:#D97706; --emerald:#059669;
   --tap:56px;
-  --fill:linear-gradient(180deg,rgba(255,255,255,.64) 0%,rgba(255,255,255,.38) 100%);
-  --fill-hi:linear-gradient(180deg,rgba(255,255,255,.90) 0%,rgba(255,255,255,.66) 100%);
-  --rim:linear-gradient(160deg,rgba(255,255,255,1) 0%,rgba(255,255,255,.6) 26%,rgba(255,255,255,.14) 58%,rgba(168,178,196,.38) 100%);
-  --lift:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -14px 28px -22px rgba(110,124,148,.45),0 1px 1px rgba(18,24,36,.04),0 22px 48px -26px rgba(18,24,36,.32);
-  --lift-sm:inset 0 1px 0 rgba(255,255,255,.95),0 1px 1px rgba(18,24,36,.04),0 8px 20px -12px rgba(18,24,36,.28);
-  --obs:linear-gradient(180deg,#40454F 0%,#23272F 46%,#121418 100%);
-  --obs-rim:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.04) 40%,rgba(0,0,0,.5));
-  --obs-lift:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.4),0 1px 2px rgba(8,10,14,.25),0 12px 24px -12px rgba(8,10,14,.6);
+  --fill:linear-gradient(180deg,rgba(255,255,255,.84) 0%,rgba(255,255,255,.66) 100%);
+  --fill-hi:linear-gradient(180deg,#fff 0%,rgba(255,255,255,.9) 100%);
+  --rim:linear-gradient(180deg,rgba(255,255,255,1) 0%,rgba(255,255,255,.55) 100%);
+  --lift:inset 0 1px 0 #fff,0 1px 2px rgba(50,60,120,.04),0 22px 44px -26px rgba(76,88,170,.34);
+  --lift-sm:0 1px 2px rgba(50,60,120,.05),0 8px 18px -12px rgba(76,88,170,.3);
+  --obs:linear-gradient(180deg,#6B98FF 0%,#3B71FE 100%);
+  --obs-rim:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.08));
+  --obs-lift:inset 0 1px 0 rgba(255,255,255,.35),0 12px 26px -12px rgba(59,113,254,.65);
+  --pill:0 1px 2px rgba(50,60,120,.06),0 4px 12px -4px rgba(76,88,170,.24);
 }
 *{box-sizing:border-box;font-family:'Malgun Gothic','맑은 고딕',sans-serif;-webkit-tap-highlight-color:transparent}
 html{font-size:16px;-webkit-text-size-adjust:100%}
 html,body{margin:0;padding:0}
-body{min-height:100vh;color:var(--text);line-height:1.6;letter-spacing:-.015em;background:#ECEFF4;word-break:keep-all;overflow-wrap:anywhere;
+body{min-height:100vh;color:var(--text);line-height:1.6;letter-spacing:-.015em;background:#F2F3FA;word-break:keep-all;overflow-wrap:anywhere;
   padding-bottom:calc(104px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
 /* 배경: 펄 실버 굴곡 + 미세 입자 (CSS background-image만 사용) */
-.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:#ECEFF4;
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:#F2F3FA;
   background-image:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .48 0 0 0 0 .54 0 0 0 .06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
-    radial-gradient(42% 34% at 14% 6%,rgba(255,255,255,1) 0%,rgba(255,255,255,0) 100%),
-    radial-gradient(38% 30% at 92% 22%,rgba(206,214,228,.95) 0%,rgba(206,214,228,0) 100%),
-    radial-gradient(50% 30% at 60% 48%,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 100%),
-    radial-gradient(40% 32% at 6% 72%,rgba(210,218,231,.9) 0%,rgba(210,218,231,0) 100%),
-    radial-gradient(46% 30% at 86% 92%,rgba(255,255,255,.9) 0%,rgba(255,255,255,0) 100%),
-    linear-gradient(168deg,#F1F4F9 0%,#E8EDF4 52%,#EEF1F6 100%)}
+    radial-gradient(60% 40% at 0% 0%,rgba(205,220,255,.95) 0%,rgba(205,220,255,0) 100%),
+    radial-gradient(56% 36% at 100% 4%,rgba(234,220,252,.95) 0%,rgba(234,220,252,0) 100%),
+    radial-gradient(60% 34% at 90% 70%,rgba(248,228,240,.7) 0%,rgba(248,228,240,0) 100%),
+    radial-gradient(64% 36% at 10% 100%,rgba(214,246,238,.9) 0%,rgba(214,246,238,0) 100%),
+    linear-gradient(170deg,#F5F6FC 0%,#EFF1FA 100%)}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 svg.i{width:1.2em;height:1.2em;flex:none;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
@@ -50,34 +49,34 @@ svg.i{width:1.2em;height:1.2em;flex:none;stroke:currentColor;fill:none;stroke-wi
 
 /* 유리 재질 */
 .glass{background:var(--fill) padding-box,var(--rim) border-box;border:1px solid transparent;
-  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(160%);
   box-shadow:var(--lift);border-radius:28px}
 .panel{padding:22px 22px;margin:14px 0}
 
 /* 떠 있는 헤더 캡슐 */
 .top{position:sticky;top:0;z-index:30;padding:calc(env(safe-area-inset-top) + 10px) 12px 4px}
-.top .bar{max-width:536px;margin:0 auto;height:62px;border-radius:999px;display:flex;align-items:center;gap:6px;padding:0 7px 0 8px}
+.top .bar{max-width:536px;margin:0 auto;height:64px;border-radius:24px;display:flex;align-items:center;gap:6px;padding:0 7px 0 8px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
 .mark{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none;
   background:var(--obs) padding-box,var(--obs-rim) border-box;border:1px solid transparent;box-shadow:var(--obs-lift)}
 .mark svg{width:21px;height:21px}
 .brand b{display:block;font-size:.98rem;font-weight:700;color:var(--ink);line-height:1.2;letter-spacing:-.02em}
 .brand small{display:block;font-size:.76rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
-.hbtn{display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 15px;border-radius:999px;font-size:.86rem;font-weight:700;color:var(--ink);
+.hbtn{display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 15px;border-radius:15px;font-size:.86rem;font-weight:700;color:var(--ink);
   background:var(--fill-hi) padding-box,var(--rim) border-box;border:1px solid transparent;box-shadow:var(--lift-sm)}
 .hbtn[aria-pressed="true"]{color:#fff;background:var(--obs) padding-box,var(--obs-rim) border-box;box-shadow:var(--obs-lift)}
 
 /* 버튼 */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tap);padding:0 24px;border-radius:999px;font-weight:700;font-size:1rem;color:var(--ink);text-decoration:none;
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tap);padding:0 24px;border-radius:18px;font-weight:700;font-size:1rem;color:var(--ink);text-decoration:none;
   background:var(--fill-hi) padding-box,var(--rim) border-box;border:1px solid transparent;box-shadow:var(--lift-sm);transition:box-shadow .2s,background .2s}
-.btn:hover{background:linear-gradient(180deg,#fff,rgba(255,255,255,.8)) padding-box,var(--rim) border-box}
+.btn:hover{background:#fff padding-box,var(--rim) border-box}
 .btn:active{box-shadow:inset 0 1px 3px rgba(18,24,36,.12)}
 .btn.dark{color:#fff;background:var(--obs) padding-box,var(--obs-rim) border-box;box-shadow:var(--obs-lift)}
-.btn.dark:hover{background:linear-gradient(180deg,#4A505B 0%,#2A2E37 46%,#16181D 100%) padding-box,var(--obs-rim) border-box}
+.btn.dark:hover{background:linear-gradient(180deg,#7AA3FF 0%,#4A7CFF 100%) padding-box,var(--obs-rim) border-box}
 .btn.rose{color:#BE123C}
 .btn.block{width:100%}
 .btn[disabled]{opacity:.4;cursor:not-allowed}
-.btn.sm{min-height:42px;padding:0 16px;font-size:.88rem}
+.btn.sm{min-height:42px;padding:0 16px;font-size:.88rem;border-radius:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>.btn{flex:1}
 
@@ -88,12 +87,12 @@ svg.i{width:1.2em;height:1.2em;flex:none;stroke:currentColor;fill:none;stroke-wi
 .opts.c5{grid-template-columns:repeat(5,1fr)}
 .opt{display:flex;align-items:center;gap:13px;min-height:var(--tap);padding:13px 16px;border-radius:20px;text-align:left;font-size:1rem;font-weight:400;color:var(--text);
   background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.56)) padding-box,var(--rim) border-box;border:1px solid transparent;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(18,24,36,.05);transition:background .18s,box-shadow .18s,color .18s}
+  box-shadow:0 1px 2px rgba(50,60,120,.05),0 6px 14px -10px rgba(76,88,170,.25);transition:background .18s,box-shadow .18s,color .18s}
 .opt:hover{background:linear-gradient(180deg,#fff,rgba(255,255,255,.75)) padding-box,var(--rim) border-box}
-.opt .ck{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;background:rgba(255,255,255,.9);box-shadow:inset 0 0 0 1.5px rgba(14,16,20,.16)}
+.opt .ck{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;background:#fff;box-shadow:inset 0 0 0 1.5px rgba(40,52,100,.18)}
 .opt .ck svg{width:14px;height:14px;opacity:0;stroke-width:2.2}
 .opt[aria-pressed="true"]{color:#fff;font-weight:700;background:var(--obs) padding-box,var(--obs-rim) border-box;box-shadow:var(--obs-lift)}
-.opt[aria-pressed="true"] .ck{background:#fff;box-shadow:none;color:var(--ink)}
+.opt[aria-pressed="true"] .ck{background:#fff;box-shadow:none;color:var(--blue)}
 .opt[aria-pressed="true"] .ck svg{opacity:1}
 .opt.num{justify-content:center;font-size:1.3rem;font-weight:700;padding:10px 0;border-radius:18px;font-variant-numeric:tabular-nums}
 .yn{padding:18px 0;border-top:1px solid var(--hair)}
@@ -107,14 +106,14 @@ h2{font-size:1.08rem;margin:0 0 6px;color:var(--ink);letter-spacing:-.02em;font-
 .sub{color:var(--sub);font-size:.94rem;margin:0}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;color:var(--sub);letter-spacing:.02em}
 .prog{display:flex;gap:5px;margin:18px 0 14px}
-.prog i{flex:1;height:3px;border-radius:3px;background:rgba(14,16,20,.09)}
-.prog i.on{background:#2A2E37}
+.prog i{flex:1;height:4px;border-radius:4px;background:rgba(40,52,100,.09)}
+.prog i.on{background:linear-gradient(90deg,#8EAEFF,#3B71FE)}
 .field{display:block;margin:14px 0}
 .field span{display:block;font-weight:700;font-size:.9rem;margin-bottom:7px;color:var(--ink2)}
 .input,textarea.input{width:100%;min-height:var(--tap);padding:13px 18px;border-radius:18px;font-size:1rem;outline:none;
-  background:rgba(255,255,255,.78);border:1px solid var(--hair2);box-shadow:inset 0 1px 2px rgba(18,24,36,.05)}
+  background:rgba(255,255,255,.92);border:1px solid #E4E7F1;box-shadow:none}
 .input::placeholder{color:var(--faint)}
-.input:focus{background:#fff;border-color:rgba(14,16,20,.4);box-shadow:0 0 0 4px rgba(42,46,55,.08)}
+.input:focus{background:#fff;border-color:#8EAEFF;box-shadow:0 0 0 4px rgba(59,113,254,.13)}
 textarea.input{min-height:104px;resize:vertical;line-height:1.55}
 
 /* 안내 목록 */
@@ -149,7 +148,7 @@ textarea.input{min-height:104px;resize:vertical;line-height:1.55}
 .alert.ok{background:linear-gradient(180deg,rgba(240,251,246,.92),rgba(255,255,255,.62)) padding-box,linear-gradient(160deg,#fff,rgba(120,200,166,.5)) border-box}
 .alert.ok h2{color:#065F46}.alert.ok p{color:#0B2E22}
 
-.listen{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:999px;font-size:.84rem;font-weight:700;color:var(--ink2);
+.listen{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:13px;font-size:.84rem;font-weight:700;color:var(--ink2);
   background:var(--fill-hi) padding-box,var(--rim) border-box;border:1px solid transparent;box-shadow:var(--lift-sm)}
 .headrow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .navrow{display:flex;gap:10px;margin:22px 0 8px}
@@ -170,9 +169,10 @@ details.acc .in{padding:0 18px 18px}
 
 /* 떠 있는 하단 탭 캡슐 */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:0 14px calc(12px + env(safe-area-inset-bottom));pointer-events:none}
-.tabs .wrap{pointer-events:auto;max-width:440px;margin:0 auto;padding:6px;border-radius:999px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:999px;border:1px solid transparent;background:transparent;font-weight:700;font-size:.95rem;color:var(--sub);transition:color .2s}
-.tab[aria-selected="true"]{color:#fff;background:var(--obs) padding-box,var(--obs-rim) border-box;box-shadow:var(--obs-lift)}
+.tabs .wrap{pointer-events:auto;max-width:440px;margin:0 auto;padding:6px;border-radius:22px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:17px;border:1px solid transparent;background:transparent;font-weight:700;font-size:.95rem;color:var(--sub);transition:color .2s}
+.tab[aria-selected="true"]{color:var(--blue);background:#fff;box-shadow:var(--pill)}
+.tabs .wrap.glass{background:linear-gradient(180deg,rgba(236,240,252,.9),rgba(228,233,248,.86)) padding-box,var(--rim) border-box}
 .tab[disabled]{opacity:.38;cursor:not-allowed}
 
 /* 임플란트 카드: 티타늄 펄 실물 카드 */
@@ -235,13 +235,13 @@ details.acc .in{padding:0 18px 18px}
   background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.86)) padding-box,var(--rim) border-box;border:1px solid transparent;border-bottom:0;
   box-shadow:inset 0 1px 0 #fff,0 -20px 60px -20px rgba(18,24,36,.3)}
 .sheet::after{content:none}
-.sheet .grab{width:40px;height:5px;border-radius:5px;background:rgba(14,16,20,.14);margin:0 auto 18px}
+.sheet .grab{width:40px;height:5px;border-radius:5px;background:rgba(40,52,100,.14);margin:0 auto 18px}
 .consent dl{margin:14px 0;padding:0}
 .consent dt{font-weight:700;color:var(--ink);margin-top:16px;font-size:.96rem}
 .consent dd{margin:4px 0 0;color:var(--sub);font-size:.92rem}
 .chk{display:flex;gap:12px;align-items:center;padding:14px 18px;border-radius:20px;margin:18px 0;font-weight:700;cursor:pointer;min-height:var(--tap);
   background:rgba(255,255,255,.8);border:1px solid var(--hair2)}
-.chk input{width:24px;height:24px;accent-color:#16181D}
+.chk input{width:24px;height:24px;accent-color:#3B71FE}
 
 /* 다른 치과에 보여주기: 고대비 전체 화면 */
 .show{position:fixed;inset:0;z-index:80;background:#fff;color:#000;overflow:auto;padding:20px 22px 40px;display:none}
@@ -254,9 +254,9 @@ details.acc .in{padding:0 18px 18px}
 .show .close{position:sticky;top:0;margin-left:auto;display:flex;color:#fff;background:#000;border:0;box-shadow:none}
 
 #toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;color:#fff;padding:12px 20px;border-radius:999px;font-size:.92rem;font-weight:700;display:none;max-width:90vw;text-align:center;
-  background:rgba(22,24,29,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 16px 36px -14px rgba(8,10,14,.55)}
+  background:rgba(29,34,53,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 16px 36px -14px rgba(40,50,110,.5)}
 #toast.on{display:block}
-.spin{width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(14,16,20,.1);border-top-color:#2A2E37;animation:sp 1s linear infinite;margin:12px auto}
+.spin{width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(59,113,254,.15);border-top-color:#3B71FE;animation:sp 1s linear infinite;margin:12px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 .center{text-align:center}
 .mt0{margin-top:0}
@@ -457,7 +457,9 @@ const LS = {
 };
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function rand(n){ const a='abcdefghijkmnpqrstuvwxyz23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; const b=new Uint8Array(n); (window.crypto||window.msCrypto).getRandomValues(b); let s=''; for(let i=0;i<n;i++) s+=a[b[i]%a.length]; return s; }
-function normDb(u){ u=String(u||'').trim(); if(!u) return ''; if(!/^https:\/\//i.test(u)) return ''; return u.replace(/\/+$/,''); }
+/* 덴티체크 서버 (모든 병원 공통) */
+const SERVER='https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app';
+const CODE_RE=/^[A-HJ-NP-Z][0-9]{4}$/;
 function parseDate(s){ if(!s||!/^\d{4}-\d{2}-\d{2}/.test(s)) return null; const [y,m,d]=s.slice(0,10).split('-').map(Number); return new Date(y,m-1,d); }
 function today0(){ const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); }
 function daysBetween(a,b){ return Math.round((b-a)/86400000); }
@@ -508,7 +510,7 @@ const ic = (n,cls) => '<svg class="i'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" ar
 
 /* ---------- 상태 ---------- */
 const S = {
-  mode:'direct', code:'', pid:'', db:'',
+  mode:'direct', code:'', pid:'', db:SERVER,
   loading:false, loadError:'', patient:null, clinic:null, cardCache:null, cardSavedAt:'',
   a11y: LS.get('denticheck.patient.a11y',{big:false,voice:false}),
   consent: LS.get('denticheck.patient.consent',null),
@@ -629,7 +631,7 @@ function levelOf(r){
 /* ---------- 데이터 불러오기 ---------- */
 function linkFromUrl(){
   const p=new URLSearchParams(location.search);
-  return {c:(p.get('c')||'').trim().toUpperCase(), pid:(p.get('pid')||'').trim(), db:normDb(p.get('db'))};
+  return {c:(p.get('c')||'').trim().toUpperCase(), pid:(p.get('pid')||'').trim(), db:SERVER};
 }
 async function loadLinked(){
   S.loading=true; S.loadError=''; render();
@@ -721,7 +723,7 @@ function idPanel(title){
     '<p class="sub" style="font-size:.85rem;margin-top:8px">링크를 잃어버리면 이 두 가지로 다시 연결할 수 있어요. 병원에 문의할 때 알려 주세요. 고유번호는 다른 사람에게 알려주지 마세요.</p>'+
     '<button class="btn sm block" style="margin-top:6px" data-act="copyLink">'+ic('download')+'내 접속 링크 복사</button></div>';
 }
-function myLink(){ const u=location.href.split('?')[0]; return u+'?c='+encodeURIComponent(S.code)+'&pid='+encodeURIComponent(S.pid)+(S.db?'&db='+encodeURIComponent(S.db):''); }
+function myLink(){ const u=location.href.split('?')[0]; return u+'?c='+encodeURIComponent(S.code)+'&pid='+encodeURIComponent(S.pid); }
 async function copyText(t,label){
   try{ if(navigator.clipboard&&window.isSecureContext){ await navigator.clipboard.writeText(t); } else { throw 0; } }
   catch(e){ const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(_){} ta.remove(); }
@@ -730,7 +732,7 @@ async function copyText(t,label){
 function openConnect(){
   $('#overlay').innerHTML='<div class="sheet"><div class="grab"></div><div class="eyebrow">병원 정보 연결</div><h1>병원코드와 고유번호로 연결하기</h1>'+
     '<p class="sub">병원에서 받은 안내문에 적힌 두 가지를 넣어 주세요. 연결되면 내 회복 안내와 임플란트 카드를 볼 수 있어요.</p>'+
-    '<label class="field"><span>병원코드</span><input class="input" id="cnCode" value="'+esc(S.code)+'" placeholder="DC-로 시작하는 코드" autocapitalize="characters" autocomplete="off"></label>'+
+    '<label class="field"><span>병원코드</span><input class="input" id="cnCode" value="'+esc(S.code)+'" placeholder="예: A1234" autocapitalize="characters" autocomplete="off"></label>'+
     '<label class="field"><span>내 고유번호</span><input class="input" id="cnPid" placeholder="영문과 숫자 16자리 이상" autocapitalize="none" autocomplete="off" spellcheck="false"></label>'+
     '<div class="btns3"><button class="btn dark" data-act="connectGo">연결하기</button><button class="btn" data-act="closeOverlay">닫기</button></div></div>';
   $('#overlay').classList.add('on');
@@ -761,7 +763,7 @@ function renderStep1(){
     h+='<p class="sub">'+esc(p.name)+'님의 회복 기록을 '+esc((S.clinic&&S.clinic.clinicName)||'병원')+'으로 보내요.</p>'+
       '<div class="opts" style="margin-top:12px"><button class="opt" data-act="confirmId" aria-pressed="'+(S.r.confirm?'true':'false')+'"><span class="ck">'+ic('check')+'</span><span>네, '+esc(p.name)+' 본인(또는 보호자)이 맞아요</span></button></div>';
   }else{
-    if(!S.code) h+='<label class="field"><span>병원코드</span><input class="input" data-field="codeInput" value="'+esc(S.r.codeInput)+'" placeholder="DC-로 시작하는 코드" autocapitalize="characters" autocomplete="off"></label><p class="sub" style="font-size:.85rem">병원 안내문이나 접수대에 적힌 코드를 넣어 주세요.</p>';
+    if(!S.code) h+='<label class="field"><span>병원코드</span><input class="input" data-field="codeInput" value="'+esc(S.r.codeInput)+'" placeholder="예: A1234" autocapitalize="characters" autocomplete="off"></label><p class="sub" style="font-size:.85rem">병원 안내문이나 접수대에 적힌 코드를 넣어 주세요.</p>';
     h+='<label class="field"><span>이름</span><input class="input" data-field="name" value="'+esc(S.r.name)+'" placeholder="홍길동" autocomplete="name"></label>'+
        '<label class="field"><span>휴대폰 번호</span><input class="input" data-field="phone" value="'+esc(S.r.phone)+'" placeholder="010-0000-0000" inputmode="tel" autocomplete="tel"></label>';
   }
@@ -969,7 +971,7 @@ function validate(){
   if(S.step===1){
     if(S.mode==='linked'){ if(!S.r.confirm) return '본인 확인 버튼을 눌러 주세요'; }
     else{
-      if(!S.code){ const c=S.r.codeInput.trim().toUpperCase(); if(!/^DC-[A-HJ-NP-Z2-9]{6}$/.test(c)) return '병원코드를 정확히 넣어 주세요 (예: DC-AB23CD)'; }
+      if(!S.code){ const c=S.r.codeInput.trim().toUpperCase(); if(!CODE_RE.test(c)) return '병원코드를 정확히 넣어 주세요 (영문 1자 + 숫자 4자리, 예: A1234)'; }
       if(!S.r.name.trim()) return '이름을 넣어 주세요';
       if(String(S.r.phone).replace(/\D/g,'').length<9) return '휴대폰 번호를 넣어 주세요';
     }
@@ -1068,11 +1070,10 @@ const ACT = {
   closeOverlay(){ closeOverlay(); },
   connectGo(){
     const c=$('#cnCode').value.trim().toUpperCase().replace(/\s/g,''), pid=$('#cnPid').value.replace(/[^A-Za-z0-9_-]/g,'');
-    if(!/^DC-[A-HJ-NP-Z2-9]{6}$/.test(c)){ toast('병원코드를 정확히 넣어 주세요 (예: DC-AB23CD)'); return; }
+    if(!CODE_RE.test(c)){ toast('병원코드를 정확히 넣어 주세요 (영문 1자 + 숫자 4자리, 예: A1234)'); return; }
     if(pid.length<16){ toast('고유번호를 정확히 넣어 주세요'); return; }
-    if(!S.db){ const sv=LS.get('denticheck.patient.link',null); if(sv&&sv.c===c&&sv.db) S.db=normDb(sv.db); }
     S.mode='linked'; S.code=c; S.pid=pid; S.patient=null; S.done=null; S.step=1; S.tab='recover';
-    LS.set('denticheck.patient.link',{c,pid,db:S.db}); closeOverlay(); loadLinked(); },
+    LS.set('denticheck.patient.link',{c,pid}); closeOverlay(); loadLinked(); },
   directFallback(){ S.mode='direct'; S.loadError=''; S.patient=null; S.pid=''; render(); }
 };
 document.addEventListener('click',e=>{ const t=e.target.closest('[data-act]'); if(!t||t.disabled) return; const f=ACT[t.dataset.act]; if(f){ if(t.tagName==='A') e.preventDefault(); f(t,e); } });
@@ -1091,9 +1092,9 @@ $('#photoInput').addEventListener('change',async e=>{ const f=e.target.files&&e.
 /* ---------- 시작 ---------- */
 (function init(){
   const L=linkFromUrl();
-  if(L.c&&L.pid){ S.mode='linked'; S.code=L.c; S.pid=L.pid; S.db=L.db; LS.set('denticheck.patient.link',{c:L.c,pid:L.pid,db:L.db}); }
-  else if(L.c){ S.mode='direct'; S.code=L.c; S.db=L.db; }
-  else{ const sv=LS.get('denticheck.patient.link',null); if(sv&&sv.c&&sv.pid){ S.mode='linked'; S.code=sv.c; S.pid=sv.pid; S.db=normDb(sv.db); } }
+  if(L.c&&L.pid){ S.mode='linked'; S.code=L.c; S.pid=L.pid; LS.set('denticheck.patient.link',{c:L.c,pid:L.pid}); }
+  else if(L.c){ S.mode='direct'; S.code=L.c; }
+  else{ const sv=LS.get('denticheck.patient.link',null); if(sv&&sv.c&&sv.pid&&CODE_RE.test(sv.c)){ S.mode='linked'; S.code=sv.c; S.pid=sv.pid; } }
   render();
   if(S.mode==='linked') loadLinked(); else loadClinicOnly();
   if(!S.consent) setTimeout(openConsent,120);
