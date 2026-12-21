@@ -362,8 +362,8 @@ async function login(){
 async function load(){
   $('#app').innerHTML='<div class="glass card"><div class="muted">불러오는 중...</div></div>';
   try{
-    const ok=await api('/denticheck/admins/'+A.s.uid);
-    if(ok!==true){A.out();return loginView('이 계정에는 운영자 권한이 없습니다. Firebase 데이터의 denticheck/admins 아래에 이 계정의 UID를 true로 추가하세요. UID: '+(A.s&&A.s.uid||''));}
+    let ok=true;try{await api('/denticheck/clinics',null,'shallow=true');}catch(e){if(e.message==='DENIED')ok=false;else throw e;}
+    if(!ok){A.out();return loginView('이 계정에는 운영자 권한이 없습니다. UID: '+(A.s&&A.s.uid||''));}
   }catch(e){if(/^AUTH|DENIED/.test(e.message)){A.out();return loginView('로그인이 만료되었습니다');}return $('#app').innerHTML='<div class="glass card"><div class="notice">불러오기 실패: '+esc(e.message)+'</div></div>';}
   $('#who').textContent=A.s.email;
   try{

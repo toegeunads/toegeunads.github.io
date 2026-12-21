@@ -9,17 +9,17 @@
         }
       },
       "billing": {
-        ".read": "auth != null && root.child('denticheck/admins/' + auth.uid).val() === true",
+        ".read": "auth != null && (auth.uid === 'kWRdokd44JO3p3ghcWAr9lc7XO33' || root.child('denticheck/admins/' + auth.uid).val() === true)",
         "$code": {
           ".read": "auth != null && auth.token.email === $code.toLowerCase() + '@denticheck.clinic'",
-          ".write": "auth != null && root.child('denticheck/admins/' + auth.uid).val() === true"
+          ".write": "auth != null && (auth.uid === 'kWRdokd44JO3p3ghcWAr9lc7XO33' || root.child('denticheck/admins/' + auth.uid).val() === true)"
         }
       },
       "clinics": {
-        ".read": "auth != null && root.child('denticheck/admins/' + auth.uid).val() === true",
+        ".read": "auth != null && (auth.uid === 'kWRdokd44JO3p3ghcWAr9lc7XO33' || root.child('denticheck/admins/' + auth.uid).val() === true)",
         "$code": {
-          ".read": "auth != null && ((auth.token.email === $code.toLowerCase() + '@denticheck.clinic' && root.child('denticheck/billing/' + $code + '/active').val() !== false) || root.child('denticheck/admins/' + auth.uid).val() === true)",
-          ".write": "auth != null && ((auth.token.email === $code.toLowerCase() + '@denticheck.clinic' && root.child('denticheck/billing/' + $code + '/active').val() !== false) || root.child('denticheck/admins/' + auth.uid).val() === true)",
+          ".read": "auth != null && ((auth.token.email === $code.toLowerCase() + '@denticheck.clinic' && root.child('denticheck/billing/' + $code + '/active').val() !== false) || (auth.uid === 'kWRdokd44JO3p3ghcWAr9lc7XO33' || root.child('denticheck/admins/' + auth.uid).val() === true))",
+          ".write": "auth != null && ((auth.token.email === $code.toLowerCase() + '@denticheck.clinic' && root.child('denticheck/billing/' + $code + '/active').val() !== false) || (auth.uid === 'kWRdokd44JO3p3ghcWAr9lc7XO33' || root.child('denticheck/admins/' + auth.uid).val() === true))",
           ".validate": "$code.matches(/^[A-HJ-NP-Z][0-9]{4}$/)",
           "config": {
             ".read": true,
