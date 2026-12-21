@@ -1,8 +1,15 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "app.denticheck.patient",
-    "sha256_cert_fingerprints": ["B2:06:E3:94:34:EA:61:29:17:0A:43:FF:9E:E0:DC:D4:88:87:13:F1:E3:BE:E8:5D:08:C4:1D:69:35:B9:96:C0"]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.denticheck.patient",
+      "sha256_cert_fingerprints": [
+        "B2:06:E3:94:34:EA:61:29:17:0A:43:FF:9E:E0:DC:D4:88:87:13:F1:E3:BE:E8:5D:08:C4:1D:69:35:B9:96:C0",
+        "6C:89:CA:15:D1:FC:51:36:F5:63:46:A8:72:6B:90:D4:B4:47:FE:E7:7F:B3:A3:7F:3D:50:5B:67:BB:57:FA:77"
+      ]
+    }
   }
-}]
+]
