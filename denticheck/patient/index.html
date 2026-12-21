@@ -332,7 +332,8 @@ html.big .navrow{flex-direction:column-reverse}
 html.big .navrow .btn.back{flex:1}
 html.big .tab{font-size:.7rem;white-space:nowrap;padding:0 2px}
 
-@media (max-width:380px){.hbtn span{display:none}.hbtn{padding:0 13px}}
+@media (max-width:400px){.hbtn{padding:0 11px;gap:4px;font-size:.8rem}.brand small{max-width:34vw}}
+@media (max-width:340px){.hbtn svg.i{display:none}}
 @media (prefers-reduced-motion:reduce){.card3d{transition:none}}
 @media print{.top,.tabs,.bg{display:none}}
 /* 배경 결: 회복 곡선을 닮은 얇은 등고선 */
@@ -426,7 +427,7 @@ svg.arc .anow{animation-delay:1.2s}
 .btn,.opt,.hbtn,.tab,.listen{transition:transform .35s var(--ease),box-shadow .25s,background .25s,color .25s}
 .btn:active,.opt:active,.hbtn:active,.listen:active{transform:scale(.97)}
 .tabs .wrap{position:relative}
-.tabind{position:absolute;top:6px;left:0;height:calc(100% - 12px);border-radius:17px;background:#fff;box-shadow:var(--pill);transition:transform .55s var(--ease),width .55s var(--ease);pointer-events:none;z-index:0}
+.tabind{position:absolute;top:6px;left:0;height:calc(100% - 12px);opacity:0;border-radius:17px;background:#fff;box-shadow:var(--pill);transition:transform .55s var(--ease),width .55s var(--ease);pointer-events:none;z-index:0}
 .tab{z-index:1}
 .tab[aria-selected="true"]{background:transparent!important;box-shadow:none!important}
 .tab[aria-selected="true"] svg.i{animation:tabPop .5s var(--ease)}
@@ -471,7 +472,7 @@ body.booting #intro *{animation-play-state:paused!important}
 #timer .tgo{margin-top:auto}
 
 /* ===== 어르신 쉬운 화면 ===== */
-html.easy .tabs,html.easy #btnBig{display:none}
+html.easy .tabs{display:none}
 html.easy body{padding-bottom:calc(36px + env(safe-area-inset-bottom))}
 .ezhero{position:relative;display:flex;align-items:center;gap:16px;margin:16px 0 14px;padding:22px 20px;border-radius:30px;color:#fff;background:var(--brand);overflow:hidden;box-shadow:0 24px 44px -22px rgba(36,89,232,.6)}
 .ezhero .swoosh{position:absolute;right:-30%;top:-40%;width:110%;opacity:.08}
@@ -539,6 +540,12 @@ h1.ezq{font-size:1.6rem;line-height:1.38;letter-spacing:-.04em;margin:20px 0 8px
 #intro .ezpick svg.i{width:1.9rem;height:1.9rem}
 #intro .ezpick b{display:block;font-size:1.1rem}
 #intro .ezpick small{display:block;font-size:.8rem;font-weight:400;opacity:.88}
+
+.setop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.opt.tog{align-items:flex-start}
+.opt.tog b{display:block}
+.opt.tog small{display:block;font-weight:400;font-size:.82rem;opacity:.8;margin-top:2px;line-height:1.4}
+.hbtn{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -552,8 +559,8 @@ h1.ezq{font-size:1.6rem;line-height:1.38;letter-spacing:-.04em;margin:20px 0 8px
       <div class="mark" aria-hidden="true"><img src="img/logo-mark.png" alt=""></div>
       <div style="min-width:0"><b>덴티체크</b><small id="hdrSub">수술 후 회복 확인</small></div>
     </div>
-    <button class="hbtn" id="btnBig" data-act="big" aria-pressed="false" aria-label="돋보기: 글씨 크게 보기"><svg class="i" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M8 10.5h5M10.5 8v5"/></svg><span>돋보기</span></button>
-    <button class="hbtn" id="btnVoice" data-act="voice" aria-pressed="false" aria-label="음성안내 켜기"><svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></svg><span>음성안내</span></button>
+    <button class="hbtn" id="btnBig" data-act="ezToggle" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5c.8-4 3.6-6.3 7-6.3s6.2 2.3 7 6.3"/></svg><span id="btnBigL">어르신 모드</span></button>
+    <button class="hbtn" id="btnVoice" data-act="settingsOpen" aria-label="설정"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span>설정</span></button>
   </div>
 </header>
 
@@ -937,7 +944,7 @@ async function loadLinked(){
   }
   S.loading=false;
   if(!patient){ S.loadError='병원 정보를 불러오지 못했어요. 인터넷 연결을 확인하시거나, 병원에서 받은 링크를 다시 눌러 주세요.'; render(); return; }
-  S.patient=patient; S.clinic=clinic||{};
+  S.patient=patient; S.clinic=clinic||{}; if(S.clinic.clinicName) LS.set('denticheck.patient.clinic.'+S.code,S.clinic);
   S.msgs=LS.get(msgKey(),[])||[]; S.hist=LS.get(histKey(),[])||[];
   render();
   if(S.tab==='recover') speak(stepSpeech());
@@ -950,14 +957,15 @@ async function loadClinicOnly(){
     else { const cfg=LS.get('denticheck.config',null); if(cfg&&cfg.code===S.code) S.clinic=cfg; }
   }catch(e){}
   if(!S.clinic) S.clinic=LS.get('denticheck.patient.clinic.'+S.code,null);
-  updateHeader();
+  if(S.clinic&&S.clinic.clinicName) LS.set('denticheck.patient.clinic.'+S.code,S.clinic);
+  if(!S.loading) render(); else updateHeader();
 }
 
 /* ---------- 화면 ---------- */
 function updateHeader(){
   const cn=S.clinic&&S.clinic.clinicName; $('#hdrSub').textContent=cn?cn:'수술 후 회복 확인';
-  $('#btnBig').setAttribute('aria-pressed',S.a11y.big?'true':'false');
-  $('#btnVoice').setAttribute('aria-pressed',S.a11y.voice?'true':'false');
+  $('#btnBig').setAttribute('aria-pressed',isEasy()?'true':'false'); const _bl=$('#btnBigL'); if(_bl) _bl.textContent=isEasy()?'보통 모드':'어르신 모드';
+  $('#btnVoice').setAttribute('aria-pressed',S.tab==='settings'?'true':'false');
   document.documentElement.classList.toggle('big',!!S.a11y.big||isEasy());
   const _tr=$('#tabRecover span'); if(_tr) _tr.textContent=isLife()?'오늘 관리':'회복 확인';
   const ok=S.mode==='linked'&&!!S.patient;
@@ -969,14 +977,14 @@ function render(){
   updateHeader();
   const app=$('#app');
   const _ez=isEasy(); document.documentElement.classList.toggle('easy',_ez);
-  app.innerHTML = _ez ? renderEasy() : S.tab==='card' ? renderCard() : S.tab==='log' ? renderLog() : S.tab==='msg' ? renderMsg() : S.tab==='clinic' ? renderClinic() : renderRecover();
+  app.innerHTML = _ez ? renderEasy() : S.tab==='settings' ? renderSettings() : S.tab==='card' ? renderCard() : S.tab==='log' ? renderLog() : S.tab==='msg' ? renderMsg() : S.tab==='clinic' ? renderClinic() : renderRecover();
   if(S.tab==='card') afterCard();
   animView();
   if(S.tab==='msg'){ const b=$('#bubs'); if(b) setTimeout(()=>{ b.lastElementChild&&b.lastElementChild.scrollIntoView({block:'nearest'}); },0); markClinicRead(); }
 }
 function disclaimer(){
   return '<p class="disc">이 앱은 진단이나 처방을 하지 않습니다.<br>보내신 기록은 담당 의료진이 직접 확인하고 필요하면 연락드립니다.<br>'+
-    '<a href="#" data-act="consentOpen">개인정보 동의 다시 보기</a>'+(isEasy()?'':' · <a href="#" data-act="ezOn">큰 글씨 쉬운 화면</a>')+'</p>';
+    '<a href="#" data-act="consentOpen">개인정보 동의 다시 보기</a>'+(isEasy()?'':' · <a href="#" data-act="ezOn">어르신 모드</a>')+'</p>';
 }
 function progress(n){ let h='<div class="prog" aria-hidden="true">'; for(let i=1;i<=4;i++) h+='<i class="'+(i<=n?'on':'')+'"></i>'; return h+'</div>'; }
 function stepHead(n,title,sub){
@@ -1394,7 +1402,7 @@ function schedule(){
   const m=p.meds; if(m&&m.days>0&&m.times&&m.times.length){ const end=addDaysS(m.start||p.surgeryDate,m.days-1); out.push({date:end,time:'',kind:'med',label:'약 다 먹는 날 ('+m.times.length+'번씩 '+m.days+'일)'}); }
   return out.filter(x=>parseDate(x.date)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
 }
-function remindPrefs(){ return Object.assign({med:true,check:true,visit:true,checkup:true},LS.get('denticheck.patient.remind',{})||{}); }
+function remindPrefs(){ return Object.assign({med:true,check:true,visit:true,checkup:true,brush:false},LS.get('denticheck.patient.remind',{})||{}); }
 function at(dateS,hm){ const d=parseDate(dateS); if(!d) return 0; const [h,mi]=String(hm||'09:00').split(':').map(Number); d.setHours(h||0,mi||0,0,0); return d.getTime(); }
 function buildReminders(){
   if(!linkedOk()) return [];
@@ -1407,6 +1415,7 @@ function buildReminders(){
   (p.visits||[]).forEach(v=>{ if(!v||!v.date) return; const lab=v.memo||'병원 방문'; add('visit',at(addDaysS(v.date,-1),'19:00'),'내일 '+(v.time?v.time+' ':'')+lab,cn+' 방문 일정이에요.');
     add('visit',v.time?at(v.date,v.time)-7200000:at(v.date,'08:30'),'오늘 '+(v.time?v.time+' ':'')+lab,cn+' 방문 일정이에요.'); });
   if(p.nextCheckup){ add('checkup',at(addDaysS(p.nextCheckup,-7),'10:00'),'정기검진이 일주일 남았어요','예약하지 않으셨다면 덴티체크에서 예약을 요청해 주세요.'); add('checkup',at(p.nextCheckup,'09:00'),'오늘은 정기검진일이에요',cn+'에 방문해 주세요.'); }
+  if(P.brush) for(let k=0;k<14;k++){ const dd=addDaysS(ymd(today0()),k); add('brush',at(dd,'08:30'),'아침 양치 하셨나요?','덴티체크에서 양치를 체크하면 연속 기록이 이어져요.'); add('brush',at(dd,'21:30'),'자기 전 양치 시간이에요','임플란트 주변을 부드럽게 닦아 주세요.'); }
   out.sort((a,b)=>a.at-b.at);
   return out.slice(0,60).map((r,i)=>Object.assign(r,{id:1000+i}));
 }
@@ -1439,25 +1448,26 @@ function renderClinic(){
     h+='<div class="glass panel"><div class="headrow" style="align-items:center"><h2 class="mt0">내 일정</h2><button class="btn sm" data-act="bookOpen" data-k="visit">'+ic('cal')+'예약 요청</button></div>'+
       (up.length?'<ul class="sched">'+up.map(x=>{ const n=leftDays(x.date); return '<li class="'+(n===0?'today':'')+'"><div class="dd"><b>'+esc(fmtShort(x.date))+'</b>'+(x.time?'<small>'+esc(x.time)+'</small>':'')+'</div><div class="lb">'+esc(x.label)+'</div><span class="left">'+esc(leftText(n))+'</span></li>'; }).join('')+'</ul>':'<p class="sub">다가오는 일정이 없어요.</p>')+
       (past.length?'<details class="acc"><summary>지난 일정 '+past.length+'개'+ic('chev','chev')+'</summary><div class="in"><ul class="sched past">'+past.map(x=>'<li><div class="dd"><b>'+esc(fmtShort(x.date))+'</b></div><div class="lb">'+esc(x.label)+'</div></li>').join('')+'</ul></div></details>':'')+'</div>';
-    h+=remindPanel();
-    const g=guardian();
-    h+='<div class="glass panel"><h2 class="mt0">보호자</h2>'+(g?'<div class="idrow"><span class="k">'+esc(g.relation||'보호자')+'</span><span class="v">'+esc(g.name||'')+' '+esc(g.phone)+'</span><a class="btn sm" href="'+telHref(g.phone)+'">'+ic('phone')+'</a></div>':'<p class="sub">병원에 바로 전화해야 하는 결과가 나오면 보호자에게 문자로 알릴 수 있어요.</p>')+
-      (g&&g.src==='clinic'?'<p class="sub" style="font-size:.84rem">병원에 등록된 보호자예요. 바꾸려면 병원에 말씀해 주세요.</p>':
-      '<div class="grid2"><label class="field"><span>보호자 이름</span><input class="input" id="gName" value="'+esc(g?g.name:'')+'" placeholder="예: 김지은"></label><label class="field"><span>관계</span><input class="input" id="gRel" value="'+esc(g?g.relation||'':'')+'" placeholder="예: 딸"></label></div>'+
-      '<label class="field"><span>보호자 휴대폰</span><input class="input" id="gPhone" value="'+esc(g?g.phone:'')+'" inputmode="tel" placeholder="010-0000-0000"></label><button class="btn block" data-act="gSave">보호자 저장 (이 폰에만 저장돼요)</button>')+'</div>';
-    h+=idPanel();
+    h+='<button class="btn block" style="margin-bottom:12px" data-act="settingsOpen">'+ic('gear')+'알림 · 보호자 · 연결 정보는 설정에서</button>';
   }
   return h+disclaimer();
 }
 function remindPanel(){
   const app=!!(window.DentiApp&&DentiApp.setReminders), oldApp=!!window.DentiApp&&!app, P=remindPrefs(), R=buildReminders();
-  const kinds=[['med','약 드실 시간'],['check','회복 확인 (1·3·7일째)'],['visit','실밥 · 병원 방문'],['checkup','정기검진']];
+  const kinds=[['med','약 드실 시간'],['check','회복 확인 (1·3·7일째)'],['visit','실밥 · 병원 방문'],['checkup','정기검진'],['brush','양치 알림 (아침 8:30 · 밤 9:30)']];
   let h='<div class="glass panel"><div class="headrow" style="align-items:center"><h2 class="mt0">휴대폰 알림</h2><span class="badge'+(app?' emerald':'')+'">'+(app?'<i class="dot emerald"></i>켜짐':'앱 전용')+'</span></div>';
   if(app) h+='<p class="sub" style="font-size:.86rem">병원에서 입력한 일정대로 휴대폰 알림을 보내 드려요. 병원 답장도 알림으로 와요.</p><div class="opts">'+kinds.map(([k,l])=>'<button class="opt" data-act="remind" data-k="'+k+'" aria-pressed="'+(P[k]?'true':'false')+'"><span class="ck">'+ic('check')+'</span><span>'+l+'</span></button>').join('')+'</div>';
   else h+='<p class="sub" style="font-size:.86rem">'+(oldApp?'덴티체크 앱을 새 버전으로 업데이트하면 약 시간 · 병원 방문 · 병원 답장을 알림으로 받을 수 있어요.':'안드로이드 휴대폰은 덴티체크 앱을 설치하면 아래 일정을 알림으로 받을 수 있어요.')+'</p><a class="btn block" href="../download/" style="margin-top:10px">'+ic('download')+(oldApp?'새 버전 받기':'덴티체크 앱 받기')+'</a>';
   const nx=R.slice(0,4);
   if(nx.length) h+='<div class="q" style="margin-top:18px">다음 알림</div><ul class="sched">'+nx.map(r=>{ const d=new Date(r.at); return '<li><div class="dd"><b>'+esc(fmtShort(ymd(d)))+'</b><small>'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'</small></div><div class="lb">'+esc(r.title)+'</div></li>'; }).join('')+'</ul>'+(R.length>4?'<p class="sub" style="font-size:.82rem;margin-top:6px">외 '+(R.length-4)+'개</p>':'');
   return h+'</div>';
+}
+function guardianPanel(){
+  const g=guardian();
+  return '<div class="glass panel"><h2 class="mt0">보호자</h2>'+(g?'<div class="idrow"><span class="k">'+esc(g.relation||'보호자')+'</span><span class="v">'+esc(g.name||'')+' '+esc(g.phone)+'</span><a class="btn sm" href="'+telHref(g.phone)+'">'+ic('phone')+'</a></div>':'<p class="sub">병원에 바로 전화해야 하는 결과가 나오면 보호자에게 문자로 알릴 수 있어요.</p>')+
+      (g&&g.src==='clinic'?'<p class="sub" style="font-size:.84rem">병원에 등록된 보호자예요. 바꾸려면 병원에 말씀해 주세요.</p>':
+      '<div class="grid2"><label class="field"><span>보호자 이름</span><input class="input" id="gName" value="'+esc(g?g.name:'')+'" placeholder="예: 김지은"></label><label class="field"><span>관계</span><input class="input" id="gRel" value="'+esc(g?g.relation||'':'')+'" placeholder="예: 딸"></label></div>'+
+      '<label class="field"><span>보호자 휴대폰</span><input class="input" id="gPhone" value="'+esc(g?g.phone:'')+'" inputmode="tel" placeholder="010-0000-0000"></label><button class="btn block" data-act="gSave">보호자 저장 (이 폰에만 저장돼요)</button>')+'</div>';
 }
 function lockedPanel(name){
   return '<div class="glass panel" style="margin-top:20px"><h2 class="mt0">'+esc(name)+'은(는) 병원 링크로 볼 수 있어요</h2><p class="sub">병원에서 문자나 카카오톡으로 받은 링크를 눌러 열거나, 병원코드와 고유번호로 연결해 주세요.</p><button class="btn dark block" style="margin-top:14px" data-act="connectOpen">병원코드로 연결하기</button></div>'+disclaimer();
@@ -1687,7 +1697,7 @@ function openIntro(){
   $('#intro').classList.add('on'); speak('덴티체크입니다. 큰 글씨 쉬운 화면, 또는 보통 화면을 골라 주세요.');
 }
 /* 화면 전환: 같은 화면이 다시 그려질 때는 가만히, 다른 화면으로 넘어갈 때만 부드럽게 */
-const TAB_ORDER=['recover','log','msg','card','clinic']; let _vk=null, _vt=null, _vs=0, _vez=null;
+const TAB_ORDER=['recover','log','msg','card','clinic','settings']; let _vk=null, _vt=null, _vs=0, _vez=null;
 function viewKey(){ return [isEasy()?1:0,S.ezView,S.ezI,isLife()?1:0,S.lifeReport?1:0,S.tab,S.step,S.done?1:0,S.setup&&S.setup.q,S.setupDone?1:0,S.mode,S.patient?1:0,S.loading?1:0,S.loadError?1:0].join('|'); }
 function animView(){
   const k=viewKey(), app=$('#app'); if(!app) return;
@@ -1700,7 +1710,11 @@ function animView(){
   _vez=S.ezView==='ask'?S.ezI:null; _vk=k; _vt=TAB_ORDER.indexOf(S.tab); _vs=S.done?9:(S.setupDone||S.mode!=='direct'?S.step:0)+(S.setup?S.setup.q/10:0);
   moveTabInd();
 }
-function moveTabInd(){ const ind=$('.tabind'), on=$('.tab[aria-selected="true"]'); if(!ind||!on) return; ind.style.width=on.offsetWidth+'px'; ind.style.transform='translateX('+on.offsetLeft+'px)'; }
+function moveTabInd(){ const ind=$('.tabind'), on=$('.tab[aria-selected="true"]'); if(!ind) return; if(!on){ ind.style.opacity='0'; return; }
+  const w=ind.parentElement, wr=w.getBoundingClientRect(), r=on.getBoundingClientRect(); if(!wr.width) return;
+  ind.style.opacity='1'; ind.style.width=r.width+'px'; ind.style.height=r.height+'px'; ind.style.top=(r.top-wr.top-w.clientTop)+'px'; ind.style.transform='translateX('+(r.left-wr.left-w.clientLeft)+'px)'; }
+if(window.ResizeObserver){ try{ new ResizeObserver(()=>{ const ind=$('.tabind'); if(ind){ ind.style.transition='none'; moveTabInd(); ind.offsetWidth; ind.style.transition=''; } }).observe(document.querySelector('.tabs .wrap')); }catch(e){} }
+window.addEventListener('load',()=>requestAnimationFrame(moveTabInd)); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>moveTabInd());
 window.addEventListener('resize',()=>{ const ind=$('.tabind'); if(ind){ ind.style.transition='none'; moveTabInd(); ind.offsetWidth; ind.style.transition=''; } });
 
 /* =========================================================
@@ -1824,7 +1838,7 @@ function renderEasy(){
   if(S.loadError) return renderRecover();
   if(S.done) return ezDone();
   if(S.ezView==='ask') return ezAsk();
-  if(S.ezView==='tab') return '<button class="btn ezback" data-act="ezHome">'+ic('home')+'처음 화면으로</button>'+(S.tab==='card'?renderCard():S.tab==='msg'?renderMsg():renderClinic());
+  if(S.ezView==='tab') return (S.tab==='settings'?'':'<button class="btn ezback" data-act="ezHome">'+ic('home')+'처음 화면으로</button>')+(S.tab==='card'?renderCard():S.tab==='msg'?renderMsg():S.tab==='settings'?renderSettings():renderClinic());
   return ezHome();
 }
 function ezHome(){
@@ -1936,6 +1950,59 @@ Object.assign(ACT,{
   }
 });
 
+
+/* ---------- 설정 ---------- */
+IC.gear='<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>';
+(function(){ const me=LS.get('denticheck.patient.me',null); if(me){ S.r.name=me.name||''; S.r.phone=me.phone||''; } })();
+function togBtn(act,on,title,sub,extra){ return '<button class="opt tog" data-act="'+act+'"'+(extra||'')+' aria-pressed="'+(on?'true':'false')+'"><span class="ck">'+ic('check')+'</span><span><b>'+title+'</b><small>'+sub+'</small></span></button>'; }
+function mePanel(){
+  if(linkedOk()){ const p=S.patient, c=S.clinic||{};
+    const row=(k,v)=>'<div class="idrow"><span class="k">'+k+'</span><span class="v" style="letter-spacing:0">'+esc(v||'-')+'</span></div>';
+    return '<div class="glass panel"><h2 class="mt0">내 정보</h2>'+row('이름',p.name)+row('휴대폰',p.phone)+row('출생연도',p.birthYear)+row('수술일',p.surgeryDate?fmtShort(p.surgeryDate):'')+row('병원',c.clinicName)+
+      '<details class="acc"'+(S.meOpen?' open':'')+'><summary>'+ic('send')+'정보 수정 요청하기'+ic('chev','chev')+'</summary><div class="in">'+
+      '<p class="sub" style="font-size:.86rem">내 정보는 병원에서 관리해요. 바뀐 내용을 적어 보내면 병원에서 고쳐 드려요.</p>'+
+      '<label class="field"><span>이름</span><input class="input" id="meName" value="'+esc(p.name||'')+'"></label>'+
+      '<label class="field"><span>휴대폰 번호</span><input class="input" id="mePhone" value="'+esc(p.phone||'')+'" inputmode="tel"></label>'+
+      '<label class="field"><span>그 밖에 바뀐 점 (선택)</span><textarea class="input" id="meMemo" placeholder="예: 주소가 바뀌었어요"></textarea></label>'+
+      '<button class="btn dark block" data-act="meReq">'+ic('send')+'병원에 수정 요청 보내기</button></div></details></div>';
+  }
+  return '<div class="glass panel"><h2 class="mt0">내 정보</h2><p class="sub" style="font-size:.86rem">회복 기록을 보낼 때 쓰는 이름과 번호예요. 이 휴대폰에만 저장돼요.</p>'+
+    '<label class="field"><span>이름</span><input class="input" id="meName" value="'+esc(S.r.name||'')+'" placeholder="홍길동"></label>'+
+    '<label class="field"><span>휴대폰 번호</span><input class="input" id="mePhone" value="'+esc(S.r.phone||'')+'" inputmode="tel" placeholder="010-0000-0000"></label>'+
+    '<button class="btn dark block" data-act="meSave">'+ic('check')+'저장하기</button></div>';
+}
+function renderSettings(){
+  const ez=isEasy();
+  let h='<div class="card-top setop"><h1>설정</h1><button class="btn sm" data-act="settingsClose">'+ic('x')+'닫기</button></div>';
+  h+='<div class="glass panel"><h2 class="mt0">화면</h2><div class="opts">'+
+    togBtn('ezToggle',ez,'어르신 모드','큰 버튼 · 한 화면에 질문 하나 · 소리로 읽어 줘요')+
+    (ez?'':togBtn('big',S.a11y.big,'글씨 크게','글자와 버튼을 크게, 색을 더 진하게 보여 줘요'))+
+    togBtn('voice',S.a11y.voice,'음성 안내','질문과 안내를 소리로 읽어 줘요')+'</div></div>';
+  h+=mePanel();
+  if(linkedOk()) h+=remindPanel();
+  else h+='<div class="glass panel"><h2 class="mt0">휴대폰 알림</h2><p class="sub" style="font-size:.86rem">병원 링크로 연결하면 약 시간, 병원 방문일, 정기검진, 양치 알림을 받을 수 있어요.</p></div>';
+  if(linkedOk()) h+=guardianPanel();
+  h+=(S.mode==='linked'&&S.pid)?idPanel('병원 연결 정보'):'<div class="glass panel"><h2 class="mt0">병원 연결</h2><p class="sub" style="font-size:.86rem">병원에서 받은 링크가 있으면 눌러 주시고, 없으면 병원코드와 고유번호로 연결할 수 있어요.</p><button class="btn dark block" style="margin-top:12px" data-act="connectOpen">병원코드로 연결하기</button></div>';
+  h+='<div class="glass panel"><h2 class="mt0">기타</h2><div class="btns3"><button class="btn block" data-act="consentOpen">개인정보 동의 다시 보기</button><button class="btn block" data-act="introAgain">처음 소개 화면 다시 보기</button></div>'+
+    '<p class="sub center" style="margin-top:14px;font-size:.8rem">덴티체크 환자 앱 · 화면 버전 2026.12.21</p></div>';
+  return h+disclaimer();
+}
+Object.assign(ACT,{
+  settingsOpen(){ if(S.tab!=='settings') S.prevTab=S.tab; S.tab='settings'; if(isEasy()) S.ezView='tab'; render(); window.scrollTo(0,0); speak('설정 화면이에요.'); },
+  settingsClose(){ S.tab=S.prevTab&&S.prevTab!=='settings'?S.prevTab:'recover'; if(isEasy()) S.ezView=S.tab==='recover'?'home':'tab'; render(); window.scrollTo(0,0); },
+  ezToggle(){ const inSet=S.tab==='settings', prev=S.prevTab; setEasy(!isEasy()); if(inSet){ S.tab='settings'; S.prevTab=prev; if(isEasy()) S.ezView='tab'; }
+    render(); window.scrollTo(0,0); speak(isEasy()?'어르신 모드로 바꿨어요. 큰 버튼을 눌러 주세요.':'보통 모드로 바꿨어요.',true); if(!isEasy()) toast('보통 모드로 바꿨어요'); },
+  meSave(){ const n=$('#meName').value.trim(), ph=$('#mePhone').value.trim(); if(ph&&ph.replace(/\D/g,'').length<9){ toast('휴대폰 번호를 확인해 주세요'); return; }
+    S.r.name=n; S.r.phone=ph; LS.set('denticheck.patient.me',{name:n,phone:ph}); toast('저장했어요'); speak('저장했어요'); },
+  async meReq(t){ const p=S.patient||{}, n=$('#meName').value.trim(), ph=$('#mePhone').value.trim(), memo=$('#meMemo').value.trim();
+    const lines=[]; if(n&&n!==p.name) lines.push('이름: '+(p.name||'-')+' → '+n); if(ph&&ph!==p.phone) lines.push('휴대폰: '+(p.phone||'-')+' → '+ph); if(memo) lines.push(memo);
+    if(!lines.length){ toast('바뀐 내용을 적어 주세요'); return; }
+    t.disabled=true; const ok=await sendPatientMsg('[내 정보 수정 요청]\n'+lines.join('\n')); t.disabled=false;
+    if(ok){ S.meOpen=false; toast('병원에 수정 요청을 보냈어요'); speak('병원에 수정 요청을 보냈어요'); render(); } },
+  introAgain(){ openIntro(); }
+});
+(function(){ const v=ACT.voice; ACT.voice=function(){ v.apply(this,arguments); if(S.tab==='settings') render(); }; })();
+
 /* ---------- 시작 ---------- */
 (function init(){
   const L=linkFromUrl();
@@ -1943,6 +2010,7 @@ Object.assign(ACT,{
   else if(L.c){ S.mode='direct'; S.code=L.c; }
   else{ const sv=LS.get('denticheck.patient.link',null); if(sv&&sv.c&&sv.pid&&CODE_RE.test(sv.c)){ S.mode='linked'; S.code=sv.c; S.pid=sv.pid; } }
   const tq=new URLSearchParams(location.search).get('tab'); if(['recover','log','msg','card','clinic'].includes(tq)) S.tab=tq;
+  if(S.code&&!S.clinic){ const cc=LS.get('denticheck.card.'+S.code+'.'+S.pid,null); S.clinic=(cc&&cc.clinic&&cc.clinic.clinicName?cc.clinic:null)||LS.get('denticheck.patient.clinic.'+S.code,null); }
   render();
   if(S.mode==='linked') loadLinked(); else loadClinicOnly();
   setInterval(()=>{ if(!document.hidden) loadMsgs(); },20000);
