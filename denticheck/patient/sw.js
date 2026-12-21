@@ -1,5 +1,5 @@
 /* 덴티체크 환자용 서비스 워커: 앱 파일은 캐시(오프라인), DB 요청은 항상 네트워크 */
-const CACHE = 'denticheck-patient-v6';
+const CACHE = 'denticheck-patient-v7';
 const ASSETS = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

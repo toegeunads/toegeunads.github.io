@@ -236,6 +236,29 @@ table.t tr:hover td{background:rgba(59,113,254,.035)}
 .bar .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#AFC4FF,#5B8BFF)}
 .bar .fill.rose{background:linear-gradient(90deg,#FDB4C2,#F43F5E)} .bar .fill.amber{background:linear-gradient(90deg,#FCD9A0,#F59E0B)}
 .bar b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.nav .cnt.blue{background:var(--obs)}
+.thread{display:flex;flex-direction:column;padding-bottom:18px}
+.bubs{flex:1;overflow:auto;padding:18px 4px;display:flex;flex-direction:column;gap:10px;min-height:160px}
+.bub{max-width:74%;padding:11px 15px;border-radius:18px;font-size:13.5px;line-height:1.6;background:#fff;box-shadow:0 1px 2px rgba(40,52,100,.06),inset 0 0 0 1px var(--line);align-self:flex-start;border-bottom-left-radius:6px}
+.bub.me{align-self:flex-end;color:#fff;background:var(--obs);box-shadow:var(--obs-lift);border-bottom-left-radius:18px;border-bottom-right-radius:6px}
+.bub .tx{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.bub .mt{font-size:11px;opacity:.7;margin-top:4px}
+.bub .bk{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--amber-ink);margin-bottom:4px}
+.bub .lnk{border:0;background:none;padding:0;font:inherit;color:var(--blue);font-weight:700;text-decoration:underline;cursor:pointer}
+.compose{border-top:1px solid var(--line);padding-top:14px}
+.compose textarea{min-height:64px;flex:1}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.quick .chip{cursor:pointer;border:0}
+.item .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.meds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.medc{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:rgba(246,248,253,.8);box-shadow:inset 0 0 0 1px var(--line);font-size:12.5px;font-weight:700}
+.medc>span{display:flex;align-items:center;gap:6px}
+.medc input[type=checkbox]{position:absolute;opacity:0;pointer-events:none}
+.medc:has(input:checked){background:#fff;box-shadow:inset 0 0 0 1.5px rgba(59,113,254,.5)}
+.medc>span::before{content:'';width:14px;height:14px;border-radius:5px;box-shadow:inset 0 0 0 1.5px var(--line2);background:#fff}
+.medc:has(input:checked)>span::before{background:var(--blue);box-shadow:none}
+.medc{position:relative;cursor:pointer}
+svg.pchart{width:100%;height:auto;display:block}
 pre.code{margin:10px 0 0;padding:16px;border-radius:16px;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px var(--line);font-family:Consolas,'Malgun Gothic',monospace;font-size:11.5px;line-height:1.55;overflow:auto;max-height:300px;white-space:pre;color:var(--ink2)}
 .notice{padding:16px 18px;border-radius:18px;line-height:1.7;color:#3F1D04;background:linear-gradient(180deg,rgba(255,248,236,.85),rgba(255,255,255,.5));box-shadow:inset 0 0 0 1px var(--amber-line)}
 .notice b{color:var(--amber-ink)}
@@ -518,6 +541,10 @@ const IC={
   inbox:'<path d="M3.5 13.5 6 5h12l2.5 8.5V19H3.5z"/><path d="M3.5 13.5H9l1 2h4l1-2h5.5"/>',
   camera:'<path d="M4 8h3l1.5-2.2h7L17 8h3v11H4z"/><circle cx="12" cy="13.3" r="3.4"/>',
   refresh:'<path d="M19.5 11.5a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4.5H15"/>',
+  chat:'<path d="M4 5.5h16v10.5H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  send:'<path d="M4 12 20 4l-4 16-4-6.5z"/><path d="M12 13.5 20 4"/>',
+  heart:'<path d="M12 19.5S4 14.6 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2c0 5.4-8 10.3-8 10.3z"/>',
   flask:'<path d="M9.5 3.5h5M10.5 3.5v5.2L5 18.5A1.5 1.5 0 0 0 6.3 20.7h11.4a1.5 1.5 0 0 0 1.3-2.2l-5.5-9.8V3.5"/><path d="M7.5 14.5h9"/>'
 };
 const ic=(n,st)=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"'+(st?' style="'+st+'"':'')+'>'+(IC[n]||'')+'</svg>';
@@ -540,7 +567,10 @@ const PROS=['지르코니아 크라운','PFM 크라운','골드 크라운','임�
 let CFG=LS.get('denticheck.config',null);
 const ST={page:'monitor',patients:{},reports:{},known:null,unreadNew:new Set(),filter:'all',q:'',sel:null,conn:'local',lastSync:null,syncing:false,tick:0,
   form:null,cardSel:null,printSel:new Set(),pq:'',delArm:null,stream:null,scanTimer:null,scanned:null,
-  sound:LS.get('denticheck.clinic.sound',true)};
+  sound:LS.get('denticheck.clinic.sound',true),msgs:{},knownMsg:null,msgSel:null,mq:''};
+/* 환자 앱 생활 안내 기본값 (병원이 설정에서 바꿀 수 있음, 단위: 수술 후 일수) */
+const LIFE_ITEMS=[['alcohol','술',7],['smoking','담배',14],['sauna','사우나 · 찜질방 · 목욕탕',14],['exercise','격한 운동 · 등산',7],['swim','수영',14],['hard','딱딱하고 질긴 음식',30]];
+function lifeOf(c){const o={};LIFE_ITEMS.forEach(([k,,d])=>{const v=c&&c.life&&c.life[k];o[k]=v===''||v==null||isNaN(+v)?d:+v;});return o;}
 
 /* ---------- 병원 로그인 (Firebase Authentication REST) ----------
    병원 계정 = 병원코드 + 비밀번호. 내부적으로 {코드}@denticheck.clinic 이메일 계정으로 저장됩니다. */
@@ -619,7 +649,7 @@ const Store={
   async patch(kind,id,fields){await this.req('/'+kind+'/'+encodeURIComponent(id),{method:'PATCH',headers:JH,body:JSON.stringify(fields)});},
   async del(kind,id){await this.req('/'+kind+'/'+encodeURIComponent(id),{method:'DELETE'});},
   async putConfig(){
-    const c={code:CFG.code,clinicName:CFG.clinicName,clinicPhone:CFG.clinicPhone||'',address:CFG.address||'',director:CFG.director||'',createdAt:CFG.createdAt};
+    const c={code:CFG.code,clinicName:CFG.clinicName,clinicPhone:CFG.clinicPhone||'',address:CFG.address||'',director:CFG.director||'',createdAt:CFG.createdAt,hours:CFG.hours||'',life:lifeOf(CFG)};
     await this.req('/config',{method:'PUT',headers:JH,body:JSON.stringify(c)});
   },
   async billing(){try{return (await (await this.req('/denticheck/billing/'+encodeURIComponent(CFG.code),null,null,null,true)).json())||{};}catch(e){return null;}}
@@ -713,6 +743,13 @@ async function sync(force){
         got.forEach((r,i)=>{if(r)ST.reports[add[i]]=r;});
       }
       if(force||ST.tick%5===0) ST.patients=await Store.all('patients');
+      if(force||ST.tick%3===0){
+        ST.msgs=await Store.all('messages');
+        const fresh=[];Object.keys(ST.msgs).forEach(pid=>Object.values(ST.msgs[pid]||{}).forEach(m=>{if(!m||!m.id)return;const k=pid+'/'+m.id;if(ST.knownMsg&&!ST.knownMsg.has(k)&&m.from==='patient')fresh.push(Object.assign({pid},m));}));
+        const first=ST.knownMsg===null;if(first)ST.knownMsg=new Set();
+        Object.keys(ST.msgs).forEach(pid=>Object.keys(ST.msgs[pid]||{}).forEach(mid=>ST.knownMsg.add(pid+'/'+mid)));
+        if(!first)onNewMsgs(fresh);
+      }
       ST.conn='ok';
     }
     ST.lastSync=new Date();
@@ -728,15 +765,17 @@ function refreshLive(){
   if(ST.page==='monitor'){renderKpis();renderList();const a=document.activeElement;const inInsp=a&&a.closest&&a.closest('#insp')&&/TEXTAREA|INPUT/.test(a.tagName);
     const r=ST.sel&&ST.reports[ST.sel];const sig=r?JSON.stringify([r.status,r.clinicMemo,r.updatedAt]):'';if(!inInsp&&sig!==ST._inspSig)renderInsp();}
   if(ST.page==='register') renderTrack();
+  if(ST.page==='messages'){renderMsgList();renderBubbles();if(ST.msgSel&&unreadOf(ST.msgSel))markRead(ST.msgSel);}
+  if(ST.page==='care'){const a=document.activeElement;const sig=JSON.stringify([bookingsOpen().length,Object.keys(ST.patients).length]);if(sig!==ST._careSig&&!(a&&/INPUT|TEXTAREA/.test(a.tagName))){ST._careSig=sig;renderPage();}}
 }
 window.addEventListener('storage',e=>{if(CFG&&e.key&&e.key.startsWith('denticheck.'+CFG.code+'.'))sync();});
 
 /* ---------- 상단 · 사이드바 ---------- */
-const PAGES=[['monitor','실시간 모니터링','pulse'],['register','환자 등록 · 발급','userplus'],['cards','임플란트 카드 관리','card'],['stats','임상 프로토콜 · 통계','chart'],['settings','시스템 설정','gear']];
+const PAGES=[['monitor','실시간 모니터링','pulse'],['messages','환자 메시지','chat'],['register','환자 등록 · 발급','userplus'],['cards','임플란트 카드 관리','card'],['care','평생 관리','heart'],['stats','임상 프로토콜 · 통계','chart'],['settings','시스템 설정','gear']];
 function critUnread(){return reportList().filter(r=>r.status==='new'&&triage(r).level==='critical').length;}
 function renderNav(){
-  const n=critUnread();
-  $('#nav').innerHTML=PAGES.map(([k,l,i])=>'<button class="'+(ST.page===k?'on':'')+'" data-act="go" data-p="'+k+'">'+ic(i)+l+(k==='monitor'?'<span class="cnt'+(n?'':' zero')+'" title="미확인 긴급">'+n+'</span>':'')+'</button>').join('');
+  const n=critUnread(),um=unreadAll(),bq=bookingsOpen().length;
+  $('#nav').innerHTML=PAGES.map(([k,l,i])=>'<button class="'+(ST.page===k?'on':'')+'" data-act="go" data-p="'+k+'">'+ic(i)+l+(k==='monitor'?'<span class="cnt'+(n?'':' zero')+'" title="미확인 긴급">'+n+'</span>':k==='messages'?'<span class="cnt blue'+(um?'':' zero')+'" title="안 읽은 메시지">'+um+'</span>':k==='care'?'<span class="cnt blue'+(bq?'':' zero')+'" title="미처리 예약 요청">'+bq+'</span>':'')+'</button>').join('');
 }
 function updateTop(){
   if(!CFG)return;
@@ -754,9 +793,11 @@ function go(p){
 function renderPage(){
   const c=$('#content');
   if(ST.page==='monitor'){c.innerHTML=pageMonitor();renderKpis();renderList();renderInsp();}
-  else if(ST.page==='register'){c.innerHTML=pageRegister();renderImpRows();renderTrack();}
+  else if(ST.page==='register'){c.innerHTML=pageRegister();renderImpRows();renderVisits();renderTrack();}
   else if(ST.page==='cards'){c.innerHTML=pageCards();renderCardList();renderCardPreview();}
   else if(ST.page==='stats'){c.innerHTML=pageStats();}
+  else if(ST.page==='messages'){c.innerHTML=pageMessages();renderMsgList();renderThread();if(ST.msgSel)markRead(ST.msgSel);}
+  else if(ST.page==='care'){c.innerHTML=pageCare();ST._careSig=JSON.stringify([bookingsOpen().length,Object.keys(ST.patients).length]);}
   else if(ST.page==='settings'){c.innerHTML=pageSettings();}
 }
 
@@ -811,6 +852,9 @@ function renderInsp(){
   if(r.memo) h+='<div class="sec"><h4>환자 메모</h4><div class="glass" style="padding:12px 14px;border-radius:12px">'+esc(r.memo)+'</div></div>';
   if(r.photo) h+='<div class="sec"><h4>첨부 사진 (클릭 시 2배 확대)</h4><img class="photo" src="'+esc(r.photo)+'" data-act="lightbox" alt="환자 첨부 사진"></div>';
   if(p) h+='<div class="sec"><h4>식립 정보</h4><div class="small">'+(p.implants||[]).map(i=>esc(i.site+' '+[i.maker,i.system].filter(Boolean).join(' ')+(i.diameter?' Ø'+i.diameter+'×'+i.length:'')+(i.graft?' · 골이식':''))).join('<br>')+'<br><span class="muted">수술일 '+esc(fmtDot(p.surgeryDate))+' · 실밥 제거 '+esc(fmtDot(p.sutureDate))+' · 담당 '+esc(p.doctor||'-')+'</span></div></div>';
+  if(p){const hist=reportList().filter(x=>x.pid===p.pid).map(x=>({day:x.day,pain:+x.pain,at:x.createdAt}));
+    h+='<div class="sec"><h4>회복 추이 · 환자가 보낸 통증 점수 ('+hist.length+'회)</h4><div class="glass" style="padding:12px 14px;border-radius:16px">'+painChart(hist)+'</div></div>';
+    const g=p.guardian;h+='<div class="sec"><h4>보호자 · 메시지</h4><div class="row">'+(g&&g.phone?'<span class="badge">보호자 '+esc(g.name||'')+(g.relation?' ('+esc(g.relation)+')':'')+' '+esc(g.phone)+'</span><a class="btn sm" href="'+telHref(g.phone)+'">'+ic('phone')+'보호자 전화</a>':'<span class="muted small">등록된 보호자가 없습니다</span>')+'<span class="sp"></span><button class="btn sm dark" data-act="careMsg" data-pid="'+esc(p.pid)+'">'+ic('chat')+'앱 메시지 보내기'+(unreadOf(p.pid)?' ('+unreadOf(p.pid)+')':'')+'</button></div></div>';}
   h+='<div class="sec"><h4>처리 상태</h4><div class="stat-btns">'+Object.entries(STATUS).map(([k,l])=>'<button class="btn sm'+(r.status===k?' on':'')+'" data-act="status" data-s="'+k+'">'+l+'</button>').join('')+'</div>'+(r.updatedAt?'<div class="muted small" style="margin-top:6px">마지막 변경 '+esc(fmtFull(r.updatedAt))+'</div>':'')+'</div>';
   h+='<div class="sec"><h4>병원 내부 메모 (환자에게 보이지 않음)</h4><textarea class="input" id="cmemo" placeholder="예: 14:20 통화, 내일 오전 내원 예약">'+esc(r.clinicMemo||'')+'</textarea><div class="row" style="margin-top:8px"><button class="btn sm dark" data-act="saveMemo">메모 저장</button></div></div>';
   h+='<div class="sec"><h4>문자 응대 템플릿 (클릭하면 복사)</h4><div class="tpls">'+TPLS.map((x,i)=>'<button class="tpl" data-act="tpl" data-i="'+i+'"><b>'+(i+1)+'. '+esc(x.t)+'</b><span>'+esc(x.s)+'</span></button>').join('')+'</div></div>';
@@ -825,7 +869,7 @@ async function setStatus(s){
 
 /* ---------- 2. 환자 등록 · 발급 ---------- */
 function blankImp(sd){return {site:'',maker:'',system:'',diameter:'',length:'',lot:'',abutment:'',prosthesis:'',graft:false,placedAt:sd||'',loadedAt:'',warrantyYears:10};}
-function blankForm(){return {editPid:null,name:'',phone:'',birthYear:'',surgeryDate:ymd(today0()),sutureDate:addDays(ymd(today0()),7),procedure:'normal',doctor:CFG.director||'',nextCheckup:'',implants:[blankImp(ymd(today0()))]};}
+function blankForm(){return {editPid:null,name:'',phone:'',birthYear:'',surgeryDate:ymd(today0()),sutureDate:addDays(ymd(today0()),7),procedure:'normal',doctor:CFG.director||'',nextCheckup:'',implants:[blankImp(ymd(today0()))],medOn:[true,true,true,false],medT:['08:00','13:00','19:00','22:00'],medDays:'5',visits:[],gName:'',gRel:'',gPhone:''};}
 function AC_get(){return LS.get('denticheck.ac',{makers:[],systems:{},abut:[],pros:[]});}
 function AC_learn(imps){const a=AC_get();imps.forEach(i=>{if(i.maker&&!a.makers.includes(i.maker)&&!MAKERS.includes(i.maker))a.makers.push(i.maker);if(i.maker&&i.system){a.systems[i.maker]=a.systems[i.maker]||[];if(!a.systems[i.maker].includes(i.system))a.systems[i.maker].push(i.system);}
   if(i.abutment&&!ABUT.includes(i.abutment)&&!a.abut.includes(i.abutment))a.abut.push(i.abutment);if(i.prosthesis&&!PROS.includes(i.prosthesis)&&!a.pros.includes(i.prosthesis))a.pros.push(i.prosthesis);});LS.set('denticheck.ac',a);}
@@ -850,8 +894,17 @@ function pageRegister(){
     fld('nextCheckup','다음 정기검진일',0,'type="date"')+'</div></div>'+
   '<div class="glass card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">식립 정보 (부위별)</h3><span class="sp"></span><span class="muted small">제조사는 목록에서 고르거나 직접 입력 · 입력한 값은 자동완성으로 기억합니다</span><button class="btn sm" data-act="addImp">'+ic('plus')+'부위 추가</button></div>'+
     '<div style="overflow:auto"><table class="imps"><thead><tr><th style="width:70px">부위</th><th style="width:170px">제조사</th><th style="width:140px">시스템</th><th style="width:70px">직경</th><th style="width:70px">길이</th><th style="width:120px">LOT</th><th style="width:150px">어벗먼트</th><th style="width:140px">보철</th><th style="width:56px">뼈이식</th><th style="width:76px">보증(년)</th><th style="width:130px">식립일</th><th></th></tr></thead><tbody id="impRows"></tbody></table></div></div>'+
+  '<div class="glass card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">복약 · 내원 일정 · 보호자</h3><span class="sp"></span><span class="muted small">환자 앱의 일정과 휴대폰 알림(덴티체크 앱)에 그대로 쓰입니다</span></div>'+
+    '<div class="grid g2" style="align-items:start"><div><div class="muted small" style="margin-bottom:8px;font-weight:700">복약 알림 시간</div><div class="meds">'+['아침','점심','저녁','자기 전'].map((l,i)=>'<label class="medc"><input type="checkbox" data-med="'+i+'" data-mf="on"'+(F.medOn[i]?' checked':'')+'><span>'+l+'</span><input class="input" type="time" data-med="'+i+'" data-mf="t" value="'+esc(F.medT[i])+'"></label>').join('')+'</div>'+
+    '<div class="grid g2" style="margin-top:12px">'+fld('medDays','복용 일수 (0 = 처방 없음)',0,'inputmode="numeric" maxlength="2"')+'<span></span></div>'+
+    '<div class="muted small" style="margin:16px 0 8px;font-weight:700">보호자 (긴급 분류 시 환자 앱에서 보호자에게 알릴 수 있음)</div><div class="grid g3">'+fld('gName','이름',0,'placeholder="홍민지"')+fld('gRel','관계',0,'placeholder="딸"')+fld('gPhone','휴대폰',0,'placeholder="010-0000-0000" inputmode="tel"')+'</div></div>'+
+    '<div><div class="row" style="margin-bottom:8px"><span class="muted small" style="font-weight:700">내원 일정 (실밥 제거일·정기검진일 외 추가 일정)</span><span class="sp"></span><button class="btn sm" data-act="addVisit">'+ic('plus')+'일정 추가</button></div><div id="visRows"></div></div></div></div>'+
   '<div class="row"><span class="muted small">저장하면 카드가 '+(F.editPid?'재발급':'발급')+'되고 개인 링크 안내창이 열립니다.</span><span class="sp"></span>'+(F.editPid?'<button class="btn" data-act="newForm">취소</button>':'<button class="btn" data-act="resetForm">입력 초기화</button>')+'<button class="btn dark" data-act="savePatient">'+ic('check')+(F.editPid?'수정 저장 · 카드 재발급':'등록 · 링크 발급')+'</button></div>'+
   '<div class="glass card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">회신 추적</h3><span class="muted small">1일째(1~2일) · 3일째(3~5일) · 7일째(6~9일) 회신 여부 자동 표시</span><span class="sp"></span><div class="search" style="width:240px">'+ic('search')+'<input class="input" id="pq" placeholder="환자 검색" value="'+esc(ST.pq)+'"></div></div><div class="tbl-wrap" style="max-height:none" id="track"></div></div></div>';
+}
+function renderVisits(){
+  const el=$('#visRows');if(!el)return;const V=ST.form.visits;
+  el.innerHTML=V.length?'<table class="imps"><thead><tr><th style="width:150px">날짜</th><th style="width:110px">시간</th><th>내용</th><th style="width:44px"></th></tr></thead><tbody>'+V.map((v,n)=>'<tr><td><input class="input" type="date" data-vis="'+n+'" data-vf="date" value="'+esc(v.date)+'"></td><td><input class="input" type="time" data-vis="'+n+'" data-vf="time" value="'+esc(v.time)+'"></td><td><input class="input" data-vis="'+n+'" data-vf="memo" value="'+esc(v.memo)+'" placeholder="예: 보철 본뜨기"></td><td><button class="btn sm icon" data-act="delVisit" data-n="'+n+'" title="삭제">'+ic('x')+'</button></td></tr>').join('')+'</tbody></table>':'<div class="muted small" style="padding:14px;border-radius:14px;background:rgba(246,248,253,.8)">추가 일정이 없습니다</div>';
 }
 function renderImpRows(){
   const tb=$('#impRows');if(!tb)return;
@@ -901,6 +954,10 @@ async function savePatient(){
   const pid=F.editPid||rnd(20);
   const p={pid,code:CFG.code,name:F.name.trim(),phone:F.phone.trim(),birthYear:String(F.birthYear||'').trim(),createdAt:old?old.createdAt:new Date().toISOString(),
     surgeryDate:F.surgeryDate,sutureDate:F.sutureDate||'',procedure:F.procedure,implants:imps,nextCheckup:F.nextCheckup||'',doctor:F.doctor.trim(),cardIssuedAt:new Date().toISOString()};
+  const md=parseInt(F.medDays,10)||0,mt=F.medT.filter((t,i)=>F.medOn[i]&&/^\d{2}:\d{2}$/.test(t));
+  if(md>0&&mt.length)p.meds={times:mt,days:Math.min(md,60),start:F.surgeryDate};
+  const vis=F.visits.filter(v=>parseDate(v.date)).map(v=>({date:v.date,time:v.time||'',memo:String(v.memo||'').trim()}));if(vis.length)p.visits=vis;
+  if(String(F.gPhone).replace(/\D/g,'').length>=9)p.guardian={name:F.gName.trim(),relation:F.gRel.trim(),phone:F.gPhone.trim()};
   if(old&&old.sample)p.sample=true;
   try{await Store.put('patients',pid,p);}catch(e){return toast('저장 실패 · 인터넷 연결을 확인하세요');}
   ST.patients[pid]=p;AC_learn(imps);
@@ -916,7 +973,7 @@ function guideText(p){
   const link=patientLink(p);
   return '['+CFG.clinicName+'] '+p.name+'님, 수술 받으시느라 고생 많으셨습니다.\n\n'+
     '아래 링크를 누르시면 오늘의 회복 안내를 보실 수 있고, 회복 상태를 병원에 바로 보내실 수 있습니다. 내 임플란트 카드도 함께 발급되었습니다.\n\n'+link+'\n\n'+
-    '- 수술 다음 날, 3일째, 7일째에 한 번씩 보내 주세요.\n- 링크를 잃어버리시면 병원코드 '+CFG.code+' 와 고유번호로 다시 연결할 수 있습니다.\n- 이 앱은 진단이나 처방을 하지 않습니다. 급한 증상은 바로 전화 주세요.\n\n'+
+    '- 수술 다음 날, 3일째, 7일째에 한 번씩 보내 주세요.\n- 궁금한 점은 앱의 [메시지]로 병원에 물어보실 수 있습니다.\n- 안드로이드 휴대폰은 덴티체크 앱을 설치하면 약 시간·내원일을 알림으로 받습니다.\n- 링크를 잃어버리시면 병원코드 '+CFG.code+' 와 고유번호로 다시 연결할 수 있습니다.\n- 이 앱은 진단이나 처방을 하지 않습니다. 급한 증상은 바로 전화 주세요.\n\n'+
     '문의 '+(CFG.clinicPhone||'')+(p.sutureDate?'\n실밥 제거 예정일 '+fmtDot(p.sutureDate):'');
 }
 function openLinkModal(pid){
@@ -1052,13 +1109,20 @@ async function addSamples(){
   for(const s of S){
     const pid=rnd(20),surg=sd(s.d);
     const imps=s.imps.map(a=>({site:a[0],maker:a[1],system:a[2],diameter:a[3],length:a[4],lot:a[5],abutment:'맞춤형(커스텀) 어벗먼트',prosthesis:'지르코니아 크라운',graft:a[6],placedAt:surg,loadedAt:'',warrantyYears:10}));
-    const p={pid,code:CFG.code,name:s.name,phone:s.phone,birthYear:s.by,createdAt:new Date(Date.now()-86400000*s.d).toISOString(),surgeryDate:surg,sutureDate:addDays(surg,7),procedure:s.proc,implants:imps,nextCheckup:addDays(surg,180),doctor:CFG.director||'',cardIssuedAt:new Date().toISOString(),sample:true};
+    const p={pid,code:CFG.code,name:s.name,phone:s.phone,birthYear:s.by,createdAt:new Date(Date.now()-86400000*s.d).toISOString(),surgeryDate:surg,sutureDate:addDays(surg,7),procedure:s.proc,implants:imps,nextCheckup:addDays(surg,i===4?20:180),doctor:CFG.director||'',cardIssuedAt:new Date().toISOString(),sample:true,
+      meds:{times:['08:00','13:00','19:00'],days:5,start:surg},visits:[{date:addDays(surg,14),time:'10:30',memo:'경과 확인'}],guardian:{name:['김지은','이성민','박서연','최민호','정하늘'][i],relation:['딸','아들','배우자','아들','배우자'][i],phone:['010-4412-7781','010-2290-1184','010-6634-0921','010-8812-3390','010-5571-2268'][i]}};
     const jaw=imps.some(x=>/^#[12]/.test(x.site))?'upper':'lower';
     const r=Object.assign({id:'r'+Date.now().toString(36)+rnd(8),code:CFG.code,pid,source:'linked',name:s.name,phone:s.phone,site:imps.map(x=>x.site).join(', '),procedure:s.proc,jaw,day:s.d,
       rules:RULES[s.d]||[],photo:null,consentAt:new Date(Date.now()-3600000).toISOString(),createdAt:new Date(Date.now()-60000*(5-i)*7).toISOString(),status:'new',clinicMemo:'',sample:true},s.r);
     r.signs=Object.assign({emergency:false,numb:false,infection:false,wound:false,allergy:false,sinus:false},s.r.signs);
     r.patientLevel=triage(r).level==='critical'?'urgent':triage(r).level;
-    ST.known&&ST.known.add(r.id);jobs.push(Store.put('patients',pid,p).then(()=>Store.put('reports',r.id,r)));
+    ST.known&&ST.known.add(r.id);
+    const hist=[];if(s.d>=2)hist.push({id:'h'+rnd(10),day:s.d-1,pain:Math.max(1,s.r.pain-(s.r.swelling==='worse'?2:-1)),swelling:'swollen',bleeding:'little',level:'normal',at:new Date(Date.now()-86400000).toISOString()});
+    hist.push({id:r.id,day:s.d,pain:s.r.pain,swelling:s.r.swelling,bleeding:s.r.bleeding,level:r.patientLevel||'normal',at:r.createdAt});
+    const msgs=i===4?[{id:'m'+rnd(10),from:'patient',text:'어제 저녁에 죽 먹었는데 오늘부터 밥 먹어도 되나요?',at:new Date(Date.now()-3600000*3).toISOString(),type:'text'}]:i===3?[{id:'m'+rnd(10),from:'clinic',text:'풀린 실은 건드리지 마시고 내일 오전에 오시면 정리해 드리겠습니다.',at:new Date(Date.now()-3600000*2).toISOString(),type:'text'}]:[];
+    if(i===4)msgs.push({id:'m'+rnd(10),from:'patient',text:'정기검진 예약을 요청합니다.',want:(()=>{const d=parseDate(addDays(ymd(T),10));return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+'일월화수목금토'[d.getDay()]+') 오전';})(),at:new Date(Date.now()-3600000).toISOString(),type:'booking'});
+    msgs.forEach(m=>ST.knownMsg&&ST.knownMsg.add(pid+'/'+m.id));
+    jobs.push(Store.put('patients',pid,p).then(()=>Promise.all([Store.put('reports',r.id,r)].concat(hist.map(h=>Store.put('history/'+pid,h.id,h)),msgs.map(m=>Store.put('messages/'+pid,m.id,m))))));
     i++;
   }
   const res=await Promise.allSettled(jobs);ST.busy=false;
@@ -1068,8 +1132,104 @@ async function addSamples(){
 async function delSamples(){
   const ps=patientList().filter(p=>p.sample),rs=reportList().filter(r=>r.sample);
   for(const r of rs){try{await Store.del('reports',r.id);}catch(e){}}
-  for(const p of ps){try{await Store.del('patients',p.pid);}catch(e){}}
+  for(const p of ps){try{await Store.del('patients',p.pid);await Store.del('messages',p.pid);await Store.del('history',p.pid);}catch(e){}}
   await sync(true);toast('샘플 '+ps.length+'명 · 기록 '+rs.length+'건 삭제');renderPage();
+}
+
+/* ---------- 공통: 회복 추이 그래프 (환자가 보낸 통증 점수, 진단 아님) ---------- */
+function painChart(pts){
+  pts=pts.filter(p=>p.pain>=1&&p.pain<=5).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+  if(!pts.length)return '<div class="muted small">아직 기록이 없습니다</div>';
+  const W=560,H=170,l=34,r=40,t=16,b=30,iw=W-l-r,ih=H-t-b;
+  const maxD=Math.max(7,...pts.map(p=>+p.day||0));
+  const x=d=>l+iw*((+d||0)/maxD),y=v=>t+ih*(1-(v-1)/4);
+  let g='';
+  for(let v=1;v<=5;v++)g+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="rgba(40,52,100,'+(v===1?'.18':'.07')+')" stroke-width="1"/>'+(v%2?'<text x="'+(l-10)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" fill="#8A90A2">'+v+'</text>':'');
+  const ticks=[...new Set([0,1,3,7].filter(d=>d<=maxD).concat(maxD>7?[maxD]:[]))];
+  ticks.forEach(d=>g+='<text x="'+x(d)+'" y="'+(H-8)+'" text-anchor="middle" font-size="11" fill="#8A90A2">'+d+'일</text>');
+  const path=pts.map((p,i)=>(i?'L':'M')+x(p.day).toFixed(1)+' '+y(p.pain).toFixed(1)).join(' ');
+  g+='<path d="'+path+'" fill="none" stroke="#3B71FE" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+  pts.forEach(p=>g+='<g><circle cx="'+x(p.day)+'" cy="'+y(p.pain)+'" r="12" fill="transparent"/><circle cx="'+x(p.day)+'" cy="'+y(p.pain)+'" r="5" fill="#3B71FE" stroke="#fff" stroke-width="2"/><title>'+(+p.day||0)+'일째 · 통증 '+p.pain+'점</title></g>');
+  const L=pts[pts.length-1];g+='<text x="'+(x(L.day)+10)+'" y="'+(y(L.pain)-8)+'" font-size="12" font-weight="700" fill="#1D2235">'+L.pain+'점</text>';
+  return '<svg class="pchart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="수술 후 경과일별 통증 점수">'+g+'</svg>';
+}
+
+/* ---------- 환자 메시지 ---------- */
+function msgList(pid){return Object.values(ST.msgs[pid]||{}).filter(m=>m&&m.id).sort((a,b)=>String(a.at).localeCompare(String(b.at)));}
+function unreadOf(pid){return msgList(pid).filter(m=>m.from==='patient'&&!m.readAt).length;}
+function unreadAll(){return Object.keys(ST.msgs).reduce((s,k)=>s+unreadOf(k),0);}
+function bookingsOpen(){const o=[];Object.keys(ST.msgs).forEach(pid=>msgList(pid).forEach(m=>{if(m.type==='booking'&&m.from==='patient'&&!m.handled)o.push(Object.assign({pid},m));}));return o.sort((a,b)=>String(b.at).localeCompare(String(a.at)));}
+function pName(pid){const p=ST.patients[pid];return p?p.name:'(삭제된 환자)';}
+function onNewMsgs(list){
+  if(!list.length)return;chime('normal');
+  toast('새 환자 메시지 '+list.length+'건 · '+pName(list[0].pid));
+  if(document.hidden&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('덴티체크 환자 메시지',{body:pName(list[0].pid)+': '+String(list[0].text).slice(0,60),icon:'icons/icon-192.png'});}catch(e){}}
+}
+function pageMessages(){
+  return '<div class="page-h"><div><h2>환자 메시지</h2><p>환자 앱에서 보낸 질문·예약 요청이 모입니다 · 답장은 환자 앱과 휴대폰 알림으로 바로 전달됩니다</p></div></div>'+
+    '<div class="toolbar"><div class="search">'+ic('search')+'<input class="input" id="mq" placeholder="환자 이름 · 연락처로 찾기 (새 대화 시작)" value="'+esc(ST.mq)+'"></div><span class="sp"></span><span class="muted small">진단·처방이 필요한 내용은 전화나 내원으로 안내하세요</span></div>'+
+    '<div class="mon"><div class="glass list" id="mlist"></div><div class="glass insp thread" id="mthread"></div></div>';
+}
+function renderMsgList(){
+  const el=$('#mlist');if(!el)return;
+  const q=ST.mq.trim().toLowerCase().replace(/-/g,'');
+  const match=pid=>{const p=ST.patients[pid];return !q||((p?p.name+(p.phone||'').replace(/-/g,''):'')).toLowerCase().includes(q);};
+  const th=Object.keys(ST.msgs).filter(pid=>msgList(pid).length&&match(pid)).sort((a,b)=>{const la=msgList(a).pop(),lb=msgList(b).pop();return String(lb.at).localeCompare(String(la.at));});
+  const others=q?patientList().filter(p=>!th.includes(p.pid)&&match(p.pid)):[];
+  if(!th.length&&!others.length){el.innerHTML='<div class="empty">'+ic('chat')+'<div>'+(q?'찾는 환자가 없습니다':'아직 주고받은 메시지가 없습니다')+'</div><div class="small" style="margin-top:6px">위 검색창에서 환자를 찾아 먼저 메시지를 보낼 수 있습니다.</div></div>';return;}
+  el.innerHTML=th.map(pid=>{const L=msgList(pid),last=L[L.length-1],u=unreadOf(pid),bk=L.some(m=>m.type==='booking'&&!m.handled);
+    return '<button class="item'+(ST.msgSel===pid?' on':'')+(u?' unread':'')+'" data-act="msgSel" data-pid="'+esc(pid)+'"><div class="l1"><span class="nm">'+esc(pName(pid))+'</span>'+(u?'<span class="new">'+u+'</span>':'')+'<span class="tm">'+esc(fmtTime(last.at))+'</span></div>'+
+      '<div class="l2">'+(bk?'<span class="badge caution">예약 요청</span>':'')+'<span class="ell">'+(last.from==='clinic'?'병원: ':'')+esc(String(last.text).slice(0,40))+'</span></div></button>';}).join('')+
+    (others.length?'<div class="muted small" style="padding:12px 16px 4px">새 대화 시작</div>'+others.map(p=>'<button class="item'+(ST.msgSel===p.pid?' on':'')+'" data-act="msgSel" data-pid="'+esc(p.pid)+'"><div class="l1"><span class="nm">'+esc(p.name)+'</span><span class="tm">'+esc(p.phone)+'</span></div><div class="l2"><span>대화 없음 · 눌러서 메시지 보내기</span></div></button>').join(''):'');
+}
+const QUICK=['확인했습니다. 현재 내용은 담당 의료진이 확인했고, 필요하면 따로 연락드리겠습니다.','통화로 자세히 안내드리겠습니다. 잠시 후 병원에서 전화드릴게요.','가능하시면 내일 오전에 내원해 주세요. 시간이 어려우시면 전화 주세요.','예약 요청을 확인했습니다. 원하시는 날짜로 예약해 두었습니다.','정기검진 시기가 다가왔습니다. 편하신 날짜를 알려 주세요.'];
+function renderThread(){
+  const el=$('#mthread');if(!el)return;const pid=ST.msgSel;
+  if(!pid){el.innerHTML='<div class="empty" style="padding-top:100px">'+ic('chat')+'<div>왼쪽에서 대화를 선택하세요</div></div>';ST._thSig='';return;}
+  const p=ST.patients[pid];
+  el.innerHTML='<div class="insp-h"><div><div class="row"><h3>'+esc(pName(pid))+'</h3>'+(p&&p.guardian&&p.guardian.phone?'<span class="badge">보호자 '+esc(p.guardian.name||'')+' '+esc(p.guardian.phone)+'</span>':'')+'</div><div class="muted small" style="margin-top:4px">'+(p?esc(p.phone)+' · 수술 '+esc(fmtDot(p.surgeryDate))+(dayOf(p.surgeryDate)!=null&&dayOf(p.surgeryDate)>=0?' · '+dayOf(p.surgeryDate)+'일째':''):'')+'</div></div><span class="sp"></span>'+(p&&p.phone?'<a class="btn sm" href="'+telHref(p.phone)+'">'+ic('phone')+'전화</a>':'')+'</div>'+
+    '<div class="bubs" id="mbody"></div>'+
+    '<div class="compose"><div class="quick">'+QUICK.map((q,i)=>'<button class="chip" data-act="quick" data-i="'+i+'">'+esc(q.slice(0,18))+'…</button>').join('')+'</div>'+
+    '<div class="row" style="align-items:flex-end;flex-wrap:nowrap"><textarea class="input" id="mtext" placeholder="환자에게 보낼 메시지 (최대 1000자)" maxlength="1000"></textarea><button class="btn dark" data-act="msgSend">'+ic('send')+'보내기</button></div>'+
+    '<div class="muted small" style="margin-top:6px">환자 앱 [메시지] 탭과 덴티체크 앱 알림으로 전달됩니다. 진단·처방은 메시지로 하지 마세요.</div></div>';
+  ST._thSig='';renderBubbles();
+}
+function renderBubbles(){
+  const el=$('#mbody');if(!el)return;const L=msgList(ST.msgSel);
+  const sig=JSON.stringify(L.map(m=>[m.id,m.readAt,m.handled]));if(sig===ST._thSig)return;ST._thSig=sig;
+  el.innerHTML=L.length?L.map(m=>'<div class="bub '+(m.from==='clinic'?'me':'pt')+'">'+(m.type==='booking'?'<div class="bk">'+ic('cal')+'예약 요청'+(m.want?' · 희망 '+esc(m.want):'')+'</div>':'')+'<div class="tx">'+esc(m.text)+'</div><div class="mt">'+esc(fmtTime(m.at))+(m.from==='clinic'?(m.readAt?' · 읽음':' · 안 읽음'):'')+
+    (m.type==='booking'?(m.handled?' · 처리 완료':' · <button class="lnk" data-act="bookDone" data-pid="'+esc(ST.msgSel)+'" data-mid="'+esc(m.id)+'">처리 완료로 표시</button>'):'')+'</div></div>').join(''):'<div class="empty">아직 메시지가 없습니다. 아래에서 첫 메시지를 보내 보세요.</div>';
+  el.scrollTop=el.scrollHeight;
+}
+async function markRead(pid){
+  const L=msgList(pid).filter(m=>m.from==='patient'&&!m.readAt);if(!L.length||document.hidden)return;
+  const at=new Date().toISOString(),body={};L.forEach(m=>{body[m.id+'/readAt']=at;});
+  try{await Store.req('/messages/'+encodeURIComponent(pid),{method:'PATCH',headers:JH,body:JSON.stringify(body)});L.forEach(m=>m.readAt=at);renderNav();renderMsgList();}catch(e){}
+}
+async function sendMsg(pid,text,silent){
+  text=String(text||'').trim();if(!pid||!text)return false;
+  const m={id:'m'+Date.now().toString(36)+rnd(6),from:'clinic',text:text.slice(0,1000),at:new Date().toISOString(),type:'text'};
+  try{await Store.put('messages/'+encodeURIComponent(pid),m.id,m);}catch(e){toast('보내지 못했습니다 · 인터넷 연결을 확인하세요');return false;}
+  (ST.msgs[pid]=ST.msgs[pid]||{})[m.id]=m;ST.knownMsg.add(pid+'/'+m.id);if(!silent)toast('메시지를 보냈습니다');return true;
+}
+
+/* ---------- 평생 관리 (정기검진 · 예약 요청 · 보증) ---------- */
+function addMonths(s,n){const d=parseDate(s)||today0();return ymd(new Date(d.getFullYear(),d.getMonth()+n,d.getDate()));}
+function recallText(p){return (CFG.clinicName?'['+CFG.clinicName+'] ':'')+p.name+'님, 임플란트 정기검진 시기가 다가왔습니다 (예정일 '+fmtDot(p.nextCheckup)+').\n임플란트를 오래 쓰시려면 정기검진이 가장 중요합니다. 편하신 날짜를 앱으로 알려 주시거나 '+(CFG.clinicPhone||'병원')+'로 전화 주세요.';}
+function pageCare(){
+  const T=today0(),P=patientList();
+  const due=P.filter(p=>parseDate(p.nextCheckup)).map(p=>({p,left:Math.round((parseDate(p.nextCheckup)-T)/86400000)})).filter(x=>x.left<=30).sort((a,b)=>a.left-b.left);
+  const bk=bookingsOpen();
+  const war=[];P.forEach(p=>(p.implants||[]).forEach(i=>{const e=addYears(i.placedAt||p.surgeryDate,i.warrantyYears);if(!e)return;const left=Math.round((parseDate(e)-T)/86400000);if(left<=365)war.push({p,i,e,left});}));war.sort((a,b)=>a.left-b.left);
+  const dd=n=>n<0?'<span class="badge critical"><i class="dot rose"></i>'+(-n)+'일 지남</span>':n===0?'<span class="badge caution"><i class="dot amber"></i>오늘</span>':'<span class="badge">D-'+n+'</span>';
+  return '<div class="page-h"><div><h2>평생 관리</h2><p>정기검진 리콜 · 환자 예약 요청 · 임플란트 보증 만료를 한곳에서 챙깁니다</p></div></div>'+
+  '<div class="kpis">'+[['amber','30일 안 정기검진',due.filter(x=>x.left>=0).length,'명'],['rose','검진일 지남',due.filter(x=>x.left<0).length,'명'],['','미처리 예약 요청',bk.length,'건'],['','1년 안 보증 만료',war.length,'개']].map(([d,k,v,u])=>'<div class="glass kpi"><div class="k"><i class="dot '+d+'"></i>'+k+'</div><div class="v">'+v+'<small>'+u+'</small></div></div>').join('')+'</div>'+
+  '<div class="glass card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">예약 요청</h3><span class="muted small">환자 앱 [내 카드]·[병원]에서 보낸 요청</span></div>'+
+    (bk.length?'<table class="t"><thead><tr><th>환자</th><th>연락처</th><th>희망 일정</th><th>내용</th><th>요청 시각</th><th></th></tr></thead><tbody>'+bk.map(m=>{const p=ST.patients[m.pid];return '<tr><td><b>'+esc(pName(m.pid))+'</b></td><td>'+esc(p?p.phone:'-')+'</td><td>'+esc(m.want||'-')+'</td><td class="muted">'+esc(String(m.text).slice(0,60))+'</td><td>'+esc(fmtTime(m.at))+'</td><td style="white-space:nowrap"><button class="btn sm" data-act="careMsg" data-pid="'+esc(m.pid)+'">'+ic('chat')+'답장</button> <button class="btn sm dark" data-act="bookDone" data-pid="'+esc(m.pid)+'" data-mid="'+esc(m.id)+'">'+ic('check')+'처리 완료</button></td></tr>';}).join('')+'</tbody></table>':'<div class="empty" style="padding:24px">미처리 예약 요청이 없습니다</div>')+'</div>'+
+  '<div class="glass card" style="margin-top:14px"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">정기검진 대상</h3><span class="muted small">다음 정기검진일이 30일 안이거나 지난 환자 · 환자 앱에도 남은 날짜가 표시됩니다</span></div>'+
+    (due.length?'<table class="t"><thead><tr><th>환자</th><th>연락처</th><th>다음 정기검진</th><th>남은 날</th><th>최근 수술</th><th></th></tr></thead><tbody>'+due.map(({p,left})=>'<tr><td><b>'+esc(p.name)+'</b>'+(p.sample?' <span class="badge">샘플</span>':'')+'</td><td>'+esc(p.phone)+'</td><td>'+esc(fmtDot(p.nextCheckup))+'</td><td>'+dd(left)+'</td><td>'+esc(fmtDot(p.surgeryDate))+'</td><td style="white-space:nowrap"><button class="btn sm" data-act="recallSend" data-pid="'+esc(p.pid)+'">'+ic('send')+'앱으로 안내</button> <button class="btn sm" data-act="recallCopy" data-pid="'+esc(p.pid)+'">'+ic('copy')+'문자 복사</button> <a class="btn sm" href="'+telHref(p.phone)+'">'+ic('phone')+'</a> <button class="btn sm" data-act="checkupPlus" data-pid="'+esc(p.pid)+'" title="검진을 마쳤으면 다음 검진일을 6개월 뒤로">검진 완료 · +6개월</button></td></tr>').join('')+'</tbody></table>':'<div class="empty" style="padding:24px">30일 안에 정기검진 대상이 없습니다</div>')+'</div>'+
+  '<div class="glass card" style="margin-top:14px"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">보증 만료 예정 (1년 안)</h3></div>'+
+    (war.length?'<table class="t"><thead><tr><th>환자</th><th>부위</th><th>제품</th><th>식립일</th><th>보증 만료</th><th>남은 날</th></tr></thead><tbody>'+war.map(w=>'<tr><td><b>'+esc(w.p.name)+'</b></td><td>'+esc(w.i.site)+'</td><td>'+esc([w.i.maker,w.i.system].filter(Boolean).join(' '))+'</td><td>'+esc(fmtDot(w.i.placedAt||w.p.surgeryDate))+'</td><td>'+esc(fmtDot(w.e))+'</td><td>'+dd(w.left)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty" style="padding:24px">1년 안에 보증이 끝나는 임플란트가 없습니다</div>')+'</div>';
 }
 
 /* ---------- 5. 시스템 설정 ---------- */
@@ -1089,6 +1249,10 @@ function pageSettings(){
   '<div class="glass card"><h3>알림 · 기타</h3><div class="row"><button class="btn" data-act="toggleSound">'+ic(ST.sound?'bell':'belloff')+(ST.sound?'알림음 켜짐':'알림음 꺼짐')+'</button><button class="btn" data-act="testSound">알림음 시험</button><button class="btn" data-act="notifyPerm">'+ic('bell')+'바탕화면 알림 허용</button></div>'+
     '<div class="notice info" style="margin-top:14px"><b>의료법 안전장치</b><br>덴티체크는 의학적 진단이나 처방을 자동으로 내리지 않습니다. 환자가 보낸 회복 기록을 담당 의료진에게 전달하고 확인 순서를 정리하는 도구이며, 판단·안내·처방은 담당 의료진이 직접 합니다.</div>'+
     '<div class="row" style="margin-top:14px"><span class="small muted">이 PC의 병원 설정을 지우고 처음 화면으로 돌아갑니다 (서버 데이터는 지워지지 않음)</span><span class="sp"></span><button class="btn sm danger'+(ST.delArm==='reset'?' armed':'')+'" data-act="resetPc">'+(ST.delArm==='reset'?'한 번 더 누르면 초기화':'이 PC 초기화')+'</button></div></div></div>'+
+  '<div class="glass card" style="margin-top:14px"><h3>환자 앱 안내 (병원 기준)</h3><p class="muted small" style="margin-top:-4px">환자 앱 [병원] 화면과 [회복 확인]의 생활 안내에 그대로 표시됩니다. 앱이 판단하지 않고, 병원이 정한 기간만 날짜로 바꿔 보여 줍니다.</p><div class="grid g2" style="align-items:start">'+
+    '<label class="f"><span>진료 시간</span><textarea class="input" id="sHours" style="min-height:150px" placeholder="평일 09:30 ~ 18:30&#10;점심 13:00 ~ 14:00&#10;토요일 09:30 ~ 14:00&#10;일요일 · 공휴일 휴진">'+esc(c.hours||'')+'</textarea></label>'+
+    '<div><div class="muted small" style="font-weight:700;margin-bottom:8px">생활 안내 기간 (수술 후 며칠째부터 가능하다고 안내할지)</div><div class="grid g2">'+LIFE_ITEMS.map(([k,l])=>'<label class="f"><span>'+esc(l)+'</span><div class="row" style="flex-wrap:nowrap"><input class="input" id="sL_'+k+'" value="'+esc(lifeOf(c)[k])+'" inputmode="numeric" maxlength="3" style="width:90px"><span class="muted small">일째부터</span></div></label>').join('')+'</div></div></div>'+
+    '<div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn dark" data-act="saveGuide">환자 앱 안내 저장</button></div></div>'+
   '<div class="glass card" style="margin-top:14px"><h3>로그인 · 이용 상태</h3><div class="grid g2" style="align-items:start"><div>'+
     '<div class="facts" style="grid-template-columns:repeat(3,1fr);margin:0 0 14px"><div class="fact"><div class="k">계정</div><div class="v">'+esc(c.code)+'</div></div><div class="fact"><div class="k">이용 상태</div><div class="v">'+billingBadge()+'</div></div><div class="fact"><div class="k">이용 기간</div><div class="v">'+(ST.billing&&ST.billing.paidUntil?esc(fmtDot(ST.billing.paidUntil))+'까지':'-')+'</div></div></div>'+
     '<div class="notice info">병원코드와 비밀번호를 아는 사람만 이 화면에 들어올 수 있습니다. 직원이 바뀌면 비밀번호를 변경하세요. 환자는 개인 링크로 자신의 카드만 볼 수 있고, 다른 환자나 병원 데이터는 볼 수 없습니다.</div>'+
@@ -1141,7 +1305,7 @@ function setupTab(t){
   [['login','paneLogin','tabLogin'],['new','paneNew','tabNew'],['reset','paneReset',null]].forEach(([k,pane,tab])=>{$('#'+pane).classList.toggle('hidden',k!==t);if(tab)$('#'+tab).classList.toggle('on',k===t||(t==='reset'&&k==='login'));});
   const f={login:$('#lCode').value?'#lPw':'#lCode',new:'#wName',reset:'#rCode'}[t];setTimeout(()=>{const el=$(f);if(el)el.focus();},30);
 }
-function cfgFrom(code,c){return {code,clinicName:c.clinicName,clinicPhone:c.clinicPhone||'',address:c.address||'',director:c.director||'',createdAt:c.createdAt||new Date().toISOString()};}
+function cfgFrom(code,c){return {code,hours:c.hours||'',life:lifeOf(c),clinicName:c.clinicName,clinicPhone:c.clinicPhone||'',address:c.address||'',director:c.director||'',createdAt:c.createdAt||new Date().toISOString()};}
 function enter(cfg){CFG=cfg;ST.ended=false;LS.set('denticheck.config',CFG);LS.set('denticheck.lastCode',CFG.code);closeModal(true);}
 async function busyRun(fn){if(ST.authBusy)return;ST.authBusy=true;const bs=document.querySelectorAll('#dlg .btn.block');bs.forEach(b=>b.disabled=true);try{await fn();}finally{ST.authBusy=false;bs.forEach(b=>b.disabled=false);}}
 function pwCheck(a,b){if(a.length<8){toast('비밀번호를 8자 이상으로 정하세요');return false;}if(a!==b){toast('비밀번호 확인이 일치하지 않습니다');return false;}return true;}
@@ -1219,8 +1383,11 @@ const ACT={
   resetForm(){ST.form=blankForm();renderPage();},
   newForm(){ST.form=blankForm();renderPage();},
   savePatient(){savePatient();},
-  editPatient(t){const p=ST.patients[t.dataset.pid];if(!p)return;ST.form={editPid:p.pid,name:p.name,phone:p.phone,birthYear:p.birthYear||'',surgeryDate:p.surgeryDate,sutureDate:p.sutureDate||'',procedure:p.procedure||'normal',doctor:p.doctor||'',nextCheckup:p.nextCheckup||'',implants:JSON.parse(JSON.stringify(p.implants&&p.implants.length?p.implants:[blankImp(p.surgeryDate)]))};go('register');},
-  async delPatient(t){const id=t.dataset.pid;if(!armDel('p:'+id)){renderTrack();return;}try{await Store.del('patients',id);delete ST.patients[id];ST.printSel.delete(id);if(ST.cardSel===id)ST.cardSel=null;toast('환자를 삭제했습니다 (회복 기록은 유지)');renderTrack();}catch(e){toast('삭제 실패');}},
+  editPatient(t){const p=ST.patients[t.dataset.pid];if(!p)return;ST.form={editPid:p.pid,name:p.name,phone:p.phone,birthYear:p.birthYear||'',surgeryDate:p.surgeryDate,sutureDate:p.sutureDate||'',procedure:p.procedure||'normal',doctor:p.doctor||'',nextCheckup:p.nextCheckup||'',implants:JSON.parse(JSON.stringify(p.implants&&p.implants.length?p.implants:[blankImp(p.surgeryDate)]))};
+    const M=p.meds,B=blankForm(),dflt=B.medT;ST.form.medOn=[false,false,false,false];ST.form.medT=dflt.slice();ST.form.medDays=M?String(M.days):'0';
+    if(M)(M.times||[]).forEach(t=>{let i=dflt.indexOf(t);if(i<0){const h=+t.slice(0,2);i=h<11?0:h<16?1:h<21?2:3;}ST.form.medOn[i]=true;ST.form.medT[i]=t;});
+    ST.form.visits=JSON.parse(JSON.stringify(p.visits||[]));const g=p.guardian||{};ST.form.gName=g.name||'';ST.form.gRel=g.relation||'';ST.form.gPhone=g.phone||'';go('register');},
+  async delPatient(t){const id=t.dataset.pid;if(!armDel('p:'+id)){renderTrack();return;}try{await Store.del('patients',id);Store.del('messages',id).catch(()=>{});Store.del('history',id).catch(()=>{});delete ST.msgs[id];delete ST.patients[id];ST.printSel.delete(id);if(ST.cardSel===id)ST.cardSel=null;toast('환자를 삭제했습니다 (회복 기록은 유지)');renderTrack();}catch(e){toast('삭제 실패');}},
   linkModal(t){openLinkModal(t.dataset.pid);},
   copyGuide(){copy($('#guideTxt').value,'안내문');},
   copyLink(t){copy(patientLink(ST.patients[t.dataset.pid]),'개인 링크');},
@@ -1246,13 +1413,28 @@ const ACT={
   logout(){logout();},reload(){location.reload();},changePw(){changePw();},
   loginGo(){busyRun(loginGo);},signupGo(){busyRun(signupGo);},resetGo(){busyRun(resetGo);},
   setupTab(t){setupTab(t.dataset.t);},
-  setupGo(){setupGo();}
+  setupGo(){setupGo();},
+  msgSel(t){ST.msgSel=t.dataset.pid;renderMsgList();renderThread();markRead(ST.msgSel);setTimeout(()=>{const m=$('#mtext');if(m)m.focus();},30);},
+  quick(t){const m=$('#mtext');if(m){m.value=QUICK[+t.dataset.i];m.focus();}},
+  async msgSend(t){const m=$('#mtext');if(!m||!m.value.trim())return toast('보낼 내용을 입력하세요');t.disabled=true;const ok=await sendMsg(ST.msgSel,m.value);t.disabled=false;if(ok){m.value='';renderMsgList();renderBubbles();}},
+  careMsg(t){ST.msgSel=t.dataset.pid;ST.mq='';go('messages');},
+  async bookDone(t){const pid=t.dataset.pid,mid=t.dataset.mid;try{await Store.patch('messages/'+encodeURIComponent(pid),mid,{handled:true});const m=ST.msgs[pid]&&ST.msgs[pid][mid];if(m)m.handled=true;toast('예약 요청을 처리 완료로 표시했습니다');renderNav();if(ST.page==='care')renderPage();else{ST._thSig='';renderBubbles();renderMsgList();}}catch(e){toast('저장 실패');}},
+  async recallSend(t){const p=ST.patients[t.dataset.pid];if(!p)return;if(await sendMsg(p.pid,recallText(p),true))toast(p.name+'님 앱으로 정기검진 안내를 보냈습니다');},
+  recallCopy(t){const p=ST.patients[t.dataset.pid];if(p)copy(recallText(p),'정기검진 안내 문자');},
+  async checkupPlus(t){const p=ST.patients[t.dataset.pid];if(!p)return;const n=addMonths(p.nextCheckup&&parseDate(p.nextCheckup)>today0()?p.nextCheckup:ymd(today0()),6);try{await Store.patch('patients',p.pid,{nextCheckup:n});p.nextCheckup=n;toast(p.name+'님 다음 정기검진일: '+fmtDot(n));renderPage();}catch(e){toast('저장 실패');}},
+  addVisit(){ST.form.visits.push({date:addDays(ST.form.surgeryDate||ymd(today0()),14),time:'10:00',memo:''});renderVisits();},
+  delVisit(t){ST.form.visits.splice(+t.dataset.n,1);renderVisits();},
+  async saveGuide(){const life={};for(const [k,l] of LIFE_ITEMS){const v=$('#sL_'+k).value.trim();if(!/^\d{1,3}$/.test(v))return toast(l+' 기간을 숫자로 입력하세요');life[k]=+v;}
+    Object.assign(CFG,{hours:$('#sHours').value.trim().slice(0,400),life});LS.set('denticheck.config',CFG);try{await Store.putConfig();toast('환자 앱 안내를 저장했습니다');}catch(e){toast('서버 저장에 실패했습니다');}}
 };
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const f=ACT[t.dataset.act];if(f){if(t.tagName==='A')return;f(t,e);}});
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.id==='q'){ST.q=t.value;renderList();return;}
   if(t.id==='pq'){ST.pq=t.value;renderTrack();return;}
+  if(t.id==='mq'){ST.mq=t.value;renderMsgList();return;}
+  if(t.dataset.vis!=null){ST.form.visits[+t.dataset.vis][t.dataset.vf]=t.value;return;}
+  if(t.dataset.med!=null){const i=+t.dataset.med;if(t.dataset.mf==='on')ST.form.medOn[i]=t.checked;else ST.form.medT[i]=t.value;return;}
   if(t.id==='cq'){renderCardList();return;}
   if(t.dataset.ff){const k=t.dataset.ff;ST.form[k]=t.value;
     if(k==='surgeryDate'&&parseDate(t.value)){ST.form.implants.forEach(i=>{if(!i.placedAt||i._autoPlaced!==false)i.placedAt=t.value;});const sut=document.querySelector('[data-ff=sutureDate]');if(sut){ST.form.sutureDate=addDays(t.value,7);sut.value=ST.form.sutureDate;}renderImpRows();}
@@ -1262,6 +1444,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset&&t.dataset.ff==='procedure')ST.form.procedure=t.value;
+  if(t.dataset&&t.dataset.med!=null&&t.dataset.mf==='on')ST.form.medOn[+t.dataset.med]=t.checked;
   if(t.dataset&&t.dataset.imp!=null&&t.type==='checkbox')ST.form.implants[+t.dataset.imp].graft=t.checked;
   if(t.dataset&&t.dataset.imp!=null&&t.dataset.f==='site'){t.value=normSite(t.value);ST.form.implants[+t.dataset.imp].site=t.value;}
   if(t.id==='restoreFile'&&t.files[0]){restore(t.files[0]);t.value='';}

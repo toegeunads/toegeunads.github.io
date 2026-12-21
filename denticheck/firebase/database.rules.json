@@ -36,6 +36,52 @@
               ".write": "!data.exists() && newData.exists()",
               ".validate": "newData.hasChildren(['id', 'code', 'createdAt']) && newData.child('id').val() === $rid && newData.child('code').val() === $code && (!newData.child('photo').exists() || newData.child('photo').val().length < 1500000)"
             }
+          },
+          "messages": {
+            "$pid": {
+              ".read": "$pid.length >= 16",
+              "$mid": {
+                ".write": "!data.exists() && newData.exists() && newData.child('from').val() === 'patient' && root.child('denticheck/clinics/' + $code + '/patients/' + $pid).exists()",
+                ".validate": "newData.hasChildren(['id', 'from', 'text', 'at']) && newData.child('id').val() === $mid",
+                "id": {
+                  ".validate": "newData.isString()"
+                },
+                "from": {
+                  ".validate": "newData.val() === 'patient' || newData.val() === 'clinic'"
+                },
+                "text": {
+                  ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1000"
+                },
+                "at": {
+                  ".validate": "newData.isString() && newData.val().length <= 40"
+                },
+                "type": {
+                  ".validate": "newData.val() === 'booking' || newData.val() === 'text'"
+                },
+                "want": {
+                  ".validate": "newData.isString() && newData.val().length <= 200"
+                },
+                "handled": {
+                  ".validate": "newData.isBoolean()"
+                },
+                "readAt": {
+                  ".write": "!data.exists() && newData.exists() && root.child('denticheck/clinics/' + $code + '/messages/' + $pid + '/' + $mid + '/from').val() === 'clinic'",
+                  ".validate": "newData.isString() && newData.val().length <= 40"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            }
+          },
+          "history": {
+            "$pid": {
+              ".read": "$pid.length >= 16",
+              "$rid": {
+                ".write": "!data.exists() && newData.exists() && root.child('denticheck/clinics/' + $code + '/patients/' + $pid).exists()",
+                ".validate": "newData.hasChildren(['id', 'day', 'at']) && newData.child('id').val() === $rid && (!newData.child('thumb').exists() || (newData.child('thumb').isString() && newData.child('thumb').val().length < 90000))"
+              }
+            }
           }
         }
       }

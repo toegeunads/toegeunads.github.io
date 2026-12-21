@@ -4,6 +4,9 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
 
     <queries>
         <intent>
@@ -41,5 +44,16 @@
                 <data android:scheme="https" android:host="toegeunads.github.io" android:pathPrefix="/denticheck/patient" />
             </intent-filter>
         </activity>
+
+        <!-- 약 시간 · 내원일 알림, 휴대폰을 다시 켰을 때 알림 다시 맞추기 -->
+        <receiver android:name=".Reminders" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <!-- 병원 답장 확인 (약 15분마다, 인터넷 연결 시) -->
+        <service android:name=".MsgJob" android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>

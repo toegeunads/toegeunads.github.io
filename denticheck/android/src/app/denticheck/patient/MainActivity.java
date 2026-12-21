@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -56,7 +57,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
         s.setTextZoom(100);
-        s.setUserAgentString(s.getUserAgentString() + " DentiCheckApp/1.0");
+        s.setUserAgentString(s.getUserAgentString() + " DentiCheckApp/1.1");
 
         web.addJavascriptInterface(new Bridge(), "DentiApp");
         web.setWebViewClient(new Client());
@@ -77,6 +78,8 @@ public class MainActivity extends Activity {
     void open(Intent i) {
         Uri u = i != null ? i.getData() : null;
         String url = HOME;
+        String tab = i != null ? i.getStringExtra("tab") : null;
+        if (tab != null && tab.matches("[a-z]+")) url = HOME + "?tab=" + tab;
         if (u != null && "https".equals(u.getScheme()) && HOST.equals(u.getHost())
                 && u.getPath() != null && u.getPath().startsWith("/denticheck/patient")) {
             url = u.toString();
@@ -90,6 +93,10 @@ public class MainActivity extends Activity {
         super.onNewIntent(i);
         setIntent(i);
         if (i != null && i.getData() != null) open(i);
+        else if (i != null && i.getStringExtra("tab") != null) {
+            String tab = i.getStringExtra("tab").replaceAll("[^a-z]", "");
+            web.evaluateJavascript("window.dcTab&&dcTab('" + tab + "')", null);
+        }
     }
 
     @Override
@@ -181,6 +188,26 @@ public class MainActivity extends Activity {
             if (!ttsReady || text == null) return;
             tts.setSpeechRate(rate > 0 ? rate : 0.9f);
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "dc");
+        }
+
+        /** 이 폰에 연결된 환자 (병원 답장 확인용) */
+        @JavascriptInterface
+        public void setIdentity(String code, String pid, String clinic) {
+            SharedPreferences p = Reminders.prefs(MainActivity.this);
+            if (!pid.equals(p.getString("pid", ""))) p.edit().remove("seenAt").apply();
+            p.edit().putString("code", code).putString("pid", pid).putString("clinic", clinic == null ? "" : clinic).apply();
+        }
+
+        /** 병원이 입력한 일정으로 휴대폰 알림을 맞춥니다 */
+        @JavascriptInterface
+        public void setReminders(String json) {
+            Reminders.prefs(MainActivity.this).edit().putString("reminders", json == null ? "[]" : json).apply();
+            Reminders.schedule(MainActivity.this);
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != 0
+                    && !Reminders.prefs(MainActivity.this).getBoolean("asked", false)) {
+                Reminders.prefs(MainActivity.this).edit().putBoolean("asked", true).apply();
+                runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 51));
+            }
         }
 
         @JavascriptInterface
