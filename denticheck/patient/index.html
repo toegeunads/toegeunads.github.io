@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#EEF2F7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="덴티체크">
+<meta name="description" content="수술 후 회복 기록을 담당 병원에 전달하고, 내 임플란트 카드를 보관합니다.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>덴티체크</title>
+<style>
+:root{
+  --ink:#111318; --ink2:#262A33; --text:#1A1D24; --sub:#5A6270; --faint:#8A93A3;
+  --line:rgba(17,19,24,.09); --line2:rgba(17,19,24,.16);
+  --glass:rgba(255,255,255,.62); --glass2:rgba(255,255,255,.82);
+  --hi:inset 0 1px 0 rgba(255,255,255,.95);
+  --shadow:0 10px 30px rgba(28,36,52,.07),0 1px 2px rgba(28,36,52,.05);
+  --rose:#E11D48; --rose-bg:rgba(225,29,72,.07); --rose-line:rgba(225,29,72,.22);
+  --amber:#D97706; --amber-bg:rgba(217,119,6,.08); --amber-line:rgba(217,119,6,.24);
+  --emerald:#059669; --emerald-bg:rgba(5,150,105,.08); --emerald-line:rgba(5,150,105,.22);
+  --tap:52px; --radius:20px;
+}
+*{box-sizing:border-box;font-family:'Malgun Gothic','맑은 고딕',sans-serif;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh;color:var(--text);line-height:1.55;letter-spacing:-.01em;
+  background-color:#EDF1F6;
+  background-image:
+    radial-gradient(130% 70% at 0% 0%,#F1F4F9 0%,rgba(241,244,249,0) 62%),
+    radial-gradient(120% 80% at 100% 100%,#E8EDF4 0%,rgba(232,237,244,0) 60%),
+    linear-gradient(165deg,#F1F4F9 0%,#ECF0F5 45%,#E8EDF4 100%);
+  background-attachment:fixed;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+svg.i{width:1.25em;height:1.25em;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+
+/* 유리 카드 */
+.glass{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  border:1px solid var(--line);
+  box-shadow:var(--hi),var(--shadow);
+  border-radius:var(--radius);
+}
+.panel{padding:20px;margin:14px 0}
+
+/* 헤더 */
+.top{
+  position:sticky;top:0;z-index:30;
+  background:rgba(241,244,249,.72);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line);box-shadow:var(--hi);
+  padding-top:env(safe-area-inset-top);
+}
+.top .wrap{display:flex;align-items:center;gap:10px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.mark{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;
+  background-image:linear-gradient(160deg,#262A33,#111318);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.brand b{display:block;font-size:1rem;font-weight:700;color:var(--ink);line-height:1.2}
+.brand small{display:block;font-size:.78rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 13px;border-radius:999px;
+  background:rgba(255,255,255,.85);border:1px solid var(--line2);box-shadow:var(--hi);font-size:.88rem;font-weight:700;color:var(--ink)}
+.hbtn[aria-pressed="true"]{background-image:linear-gradient(180deg,#262A33,#111318);color:#fff;border-color:#111318}
+
+/* 버튼 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tap);padding:0 22px;border-radius:999px;
+  border:1px solid var(--line2);background:rgba(255,255,255,.9);box-shadow:var(--hi);font-weight:700;font-size:1rem;color:var(--ink);text-decoration:none}
+.btn:hover{background:#fff}
+.btn.dark{background-image:linear-gradient(180deg,#2A2E37,#111318);color:#fff;border-color:#111318;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 16px rgba(17,19,24,.18)}
+.btn.dark:hover{background-image:linear-gradient(180deg,#323743,#181B22)}
+.btn.rose{background:#fff;color:var(--rose);border-color:var(--rose-line)}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:40px;padding:0 14px;font-size:.88rem}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>.btn{flex:1}
+
+/* 선택지 */
+.q{margin:18px 0 8px;font-weight:700;font-size:1.05rem;color:var(--ink)}
+.opts{display:grid;gap:10px;grid-template-columns:1fr}
+.opts.c2{grid-template-columns:1fr 1fr}
+.opts.c5{grid-template-columns:repeat(5,1fr)}
+.opt{display:flex;align-items:center;gap:12px;min-height:var(--tap);padding:12px 16px;border-radius:16px;text-align:left;
+  background:rgba(255,255,255,.78);border:1px solid var(--line2);box-shadow:var(--hi);font-size:1rem;font-weight:600;color:var(--text)}
+.opt:hover{background:#fff}
+.opt .ck{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line2);flex:none;display:grid;place-items:center;background:#fff}
+.opt[aria-pressed="true"]{background-image:linear-gradient(180deg,#2A2E37,#111318);color:#fff;border-color:#111318}
+.opt[aria-pressed="true"] .ck{border-color:#fff;background:#fff;color:#111318}
+.opt .ck svg{width:14px;height:14px;opacity:0}
+.opt[aria-pressed="true"] .ck svg{opacity:1}
+.opt.num{justify-content:center;font-size:1.25rem;font-weight:700;padding:10px 0}
+.opt small{display:block;font-weight:400;opacity:.75;font-size:.85rem}
+
+.yn{padding:14px 0;border-top:1px solid var(--line)}
+.yn:first-of-type{border-top:0}
+.yn p{margin:0 0 10px;font-weight:700;color:var(--ink)}
+.yn .opts{grid-template-columns:1fr 1fr}
+
+/* 텍스트 */
+h1{font-size:1.45rem;margin:4px 0 6px;color:var(--ink);letter-spacing:-.02em;line-height:1.35}
+h2{font-size:1.15rem;margin:0 0 8px;color:var(--ink)}
+.sub{color:var(--sub);font-size:.95rem;margin:0}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;color:var(--sub);font-weight:700}
+.prog{display:flex;gap:6px;margin:16px 0 4px}
+.prog i{flex:1;height:4px;border-radius:4px;background:rgba(17,19,24,.1)}
+.prog i.on{background:#262A33}
+.field{display:block;margin:12px 0}
+.field span{display:block;font-weight:700;font-size:.95rem;margin-bottom:6px;color:var(--ink)}
+.input,textarea.input{width:100%;min-height:var(--tap);padding:12px 16px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.92);box-shadow:inset 0 1px 2px rgba(17,19,24,.04);font-size:1rem;outline:none}
+.input:focus{border-color:#262A33;box-shadow:0 0 0 3px rgba(38,42,51,.12)}
+textarea.input{min-height:96px;resize:vertical}
+
+/* 안내 목록 */
+.guide{list-style:none;margin:12px 0 0;padding:0}
+.guide li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.guide li:first-child{border-top:0}
+.guide .n{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:.85rem;font-weight:700;background:#fff;border:1px solid var(--line2);color:var(--ink)}
+.guide b{display:block;color:var(--ink);font-size:1.02rem}
+.guide em{display:block;font-style:normal;color:var(--sub);font-size:.92rem}
+
+/* 배지 */
+.badge{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:.82rem;font-weight:700;
+  background:rgba(255,255,255,.75);border:1px solid var(--line);box-shadow:var(--hi);color:var(--ink2)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+.dot.rose{background:var(--rose)} .dot.amber{background:var(--amber)} .dot.emerald{background:var(--emerald)}
+.badge.rose{background:var(--rose-bg);border-color:var(--rose-line);color:#9F1239}
+.badge.amber{background:var(--amber-bg);border-color:var(--amber-line);color:#92400E}
+.badge.emerald{background:var(--emerald-bg);border-color:var(--emerald-line);color:#065F46}
+
+.note{display:flex;gap:10px;padding:14px 16px;border-radius:16px;font-size:.92rem;color:var(--sub);background:rgba(255,255,255,.55);border:1px solid var(--line)}
+.note svg{margin-top:2px}
+.alert{padding:18px;border-radius:18px;margin:14px 0;border:1px solid var(--rose-line);background:var(--rose-bg)}
+.alert h2{color:#9F1239;display:flex;align-items:center;gap:8px}
+.alert p{margin:6px 0 12px;color:#4C0519}
+.alert.amber{border-color:var(--amber-line);background:var(--amber-bg)}
+.alert.amber h2{color:#92400E}
+.alert.amber p{color:#451A03}
+.alert.ok{border-color:var(--emerald-line);background:var(--emerald-bg)}
+.alert.ok h2{color:#065F46}
+.alert.ok p{color:#022C22}
+
+.listen{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.88);font-size:.85rem;font-weight:700;color:var(--ink);box-shadow:var(--hi)}
+.headrow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.navrow{display:flex;gap:10px;margin:18px 0 6px}
+.navrow .btn{flex:1}
+.navrow .btn.back{flex:0 0 auto;padding:0 18px}
+
+details.acc{border:1px solid var(--line2);border-radius:16px;background:rgba(255,255,255,.6);margin-top:14px}
+details.acc summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:var(--tap);padding:0 16px;font-weight:700;cursor:pointer;color:var(--ink)}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary .chev{margin-left:auto;transition:transform .2s}
+details.acc[open] summary .chev{transform:rotate(180deg)}
+details.acc .in{padding:0 16px 16px}
+.photo-prev{margin-top:10px;position:relative}
+.photo-prev img{width:100%;border-radius:14px;border:1px solid var(--line);display:block}
+
+.disc{font-size:.82rem;color:var(--sub);text-align:center;margin:18px 6px 8px;line-height:1.6}
+.disc a{color:var(--ink2);font-weight:700}
+
+/* 하단 탭 */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:rgba(241,244,249,.8);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  border-top:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.tabs .wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0}
+.tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:999px;border:1px solid transparent;background:transparent;font-weight:700;font-size:.98rem;color:var(--sub)}
+.tab[aria-selected="true"]{background-image:linear-gradient(180deg,#2A2E37,#111318);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.tab[disabled]{opacity:.4;cursor:not-allowed}
+
+/* 임플란트 카드 */
+.card-top{display:flex;justify-content:space-between;align-items:center;margin:16px 0 10px;gap:8px;flex-wrap:wrap}
+.card-wrap{perspective:1400px;container-type:inline-size;margin:6px 0 10px}
+.card3d{position:relative;width:100%;aspect-ratio:85.6/54;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.2,1);cursor:pointer}
+.card3d.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:4.6cqw;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;
+  background-image:linear-gradient(140deg,#FFFFFF 0%,#F4F6FA 46%,#E9EDF3 100%);
+  border:1px solid rgba(17,19,24,.12);
+  box-shadow:inset 0 1px 0 #fff,0 18px 40px rgba(28,36,52,.14),0 2px 6px rgba(28,36,52,.08);
+  padding:5.2cqw 5.6cqw;font-size:14px;font-size:3.6cqw;color:var(--ink);display:flex;flex-direction:column}
+.face.back{transform:rotateY(180deg)}
+.face .strip{position:absolute;left:0;right:0;bottom:0;height:1.4cqw;background-image:linear-gradient(90deg,#111318,#3A3F4A,#111318)}
+.cf-head{display:flex;justify-content:space-between;align-items:center}
+.cf-brand{display:flex;align-items:center;gap:1.8cqw;font-weight:700;font-size:.9em;letter-spacing:.02em}
+.cf-brand .mk{width:6.4cqw;height:6.4cqw;border-radius:1.8cqw;display:grid;place-items:center;color:#fff;background-image:linear-gradient(160deg,#262A33,#111318)}
+.cf-brand .mk svg{width:4cqw;height:4cqw}
+.cf-kind{font-size:.78em;color:var(--sub);font-weight:700;border:1px solid var(--line2);border-radius:999px;padding:.3em .9em;background:rgba(255,255,255,.7)}
+.cf-name{font-size:1.9em;font-weight:700;margin-top:auto;letter-spacing:-.02em;line-height:1.2}
+.cf-clinic{font-size:.95em;color:var(--ink2);font-weight:700;margin-top:.2em}
+.cf-meta{display:flex;gap:4cqw;margin-top:2.4cqw;font-size:.82em;color:var(--sub)}
+.cf-meta b{display:block;color:var(--ink);font-size:1.08em}
+.cf-sites{display:flex;flex-wrap:wrap;gap:1.4cqw;margin-top:2.6cqw;margin-bottom:1.2cqw}
+.cf-sites span{font-size:.78em;font-weight:700;padding:.25em .8em;border-radius:999px;background:#fff;border:1px solid var(--line2)}
+.cb-title{font-size:.82em;color:var(--sub);font-weight:700;display:flex;justify-content:space-between}
+.cb-list{flex:1;overflow:auto;margin:1.6cqw 0;padding-right:1cqw}
+.cb-item{padding:1.6cqw 0;border-top:1px solid var(--line)}
+.cb-item:first-child{border-top:0}
+.cb-item b{font-size:1em}
+.cb-item div{font-size:.8em;color:var(--ink2);line-height:1.45}
+.cb-foot{font-size:.8em;color:var(--sub);display:flex;justify-content:space-between;margin-bottom:1.2cqw}
+.cb-foot b{color:var(--ink)}
+.flip-hint{text-align:center;font-size:.85rem;color:var(--sub);margin:4px 0 0}
+.qrbox{display:flex;gap:16px;align-items:center}
+.qrbox canvas{width:132px;height:132px;border-radius:12px;background:#fff;border:1px solid var(--line);flex:none;image-rendering:pixelated}
+.btns3{display:grid;gap:10px;margin-top:14px}
+.spec{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:6px}
+.spec td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top}
+.spec td:first-child{color:var(--sub);width:38%}
+.idrow{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.idrow:first-of-type{border-top:0}
+.idrow .k{color:var(--sub);font-size:.88rem;min-width:84px}
+.idrow .v{flex:1;min-width:0;font-weight:700;color:var(--ink);font-size:1.05rem;letter-spacing:.04em;word-break:break-all;font-variant-numeric:tabular-nums}
+.linkbtn{background:none;border:0;padding:10px 0;color:var(--ink2);font-weight:700;text-decoration:underline;font-size:.95rem;min-height:44px}
+
+/* 오버레이 */
+#overlay{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(232,237,244,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#overlay.on{display:flex}
+.sheet{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:26px 26px 0 0;box-shadow:var(--hi),0 -10px 40px rgba(28,36,52,.12);padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+.consent dl{margin:12px 0;padding:0}
+.consent dt{font-weight:700;color:var(--ink);margin-top:12px}
+.consent dd{margin:4px 0 0;color:var(--sub);font-size:.94rem}
+.chk{display:flex;gap:12px;align-items:center;padding:14px 16px;border:1px solid var(--line2);border-radius:16px;background:#fff;margin:14px 0;font-weight:700;cursor:pointer;min-height:var(--tap)}
+.chk input{width:24px;height:24px;accent-color:#111318}
+
+/* 보여주기 (고대비 전체 화면) */
+.show{position:fixed;inset:0;z-index:80;background:#fff;color:#000;overflow:auto;padding:20px 20px 40px;display:none}
+.show.on{display:block}
+.show h1{color:#000;font-size:1.6rem}
+.show .big{font-size:1.15rem;line-height:1.7}
+.show .qrbig{display:block;margin:16px auto;width:min(86vw,62vh,520px);height:auto;aspect-ratio:1;image-rendering:pixelated;border:2px solid #000}
+.show .imp{border:2px solid #000;border-radius:14px;padding:12px 14px;margin:10px 0}
+.show .imp b{font-size:1.25rem}
+.show .close{position:sticky;top:0;margin-left:auto;display:flex;background:#000;color:#fff;border-color:#000}
+
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;background:#111318;color:#fff;padding:12px 18px;border-radius:999px;font-size:.95rem;font-weight:700;display:none;max-width:90vw;text-align:center;box-shadow:0 10px 30px rgba(17,19,24,.25)}
+#toast.on{display:block}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid rgba(17,19,24,.12);border-top-color:#262A33;animation:sp 1s linear infinite;margin:10px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.center{text-align:center}
+.mt0{margin-top:0}
+.hidden{display:none!important}
+
+/* 돋보기 모드: 큰 글씨 · 고대비 · 큰 터치 영역 · 1열 */
+html.big{font-size:20px}
+html.big{--tap:66px;--sub:#2B3039;--faint:#4B5260;--line:rgba(17,19,24,.22);--line2:rgba(17,19,24,.42);--glass:rgba(255,255,255,.9)}
+html.big body{color:#000}
+html.big .opts,html.big .opts.c2,html.big .opts.c5,html.big .yn .opts{grid-template-columns:1fr}
+html.big .opt.num{justify-content:flex-start;padding-left:18px}
+html.big .hbtn{height:48px}
+html.big .brand small{display:none}
+html.big .qrbox{flex-direction:column;align-items:flex-start}
+html.big .qrbox canvas{width:200px;height:200px}
+html.big .row{flex-direction:column}
+html.big .navrow{flex-direction:column-reverse}
+html.big .navrow .btn.back{flex:1}
+html.big .tab{font-size:.85rem;white-space:nowrap;padding:0 6px}
+html.big .brand b{white-space:nowrap}
+html.big .hbtn{padding:0 12px;font-size:.8rem}
+
+@media (max-width:380px){
+  .hbtn span{display:none}
+  .hbtn{padding:0 11px}
+}
+@media (prefers-reduced-motion:reduce){.card3d{transition:none}}
+@media print{.top,.tabs{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M7.5 3.5c-2.3 0-4 1.8-4 4.1 0 1.9.9 3.2 1.5 5 .7 2.1.8 4.5 1.6 6.6.4 1 1.5 1 1.8 0 .6-1.9.8-4.7 2-4.7h3.2c1.2 0 1.4 2.8 2 4.7.3 1 1.4 1 1.8 0 .8-2.1.9-4.5 1.6-6.6.6-1.8 1.5-3.1 1.5-5 0-2.3-1.7-4.1-4-4.1-1.8 0-2.6.9-4.5.9s-2.7-.9-4.5-.9z"/></svg></div>
+      <div style="min-width:0"><b>덴티체크</b><small id="hdrSub">수술 후 회복 확인</small></div>
+    </div>
+    <button class="hbtn" id="btnBig" data-act="big" aria-pressed="false" aria-label="돋보기: 글씨 크게 보기"><svg class="i" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M8 10.5h5M10.5 8v5"/></svg><span>돋보기</span></button>
+    <button class="hbtn" id="btnVoice" data-act="voice" aria-pressed="false" aria-label="음성안내 켜기"><svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></svg><span>음성안내</span></button>
+  </div>
+</header>
+
+<main class="wrap" id="app" aria-live="polite"></main>
+
+<nav class="tabs" aria-label="화면 선택">
+  <div class="wrap" role="tablist">
+    <button class="tab" id="tabRecover" role="tab" data-act="tab" data-tab="recover" aria-selected="true"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l2.2-5 4.2 10 2.2-5H21"/></svg>회복 확인</button>
+    <button class="tab" id="tabCard" role="tab" data-act="tab" data-tab="card" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>내 임플란트 카드</button>
+  </div>
+</nav>
+
+<div id="overlay" role="dialog" aria-modal="true"></div>
+<div class="show" id="show" role="dialog" aria-modal="true"></div>
+<div id="toast" role="status"></div>
+<input type="file" id="photoInput" accept="image/*" class="hidden">
+
+<script>
+'use strict';
+/* =========================================================================
+   덴티체크 환자용 앱 (patient/index.html)
+   - 순수 HTML/CSS/JS. 외부 라이브러리·CDN 없음. 오프라인 동작.
+   - 이 앱은 진단·처방을 하지 않으며, 담당 의료진에게 회복 기록을 전달하는 도구입니다.
+   ========================================================================= */
+
+/* ---------- QR 코드 생성기 (라이브러리 없이 직접 구현, 바이트 모드, 버전 1~40) ---------- */
+/*QR-BEGIN*/
+const QR = (function(){
+  const ECC_PER_BLOCK = [
+    [-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+    [-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],
+    [-1,13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30,28,30,30,30,30,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+    [-1,17,28,22,16,22,28,26,26,24,28,24,28,22,24,24,30,28,28,26,28,30,24,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30]];
+  const NUM_BLOCKS = [
+    [-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
+    [-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49],
+    [-1,1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20,23,23,25,27,29,34,34,35,38,40,43,45,48,51,53,56,59,62,65,68],
+    [-1,1,1,2,4,4,4,5,6,8,8,11,11,16,16,18,16,19,21,25,25,25,34,30,32,35,37,40,42,45,48,51,54,57,60,63,66,70,74,77,81]];
+  const FORMAT_BITS = [1,0,3,2]; // L, M, Q, H
+  function rawModules(v){ let r=(16*v+128)*v+64; if(v>=2){ const na=Math.floor(v/7)+2; r-=(25*na-10)*na-55; if(v>=7) r-=36; } return r; }
+  function dataCodewords(v,e){ return Math.floor(rawModules(v)/8)-ECC_PER_BLOCK[e][v]*NUM_BLOCKS[e][v]; }
+  function gfMul(x,y){ let z=0; for(let i=7;i>=0;i--){ z=(z<<1)^((z>>>7)*0x11D); z^=((y>>>i)&1)*x; } return z&255; }
+  function rsDivisor(deg){ const r=new Array(deg).fill(0); r[deg-1]=1; let root=1;
+    for(let i=0;i<deg;i++){ for(let j=0;j<r.length;j++){ r[j]=gfMul(r[j],root); if(j+1<r.length) r[j]^=r[j+1]; } root=gfMul(root,2); } return r; }
+  function rsRemainder(data,div){ const r=div.map(()=>0);
+    for(const b of data){ const f=b^r.shift(); r.push(0); div.forEach((c,i)=>{ r[i]^=gfMul(c,f); }); } return r; }
+  function alignPos(v){ if(v===1) return []; const n=Math.floor(v/7)+2; const step=Math.floor((v*8+n*3+5)/(n*4-4))*2;
+    const res=[6]; for(let p=v*4+17-7; res.length<n; p-=step) res.splice(1,0,p); return res; }
+  function utf8(str){ if(window.TextEncoder) return Array.from(new TextEncoder().encode(str));
+    return Array.from(unescape(encodeURIComponent(str))).map(c=>c.charCodeAt(0)); }
+
+  function encode(text, eclName){
+    const bytes = utf8(text);
+    let ecl = {L:0,M:1,Q:2,H:3}[eclName||'M'];
+    let ver=0;
+    for(let v=1; v<=40; v++){
+      const cap = dataCodewords(v,ecl)*8;
+      const need = 4 + (v<=9?8:16) + bytes.length*8;
+      if(need<=cap){ ver=v; break; }
+    }
+    if(!ver){ if(ecl>0) return encode(text,'L'); throw new Error('QR 데이터가 너무 깁니다'); }
+    const capBits = dataCodewords(ver,ecl)*8;
+    const bits=[];
+    const push=(val,len)=>{ for(let i=len-1;i>=0;i--) bits.push((val>>>i)&1); };
+    push(4,4); push(bytes.length, ver<=9?8:16); bytes.forEach(b=>push(b,8));
+    push(0, Math.min(4, capBits-bits.length));
+    push(0, (8-bits.length%8)%8);
+    for(let pad=0xEC; bits.length<capBits; pad^=0xEC^0x11) push(pad,8);
+    const data=[]; for(let i=0;i<bits.length;i+=8){ let b=0; for(let j=0;j<8;j++) b=(b<<1)|bits[i+j]; data.push(b); }
+
+    // 오류 정정 + 인터리브
+    const nb=NUM_BLOCKS[ecl][ver], eccLen=ECC_PER_BLOCK[ecl][ver], raw=Math.floor(rawModules(ver)/8);
+    const nShort=nb-raw%nb, shortLen=Math.floor(raw/nb), div=rsDivisor(eccLen), blocks=[];
+    for(let i=0,k=0;i<nb;i++){
+      const dat=data.slice(k,k+shortLen-eccLen+(i<nShort?0:1)); k+=dat.length;
+      const ecc=rsRemainder(dat,div); if(i<nShort) dat.push(0); blocks.push(dat.concat(ecc));
+    }
+    const cw=[];
+    for(let i=0;i<blocks[0].length;i++) blocks.forEach((b,j)=>{ if(i!==shortLen-eccLen || j>=nShort) cw.push(b[i]); });
+
+    // 매트릭스
+    const size=ver*4+17;
+    const M=[], F=[];
+    for(let y=0;y<size;y++){ M.push(new Array(size).fill(false)); F.push(new Array(size).fill(false)); }
+    const setF=(x,y,d)=>{ M[y][x]=d; F[y][x]=true; };
+    for(let i=0;i<size;i++){ setF(6,i,i%2===0); setF(i,6,i%2===0); }
+    const finder=(cx,cy)=>{ for(let dy=-4;dy<=4;dy++) for(let dx=-4;dx<=4;dx++){ const d=Math.max(Math.abs(dx),Math.abs(dy)), x=cx+dx, y=cy+dy; if(x>=0&&x<size&&y>=0&&y<size) setF(x,y,d!==2&&d!==4); } };
+    finder(3,3); finder(size-4,3); finder(3,size-4);
+    const ap=alignPos(ver), na=ap.length;
+    for(let i=0;i<na;i++) for(let j=0;j<na;j++){
+      if((i===0&&j===0)||(i===0&&j===na-1)||(i===na-1&&j===0)) continue;
+      for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++) setF(ap[i]+dx,ap[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+    }
+    const drawFormat=(mask)=>{
+      const d=(FORMAT_BITS[ecl]<<3)|mask; let rem=d; for(let i=0;i<10;i++) rem=(rem<<1)^((rem>>>9)*0x537);
+      const b=((d<<10)|rem)^0x5412; const g=i=>((b>>>i)&1)!==0;
+      for(let i=0;i<=5;i++) setF(8,i,g(i));
+      setF(8,7,g(6)); setF(8,8,g(7)); setF(7,8,g(8));
+      for(let i=9;i<15;i++) setF(14-i,8,g(i));
+      for(let i=0;i<8;i++) setF(size-1-i,8,g(i));
+      for(let i=8;i<15;i++) setF(8,size-15+i,g(i));
+      setF(8,size-8,true);
+    };
+    drawFormat(0);
+    if(ver>=7){ let rem=ver; for(let i=0;i<12;i++) rem=(rem<<1)^((rem>>>11)*0x1F25); const b=(ver<<12)|rem;
+      for(let i=0;i<18;i++){ const bit=((b>>>i)&1)!==0, a=size-11+i%3, c=Math.floor(i/3); setF(a,c,bit); setF(c,a,bit); } }
+    // 데이터 배치
+    let bi=0;
+    for(let right=size-1; right>=1; right-=2){
+      if(right===6) right=5;
+      for(let vert=0; vert<size; vert++) for(let j=0;j<2;j++){
+        const x=right-j, up=((right+1)&2)===0, y=up?size-1-vert:vert;
+        if(!F[y][x] && bi<cw.length*8){ M[y][x]=((cw[bi>>>3]>>>(7-(bi&7)))&1)!==0; bi++; }
+      }
+    }
+    const maskFn=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,
+      (x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,
+      (x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+    const applyMask=m=>{ for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(!F[y][x]&&maskFn[m](x,y)) M[y][x]=!M[y][x]; };
+    const penalty=()=>{
+      let p=0;
+      for(let a=0;a<2;a++) for(let i=0;i<size;i++){ let run=1;
+        for(let j=1;j<size;j++){ const c=a?M[j][i]:M[i][j], pr=a?M[j-1][i]:M[i][j-1];
+          if(c===pr) run++; else { if(run>=5) p+=run-2; run=1; } }
+        if(run>=5) p+=run-2; }
+      for(let y=0;y<size-1;y++) for(let x=0;x<size-1;x++){ const c=M[y][x]; if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1]) p+=3; }
+      const P1=[1,0,1,1,1,0,1,0,0,0,0], P2=[0,0,0,0,1,0,1,1,1,0,1];
+      for(let i=0;i<size;i++) for(let j=0;j<=size-11;j++){
+        let h1=true,h2=true,v1=true,v2=true;
+        for(let k=0;k<11;k++){ const h=M[i][j+k]?1:0, v=M[j+k][i]?1:0;
+          if(h!==P1[k]) h1=false; if(h!==P2[k]) h2=false; if(v!==P1[k]) v1=false; if(v!==P2[k]) v2=false; }
+        if(h1) p+=40; if(h2) p+=40; if(v1) p+=40; if(v2) p+=40;
+      }
+      let dark=0; for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(M[y][x]) dark++;
+      const tot=size*size; p+=Math.max(0,Math.ceil(Math.abs(dark*20-tot*10)/tot)-1)*10;
+      return p;
+    };
+    let best=0, bestP=Infinity;
+    for(let m=0;m<8;m++){ applyMask(m); drawFormat(m); const p=penalty(); if(p<bestP){bestP=p;best=m;} applyMask(m); }
+    applyMask(best); drawFormat(best);
+    return {size, modules:M, version:ver};
+  }
+  function draw(canvas, text, scale, opt){
+    opt=opt||{}; const q=encode(text, opt.ecl||'M'); const border=opt.border==null?4:opt.border;
+    const s=scale||Math.max(2,Math.floor((opt.px||264)/(q.size+border*2)));
+    const dim=(q.size+border*2)*s; canvas.width=dim; canvas.height=dim;
+    const c=canvas.getContext('2d'); c.fillStyle=opt.light||'#ffffff'; c.fillRect(0,0,dim,dim); c.fillStyle=opt.dark||'#000000';
+    for(let y=0;y<q.size;y++) for(let x=0;x<q.size;x++) if(q.modules[y][x]) c.fillRect((x+border)*s,(y+border)*s,s,s);
+    return q;
+  }
+  return {encode, draw};
+})();
+/*QR-END*/
+
+/* ---------- 유틸 ---------- */
+const $ = s => document.querySelector(s);
+const LS = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function rand(n){ const a='abcdefghijkmnpqrstuvwxyz23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; const b=new Uint8Array(n); (window.crypto||window.msCrypto).getRandomValues(b); let s=''; for(let i=0;i<n;i++) s+=a[b[i]%a.length]; return s; }
+function normDb(u){ u=String(u||'').trim(); if(!u) return ''; if(!/^https:\/\//i.test(u)) return ''; return u.replace(/\/+$/,''); }
+function parseDate(s){ if(!s||!/^\d{4}-\d{2}-\d{2}/.test(s)) return null; const [y,m,d]=s.slice(0,10).split('-').map(Number); return new Date(y,m-1,d); }
+function today0(){ const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); }
+function daysBetween(a,b){ return Math.round((b-a)/86400000); }
+function fmtDate(s){ const d=parseDate(s); if(!d) return '-'; return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일'; }
+function fmtDot(s){ const d=parseDate(s); if(!d) return '-'; return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0'); }
+function addYears(s,y){ const d=parseDate(s); if(!d||!y) return ''; const r=new Date(d.getFullYear()+Number(y),d.getMonth(),d.getDate()); return r.getFullYear()+'-'+String(r.getMonth()+1).padStart(2,'0')+'-'+String(r.getDate()).padStart(2,'0'); }
+function telHref(p){ return 'tel:'+String(p||'').replace(/[^0-9+]/g,''); }
+async function fetchT(url,opt,ms){ const ac=('AbortController' in window)?new AbortController():null; const t=setTimeout(()=>ac&&ac.abort(),ms||9000);
+  try{ return await fetch(url,Object.assign({cache:'no-store'},opt||{},ac?{signal:ac.signal}:{})); } finally{ clearTimeout(t); } }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2600); }
+
+/* 치아 번호(#46) → 쉬운 말 */
+function sitePlain(site){
+  const m=String(site||'').match(/(\d)(\d)/); if(!m) return String(site||'');
+  const q=+m[1], n=+m[2];
+  const side={1:'오른쪽 위',2:'왼쪽 위',3:'왼쪽 아래',4:'오른쪽 아래',5:'오른쪽 위',6:'왼쪽 위',7:'왼쪽 아래',8:'오른쪽 아래'}[q]||'';
+  return side+' '+n+'번째 치아';
+}
+function jawFromSites(list){
+  let up=false, low=false;
+  (list||[]).forEach(i=>{ const m=String(i.site||'').match(/(\d)\d/); if(!m) return; const q=+m[1]; if(q===1||q===2||q===5||q===6) up=true; if(q===3||q===4||q===7||q===8) low=true; });
+  return up&&low?'both':up?'upper':low?'lower':'';
+}
+
+/* 아이콘 (얇은 선형 SVG) */
+const IC = {
+  check:'<path d="M5 12.5l4.2 4.2L19 7"/>',
+  phone:'<path d="M5.2 3.8h3l1.6 4.1-2 1.3a11.5 11.5 0 0 0 5.9 5.9l1.3-2 4.1 1.6v3a2 2 0 0 1-2.2 2A15.8 15.8 0 0 1 3.2 6a2 2 0 0 1 2-2.2z"/>',
+  alert:'<path d="M12 3.8 2.8 19.6h18.4z"/><path d="M12 10v4.6M12 17.3v.2"/>',
+  shield:'<path d="M12 3.2l7.2 3v5.6c0 4.4-3 8.1-7.2 9.6-4.2-1.5-7.2-5.2-7.2-9.6V6.2z"/><path d="M9 12l2.2 2.2L15.4 10"/>',
+  play:'<path d="M8 5.5v13l10.5-6.5z"/>',
+  speaker:'<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/>',
+  camera:'<path d="M4 8h3l1.5-2.2h7L17 8h3v11H4z"/><circle cx="12" cy="13.3" r="3.4"/>',
+  chev:'<path d="M6 9l6 6 6-6"/>',
+  left:'<path d="M15 6l-6 6 6 6"/>',
+  right:'<path d="M9 6l6 6-6 6"/>',
+  download:'<path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/>',
+  qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',
+  refresh:'<path d="M19.5 11.5a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4.5H15"/>',
+  info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2M12 7.8v.2"/>',
+  lock:'<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  tooth:'<path d="M7.5 3.5c-2.3 0-4 1.8-4 4.1 0 1.9.9 3.2 1.5 5 .7 2.1.8 4.5 1.6 6.6.4 1 1.5 1 1.8 0 .6-1.9.8-4.7 2-4.7h3.2c1.2 0 1.4 2.8 2 4.7.3 1 1.4 1 1.8 0 .8-2.1.9-4.5 1.6-6.6.6-1.8 1.5-3.1 1.5-5 0-2.3-1.7-4.1-4-4.1-1.8 0-2.6.9-4.5.9s-2.7-.9-4.5-.9z"/>',
+  flip:'<path d="M4 9a8 8 0 0 1 14-3.5M20 15a8 8 0 0 1-14 3.5"/><path d="M18 2.5v3.5h-3.5M6 21.5V18h3.5"/>'
+};
+const ic = (n,cls) => '<svg class="i'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||'')+'</svg>';
+
+/* ---------- 상태 ---------- */
+const S = {
+  mode:'direct', code:'', pid:'', db:'',
+  loading:false, loadError:'', patient:null, clinic:null, cardCache:null, cardSavedAt:'',
+  a11y: LS.get('denticheck.patient.a11y',{big:false,voice:false}),
+  consent: LS.get('denticheck.patient.consent',null),
+  setup:{q:0, day:null, jaw:null, heard:[]}, setupDone:false,
+  step:1, done:null, sending:false,
+  r:{confirm:false, name:'', phone:'', codeInput:'', bleeding:'', swelling:'', pain:0, signs:{}, med:'', rules:[], memo:'', photo:null},
+  tab:'recover', flipped:false, lastSpeech:''
+};
+
+/* ---------- 음성 안내 ---------- */
+let koVoice=null;
+function pickVoice(){ if(!('speechSynthesis' in window)) return; const vs=speechSynthesis.getVoices(); koVoice=vs.find(v=>/ko[-_]KR/i.test(v.lang))||vs.find(v=>/^ko/i.test(v.lang))||null; }
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
+function speak(text, force){
+  if(!text) return;
+  if(!force && !S.a11y.voice) return;
+  if(!('speechSynthesis' in window)){ if(force) toast('이 기기에서는 음성안내를 지원하지 않아요'); return; }
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(String(text).replace(/[·~]/g,' ').replace(/#/g,''));
+  u.lang='ko-KR'; u.rate=0.9; if(koVoice) u.voice=koVoice;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- 경과일 · 안내 내용 ---------- */
+function curDay(){
+  if(S.mode==='linked' && S.patient){ const d=parseDate(S.patient.surgeryDate); if(!d) return 0; return Math.max(0,daysBetween(d,today0())); }
+  return S.setup.day==null?0:S.setup.day;
+}
+function dayGroup(d){ return d<=0?'d0':d<=2?'d12':d===3?'d3':d<=7?'d47':'d8'; }
+function dayLabel(d){
+  if(S.mode==='direct'){ if(d>=8) return '수술 후 일주일이 넘었어요'; if(d>=4) return '수술 후 4~7일째'; }
+  return d<=0?'오늘 수술하셨어요':'수술 후 '+d+'일째';
+}
+function noseCare(){
+  if(S.mode==='linked' && S.patient){ const p=S.patient; return p.procedure==='sinus'||p.procedure==='gbr'||(p.implants||[]).some(i=>i.graft); }
+  return S.setup.heard.includes('graft')||S.setup.heard.includes('nose');
+}
+function curJaw(){ if(S.mode==='linked' && S.patient) return jawFromSites(S.patient.implants)||''; return S.setup.jaw||''; }
+function showNoseQ(){ const j=curJaw(); return noseCare()||j==='upper'||j==='both'; }
+
+const GUIDE = {
+  d0:{t:'수술한 날 지켜 주세요', items:[
+    ['거즈를 1~2시간 꼭 물고 계세요','자주 빼서 확인하지 말고 지그시 눌러 주세요.'],
+    ['침이나 피는 뱉지 말고 삼켜 주세요','뱉으면 피가 다시 날 수 있어요.'],
+    ['48시간 동안 차갑게 찜질해 주세요','얼음 주머니를 20분 대고 10분 쉬기를 반복해 주세요.']]},
+  d12:{t:'수술 후 1~2일째 지켜 주세요', items:[
+    ['2~3일째 붓기와 멍이 가장 심해요','걱정하지 않으셔도 되는 회복 과정이에요.'],
+    ['차가운 찜질을 계속해 주세요','20분 대고 10분 쉬기를 반복해 주세요.'],
+    ['수술하지 않은 반대쪽으로 부드러운 음식을 드세요','죽, 계란찜처럼 씹기 쉬운 음식이 좋아요.']]},
+  d3:{t:'수술 후 3일째 지켜 주세요', items:[
+    ['이제 미지근한 찜질로 바꿔 주세요','열감이 느껴지거나 고름이 나오면 찜질을 멈추고 병원에 알려 주세요.'],
+    ['빨대와 사우나는 피해 주세요','입 안에 힘이 들어가거나 몸이 뜨거워지면 다시 피가 날 수 있어요.'],
+    ['술과 담배는 하지 마세요','상처가 늦게 아물 수 있어요.']]},
+  d47:{t:'수술 후 4~7일째 지켜 주세요', items:[
+    ['좋아지다가 다시 붓거나 아프면 바로 알려 주세요','이 화면으로 보내시거나 병원에 전화해 주세요.'],
+    ['실밥은 직접 뽑지 마세요','병원에서 안전하게 뽑아 드려요.'],
+    ['실밥 뽑는 날','__SUTURE__']]},
+  d8:{t:'수술 후 일주일이 지났어요', items:[
+    ['좋아지다가 다시 붓거나 아프면 바로 알려 주세요','이 화면으로 보내시거나 병원에 전화해 주세요.'],
+    ['실밥은 직접 뽑지 마세요','아직 실밥이 있다면 병원에서 뽑아 드려요.'],
+    ['정기 검진 날짜를 꼭 지켜 주세요','오래 쓰시려면 정기 검진이 가장 중요해요.']]},
+  nose:{t:'코 관련 주의사항', items:[
+    ['2~3주 동안 코를 풀지 마세요','코를 풀면 수술 부위에 압력이 가요.'],
+    ['재채기는 입을 벌리고 하세요','코와 입으로 바람을 함께 내보내 주세요.'],
+    ['수술 부위나 작은 알갱이를 건드리지 마세요','혀나 손으로 만지지 말고, 알갱이가 조금 나와도 놀라지 마세요.']]}
+};
+const RULES = {
+  d0:['거즈를 1~2시간 물고 있었어요','침과 피를 뱉지 않고 삼켰어요','차가운 찜질을 했어요','술과 담배를 하지 않았어요'],
+  d12:['차가운 찜질을 했어요','반대쪽으로 부드러운 음식을 먹었어요','빨대를 쓰지 않았어요','술과 담배를 하지 않았어요'],
+  d3:['미지근한 찜질로 바꿨어요','빨대와 사우나를 피했어요','술과 담배를 하지 않았어요'],
+  d47:['실밥을 직접 건드리지 않았어요','부드러운 칫솔로 조심히 닦았어요','술과 담배를 하지 않았어요'],
+  d8:['실밥을 직접 건드리지 않았어요','부드러운 칫솔로 조심히 닦았어요','술과 담배를 하지 않았어요'],
+  nose:['코를 풀지 않았어요','재채기는 입을 벌리고 했어요']
+};
+function rulesNow(){ const g=dayGroup(curDay()); return RULES[g].concat(noseCare()?RULES.nose:[]); }
+function suture(){ const s=S.patient&&S.patient.sutureDate; return s?fmtDate(s)+' 예정이에요. 이날 병원에 오세요.':'병원에서 알려 드린 날짜에 오세요.'; }
+function guideHtml(g){
+  return '<ul class="guide">'+g.items.map((it,i)=>'<li><span class="n">'+(i+1)+'</span><div><b>'+esc(it[0])+'</b><em>'+esc(it[1]==='__SUTURE__'?suture():it[1])+'</em></div></li>').join('')+'</ul>';
+}
+function guideSpeech(){
+  const d=curDay(), g=GUIDE[dayGroup(d)];
+  let t=dayLabel(d)+'. '+g.t+'. '+g.items.map((it,i)=>(i+1)+'. '+it[0]+'. '+(it[1]==='__SUTURE__'?suture():it[1])).join(' ');
+  if(noseCare()) t+=' '+GUIDE.nose.t+'. '+GUIDE.nose.items.map(it=>it[0]+'. ').join(' ');
+  return t;
+}
+
+/* ---------- 문항 ---------- */
+const OPT = {
+  bleeding:[['stopped','피가 멈췄어요'],['little','침에 조금 섞여 나와요'],['heavy','거즈를 물어도 계속 피가 나요']],
+  swelling:[['better','조금씩 괜찮아지고 있어요'],['swollen','볼이 붓고 멍이 들었어요'],['worse','갈수록 더 붓고 아파요']],
+  med:[['yes','네, 시간 맞춰 먹고 있어요'],['no','깜빡하고 못 먹었어요'],['none','받은 약이 없어요']]
+};
+const PAIN = {1:'거의 안 아파요',2:'조금 아파요',3:'참을 만해요',4:'많이 아파요',5:'참기 힘들어요'};
+function signQs(){
+  const q=[
+    ['emergency','숨쉬기나 삼키기가 힘들거나, 눈 주변이나 목이 갑자기 부었나요?'],
+    ['numb','입술, 턱, 혀가 얼얼하고 남의 살처럼 느껴지나요?'],
+    ['infection','열이 나거나 춥고 떨리나요? 입에서 고름 맛이나 심한 냄새가 나나요?'],
+    ['wound','꿰맨 자리가 벌어지거나 실이 풀렸나요? 잇몸 위 은색 나사(뚜껑)가 흔들리나요?'],
+    ['allergy','약을 먹은 뒤 두드러기가 나거나, 심하게 토하거나 설사를 하나요?']];
+  if(showNoseQ()) q.push(['sinus','코피가 계속 나거나, 물을 마시면 코로 넘어가거나, 입에서 코로 바람이 새나요?']);
+  return q;
+}
+const SETUP_Q = [
+  {k:'day', t:'수술한 지 얼마나 되셨나요?', o:[[0,'오늘 수술했어요'],[1,'어제 수술했어요 (1일째)'],[2,'이틀째예요'],[3,'사흘째예요'],[4,'4~7일째예요'],[8,'일주일이 넘었어요']]},
+  {k:'jaw', t:'어디를 수술하셨나요?', o:[['upper','윗니 (위쪽)'],['lower','아랫니 (아래쪽)'],['both','위·아래 모두']]},
+  {k:'heard', multi:true, t:'병원에서 들은 주의사항이 있나요?', s:'여러 개 고를 수 있어요. 모르시면 건너뛰셔도 돼요.', o:[['graft','뼈이식을 같이 했다고 들었어요'],['nose','코를 풀지 말라고 들었어요'],['none','따로 들은 게 없어요 · 잘 모르겠어요']]}
+];
+
+/* ---------- 우선 확인 필요 여부 (병원 기준과 동일한 규칙, 진단 아님) ---------- */
+function levelOf(r){
+  const s=r.signs||{}, d=+r.day||0, p=+r.pain||0;
+  if(s.emergency||r.bleeding==='heavy'||(s.numb&&d>=1)||s.infection||(d>=4&&(r.swelling==='worse'||p>=4))||s.sinus||s.allergy) return 'urgent';
+  if(s.wound||(r.bleeding==='little'&&d>=3)||(d<4&&p>=4)||r.med==='no'||(s.numb&&d<1)) return 'caution';
+  return 'normal';
+}
+
+/* ---------- 데이터 불러오기 ---------- */
+function linkFromUrl(){
+  const p=new URLSearchParams(location.search);
+  return {c:(p.get('c')||'').trim().toUpperCase(), pid:(p.get('pid')||'').trim(), db:normDb(p.get('db'))};
+}
+async function loadLinked(){
+  S.loading=true; S.loadError=''; render();
+  const base=S.db?S.db+'/denticheck/clinics/'+encodeURIComponent(S.code):'';
+  const cacheKey='denticheck.card.'+S.code+'.'+S.pid;
+  let patient=null, clinic=null, fromNet=false;
+  try{
+    if(base){
+      const [pr,cr]=await Promise.all([fetchT(base+'/patients/'+encodeURIComponent(S.pid)+'.json'),fetchT(base+'/config.json')]);
+      if(pr.ok) patient=await pr.json();
+      if(cr.ok) clinic=await cr.json();
+      if(patient) fromNet=true;
+    }else{
+      const map=LS.get('denticheck.'+S.code+'.patients',{})||{};
+      patient=Array.isArray(map)?map.find(x=>x&&x.pid===S.pid):map[S.pid];
+      const cfg=LS.get('denticheck.config',null);
+      if(cfg&&cfg.code===S.code) clinic=cfg;
+      if(patient) fromNet=true;
+    }
+  }catch(e){ /* 네트워크 오류 → 저장된 카드 사용 */ }
+  const cache=LS.get(cacheKey,null);
+  if(fromNet&&patient){
+    clinic=clinic||(cache&&cache.clinic)||{};
+    LS.set(cacheKey,{patient,clinic:{clinicName:clinic.clinicName||'',clinicPhone:clinic.clinicPhone||'',address:clinic.address||'',director:clinic.director||''},savedAt:new Date().toISOString()});
+    S.cardSavedAt='';
+  }else if(cache&&cache.patient){
+    patient=cache.patient; clinic=cache.clinic; S.cardSavedAt=cache.savedAt||'';
+  }
+  S.loading=false;
+  if(!patient){ S.loadError='병원 정보를 불러오지 못했어요. 인터넷 연결을 확인하시거나, 병원에서 받은 링크를 다시 눌러 주세요.'; render(); return; }
+  S.patient=patient; S.clinic=clinic||{};
+  render();
+  if(S.tab==='recover') speak(stepSpeech());
+}
+async function loadClinicOnly(){
+  if(!S.code) return;
+  try{
+    if(S.db){ const r=await fetchT(S.db+'/denticheck/clinics/'+encodeURIComponent(S.code)+'/config.json'); if(r.ok){ const c=await r.json(); if(c){ S.clinic=c; LS.set('denticheck.patient.clinic.'+S.code,c); } } }
+    else { const cfg=LS.get('denticheck.config',null); if(cfg&&cfg.code===S.code) S.clinic=cfg; }
+  }catch(e){}
+  if(!S.clinic) S.clinic=LS.get('denticheck.patient.clinic.'+S.code,null);
+  updateHeader();
+}
+
+/* ---------- 화면 ---------- */
+function updateHeader(){
+  const cn=S.clinic&&S.clinic.clinicName; $('#hdrSub').textContent=cn?cn:'수술 후 회복 확인';
+  $('#btnBig').setAttribute('aria-pressed',S.a11y.big?'true':'false');
+  $('#btnVoice').setAttribute('aria-pressed',S.a11y.voice?'true':'false');
+  document.documentElement.classList.toggle('big',!!S.a11y.big);
+  const cardOk=S.mode==='linked'&&!!S.patient;
+  const tc=$('#tabCard'); tc.disabled=!cardOk; tc.title=cardOk?'':'병원에서 받은 링크로 열면 볼 수 있어요';
+  $('#tabRecover').setAttribute('aria-selected',S.tab==='recover'?'true':'false');
+  tc.setAttribute('aria-selected',S.tab==='card'?'true':'false');
+}
+function render(){
+  updateHeader();
+  const app=$('#app');
+  app.innerHTML = S.tab==='card' ? renderCard() : renderRecover();
+  if(S.tab==='card') afterCard();
+}
+function disclaimer(){
+  return '<p class="disc">이 앱은 진단이나 처방을 하지 않습니다.<br>보내신 기록은 담당 의료진이 직접 확인하고 필요하면 연락드립니다.<br>'+
+    '<a href="#" data-act="consentOpen">개인정보 동의 다시 보기</a></p>';
+}
+function progress(n){ let h='<div class="prog" aria-hidden="true">'; for(let i=1;i<=4;i++) h+='<i class="'+(i<=n?'on':'')+'"></i>'; return h+'</div>'; }
+function stepHead(n,title,sub){
+  return progress(n)+'<div class="headrow"><div><div class="eyebrow">4단계 중 '+n+'단계</div><h1>'+esc(title)+'</h1>'+(sub?'<p class="sub">'+esc(sub)+'</p>':'')+'</div>'+
+    '<button class="listen" data-act="speakStep" aria-label="다시 듣기">'+ic('speaker')+'다시 듣기</button></div>';
+}
+function optBtns(key,list,cur,cls){
+  return '<div class="opts '+(cls||'')+'">'+list.map(([v,l])=>'<button class="opt" data-act="pick" data-k="'+key+'" data-v="'+esc(v)+'" aria-pressed="'+(String(cur)===String(v)?'true':'false')+'"><span class="ck">'+ic('check')+'</span><span>'+esc(l)+'</span></button>').join('')+'</div>';
+}
+
+function renderRecover(){
+  if(S.loading) return '<div class="glass panel center"><div class="spin"></div><p class="sub">병원 정보를 불러오고 있어요</p></div>';
+  if(S.loadError) return '<div class="glass panel"><h2>'+ic('info')+' 정보를 찾지 못했어요</h2><p class="sub">'+esc(S.loadError)+'</p><div class="btns3"><button class="btn dark" data-act="reload">'+ic('refresh')+'다시 불러오기</button><button class="btn" data-act="connectOpen">병원코드·고유번호 다시 넣기</button><button class="btn" data-act="directFallback">링크 없이 회복 확인하기</button></div></div>'+disclaimer();
+  if(S.mode==='linked'&&!S.patient) return '<div class="glass panel center"><div class="spin"></div><p class="sub">병원 정보를 불러오고 있어요</p></div>';
+  if(S.done) return renderDone();
+  if(S.mode==='direct'&&!S.setupDone) return renderSetup();
+  return [null,renderStep1,renderStep2,renderStep3,renderStep4][S.step]();
+}
+
+function groupId(v){ return String(v||'').replace(/(.{4})(?=.)/g,'$1 '); }
+function idPanel(title){
+  return '<div class="glass panel"><div class="headrow"><h2 class="mt0">'+esc(title||'내 연결 정보')+'</h2>'+ic('lock')+'</div>'+
+    '<div class="idrow"><span class="k">병원코드</span><span class="v">'+esc(S.code)+'</span><button class="btn sm" data-act="copy" data-v="'+esc(S.code)+'" data-l="병원코드">복사</button></div>'+
+    '<div class="idrow"><span class="k">내 고유번호</span><span class="v">'+esc(groupId(S.pid))+'</span><button class="btn sm" data-act="copy" data-v="'+esc(S.pid)+'" data-l="고유번호">복사</button></div>'+
+    '<p class="sub" style="font-size:.85rem;margin-top:8px">링크를 잃어버리면 이 두 가지로 다시 연결할 수 있어요. 병원에 문의할 때 알려 주세요. 고유번호는 다른 사람에게 알려주지 마세요.</p>'+
+    '<button class="btn sm block" style="margin-top:6px" data-act="copyLink">'+ic('download')+'내 접속 링크 복사</button></div>';
+}
+function myLink(){ const u=location.href.split('?')[0]; return u+'?c='+encodeURIComponent(S.code)+'&pid='+encodeURIComponent(S.pid)+(S.db?'&db='+encodeURIComponent(S.db):''); }
+async function copyText(t,label){
+  try{ if(navigator.clipboard&&window.isSecureContext){ await navigator.clipboard.writeText(t); } else { throw 0; } }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(_){} ta.remove(); }
+  toast((label||'내용')+'을(를) 복사했어요');
+}
+function openConnect(){
+  $('#overlay').innerHTML='<div class="sheet"><div class="eyebrow">'+ic('lock')+'병원 정보 연결</div><h1>병원코드와 고유번호로 연결하기</h1>'+
+    '<p class="sub">병원에서 받은 안내문에 적힌 두 가지를 넣어 주세요. 연결되면 내 회복 안내와 임플란트 카드를 볼 수 있어요.</p>'+
+    '<label class="field"><span>병원코드</span><input class="input" id="cnCode" value="'+esc(S.code)+'" placeholder="DC-로 시작하는 코드" autocapitalize="characters" autocomplete="off"></label>'+
+    '<label class="field"><span>내 고유번호</span><input class="input" id="cnPid" placeholder="영문과 숫자 16자리 이상" autocapitalize="none" autocomplete="off" spellcheck="false"></label>'+
+    '<div class="btns3"><button class="btn dark" data-act="connectGo">연결하기</button><button class="btn" data-act="closeOverlay">닫기</button></div></div>';
+  $('#overlay').classList.add('on');
+  speak('병원코드와 고유번호를 넣어 주세요.');
+}
+function renderSetup(){
+  const q=SETUP_Q[S.setup.q], cur=S.setup[q.k];
+  let h='<div class="prog" aria-hidden="true">'+SETUP_Q.map((x,i)=>'<i class="'+(i<=S.setup.q?'on':'')+'"></i>').join('')+'</div>';
+  h+='<div class="headrow"><div><div class="eyebrow">질문 '+(S.setup.q+1)+' / 3</div><h1>'+esc(q.t)+'</h1>'+(q.s?'<p class="sub">'+esc(q.s)+'</p>':'')+'</div><button class="listen" data-act="speakStep">'+ic('speaker')+'다시 듣기</button></div>';
+  h+='<div class="glass panel"><div class="opts">'+q.o.map(([v,l])=>{
+    const on=q.multi?cur.includes(v):String(cur)===String(v);
+    return '<button class="opt" data-act="setup" data-v="'+esc(v)+'" aria-pressed="'+(on?'true':'false')+'"><span class="ck">'+ic('check')+'</span><span>'+esc(l)+'</span></button>';
+  }).join('')+'</div></div>';
+  h+='<div class="navrow">'+(S.setup.q>0?'<button class="btn back" data-act="setupBack">'+ic('left')+'이전</button>':'')+
+     (q.multi?'<button class="btn" data-act="setupSkip">건너뛰기</button><button class="btn dark" data-act="setupNext">다음'+ic('right')+'</button>':'')+'</div>';
+  if(S.setup.q===0) h+='<div class="center"><button class="linkbtn" data-act="connectOpen">병원코드와 고유번호가 있어요 · 연결하기</button></div>';
+  return h+disclaimer();
+}
+
+function renderStep1(){
+  const d=curDay(), g=GUIDE[dayGroup(d)];
+  let h=stepHead(1,dayLabel(d),S.mode==='linked'?'오늘 지켜야 할 내용을 확인해 주세요.':'오늘 지켜야 할 내용을 확인해 주세요.');
+  h+='<div class="glass panel"><div class="headrow"><h2 class="mt0">'+esc(g.t)+'</h2><button class="listen" data-act="speakGuide">'+ic('play')+'소리 듣기</button></div>'+guideHtml(g)+'</div>';
+  if(noseCare()) h+='<div class="glass panel"><h2 class="mt0">'+esc(GUIDE.nose.t)+'</h2>'+guideHtml(GUIDE.nose)+'</div>';
+  h+='<div class="glass panel"><h2 class="mt0">본인 확인</h2>';
+  if(S.mode==='linked'){
+    const p=S.patient;
+    h+='<p class="sub">'+esc(p.name)+'님의 회복 기록을 '+esc((S.clinic&&S.clinic.clinicName)||'병원')+'으로 보내요.</p>'+
+      '<div class="opts" style="margin-top:12px"><button class="opt" data-act="confirmId" aria-pressed="'+(S.r.confirm?'true':'false')+'"><span class="ck">'+ic('check')+'</span><span>네, '+esc(p.name)+' 본인(또는 보호자)이 맞아요</span></button></div>';
+  }else{
+    if(!S.code) h+='<label class="field"><span>병원코드</span><input class="input" data-field="codeInput" value="'+esc(S.r.codeInput)+'" placeholder="DC-로 시작하는 코드" autocapitalize="characters" autocomplete="off"></label><p class="sub" style="font-size:.85rem">병원 안내문이나 접수대에 적힌 코드를 넣어 주세요.</p>';
+    h+='<label class="field"><span>이름</span><input class="input" data-field="name" value="'+esc(S.r.name)+'" placeholder="홍길동" autocomplete="name"></label>'+
+       '<label class="field"><span>휴대폰 번호</span><input class="input" data-field="phone" value="'+esc(S.r.phone)+'" placeholder="010-0000-0000" inputmode="tel" autocomplete="tel"></label>';
+  }
+  h+='</div>'+(S.mode==='linked'?idPanel():'')+'<div class="navrow">'+(S.mode==='direct'?'<button class="btn back" data-act="setupBack">'+ic('left')+'이전</button>':'')+'<button class="btn dark" data-act="next">다음'+ic('right')+'</button></div>';
+  return h+disclaimer();
+}
+function renderStep2(){
+  let h=stepHead(2,'지금 상태를 골라 주세요','가장 가까운 것을 하나씩 눌러 주세요.');
+  h+='<div class="glass panel"><div class="q mt0">피는 어떤가요?</div>'+optBtns('bleeding',OPT.bleeding,S.r.bleeding)+
+     '<div class="q">붓기와 아픈 정도는 어떤가요?</div>'+optBtns('swelling',OPT.swelling,S.r.swelling)+
+     '<div class="q">지금 얼마나 아프세요?</div><p class="sub" style="margin-bottom:10px">1은 거의 안 아픔, 5는 참기 힘들 정도예요.</p>'+
+     '<div class="opts c5">'+[1,2,3,4,5].map(n=>'<button class="opt num" data-act="pick" data-k="pain" data-v="'+n+'" aria-pressed="'+(S.r.pain===n?'true':'false')+'" aria-label="'+n+'점, '+PAIN[n]+'">'+n+'</button>').join('')+'</div>'+
+     (S.r.pain?'<p class="sub" style="margin-top:8px">'+S.r.pain+'점 · '+PAIN[S.r.pain]+'</p>':'')+'</div>';
+  h+='<div class="navrow"><button class="btn back" data-act="prev">'+ic('left')+'이전</button><button class="btn dark" data-act="next">다음'+ic('right')+'</button></div>';
+  return h+disclaimer();
+}
+function emergencyBox(){
+  const ph=S.clinic&&S.clinic.clinicPhone;
+  return '<div class="alert" role="alert"><h2>'+ic('alert')+'지금 바로 119에 전화하세요</h2><p>숨쉬기나 삼키기가 힘들면 <b>앱에서 기다리지 마세요.</b> 이 기록은 병원에 전달되지만, 의료진이 바로 보지 못할 수 있어요.</p>'+
+    '<div class="btns3"><a class="btn dark block" href="tel:119">'+ic('phone')+'119 전화 연결</a>'+(ph?'<a class="btn block" href="'+telHref(ph)+'">'+ic('phone')+'병원에 전화 ('+esc(ph)+')</a>':'')+'</div></div>';
+}
+function renderStep3(){
+  let h=stepHead(3,'해당하는 것이 있나요?','하나씩 "예" 또는 "아니요"를 눌러 주세요.');
+  if(S.r.signs.emergency===true) h+=emergencyBox();
+  h+='<div class="glass panel">'+signQs().map(([k,t])=>{ const v=S.r.signs[k];
+    return '<div class="yn"><p>'+esc(t)+'</p><div class="opts">'+
+      '<button class="opt" data-act="sign" data-k="'+k+'" data-v="yes" aria-pressed="'+(v===true?'true':'false')+'"><span class="ck">'+ic('check')+'</span><span>예</span></button>'+
+      '<button class="opt" data-act="sign" data-k="'+k+'" data-v="no" aria-pressed="'+(v===false?'true':'false')+'"><span class="ck">'+ic('check')+'</span><span>아니요</span></button></div></div>';
+  }).join('')+'</div>';
+  h+='<div class="navrow"><button class="btn back" data-act="prev">'+ic('left')+'이전</button><button class="btn dark" data-act="next">다음'+ic('right')+'</button></div>';
+  return h+disclaimer();
+}
+function renderStep4(){
+  const agreed=S.consent&&S.consent.agreed;
+  let h=stepHead(4,'약과 오늘 지킨 것','마지막 단계예요. 확인 후 보내 주세요.');
+  h+='<div class="glass panel"><div class="q mt0">병원에서 받은 약을 드시고 있나요?</div>'+optBtns('med',OPT.med,S.r.med)+
+     '<div class="q">오늘 지킨 것을 모두 눌러 주세요</div><div class="opts">'+rulesNow().map(t=>'<button class="opt" data-act="rule" data-v="'+esc(t)+'" aria-pressed="'+(S.r.rules.includes(t)?'true':'false')+'"><span class="ck">'+ic('check')+'</span><span>'+esc(t)+'</span></button>').join('')+'</div>'+
+     '<label class="field" style="margin-top:18px"><span>병원에 하고 싶은 말 (선택)</span><textarea class="input" data-field="memo" placeholder="예: 밤에 조금 더 아팠어요">'+esc(S.r.memo)+'</textarea></label>'+
+     '<details class="acc"'+(S.r.photo?' open':'')+'><summary>'+ic('camera')+'사진 붙이기 (선택)'+ic('chev','chev')+'</summary><div class="in">'+
+       '<p class="sub">입안 수술 부위는 찍기 어렵습니다. 사진 없이 바로 보내셔도 됩니다.<br>볼이 부은 모습처럼 바깥에서 보이는 것만 찍어 주셔도 충분해요.</p>'+
+       (S.r.photo?'<div class="photo-prev"><img src="'+S.r.photo+'" alt="붙인 사진"></div><div class="row" style="margin-top:10px"><button class="btn sm" data-act="photoPick">다시 고르기</button><button class="btn sm" data-act="photoRemove">사진 빼기</button></div>'
+                 :'<button class="btn block" style="margin-top:12px" data-act="photoPick">'+ic('camera')+'사진 고르기</button>')+
+     '</div></details></div>';
+  if(!agreed) h+='<div class="alert amber"><h2>'+ic('lock')+'동의가 필요해요</h2><p>회복 기록을 병원에 보내려면 건강정보 수집·이용에 동의해 주셔야 해요. 동의하지 않으셔도 회복 안내는 계속 보실 수 있어요.</p><button class="btn block" data-act="consentOpen">동의 화면 보기</button></div>';
+  h+='<div class="navrow"><button class="btn back" data-act="prev">'+ic('left')+'이전</button><button class="btn dark" data-act="submit"'+(agreed&&!S.sending?'':' disabled')+'>'+(S.sending?'보내는 중…':'병원으로 보내기')+'</button></div>';
+  return h+disclaimer();
+}
+function renderDone(){
+  const D=S.done, ph=S.clinic&&S.clinic.clinicPhone;
+  const call=ph?'<a class="btn dark block" href="'+telHref(ph)+'">'+ic('phone')+'병원에 전화하기 ('+esc(ph)+')</a>':'<p class="sub">병원 대표번호로 전화해 주세요.</p>';
+  let h='';
+  if(D.state==='fail'){
+    h+='<div class="alert amber" style="margin-top:20px"><h2>'+ic('alert')+'아직 보내지 못했어요</h2><p>인터넷 연결이 불안정할 수 있어요. 다시 보내기를 눌러 주세요. 급하시면 병원에 바로 전화해 주세요.</p>'+
+       '<div class="btns3"><button class="btn dark block" data-act="retry">'+ic('refresh')+'다시 보내기</button>'+(ph?'<a class="btn block" href="'+telHref(ph)+'">'+ic('phone')+'병원에 전화하기</a>':'')+'</div></div>';
+  }else{
+    if(D.level==='urgent'){
+      h+='<div class="alert" role="alert" style="margin-top:20px"><h2>'+ic('phone')+'병원에 바로 전화해 주세요</h2><p>보내신 내용 중 의료진이 먼저 확인해야 할 증상이 있어요. 기록은 전달되었지만, 기다리지 마시고 지금 전화해 주세요.</p>'+
+         '<div class="btns3">'+call+(D.rep.signs.emergency?'<a class="btn rose block" href="tel:119">'+ic('phone')+'숨쉬기가 힘들면 119</a>':'')+'</div></div>';
+    }else if(D.level==='caution'){
+      h+='<div class="alert amber" style="margin-top:20px"><h2>'+ic('check')+'병원에 잘 전달되었어요</h2><p>의료진이 확인한 뒤 필요하면 연락드릴게요. 그 사이 더 나빠지면 바로 전화해 주세요.</p>'+(ph?'<a class="btn block" href="'+telHref(ph)+'">'+ic('phone')+'병원에 전화하기</a>':'')+'</div>';
+    }else{
+      h+='<div class="alert ok" style="margin-top:20px"><h2>'+ic('check')+'병원에 잘 전달되었어요</h2><p>담당 의료진이 기록을 확인할게요. 오늘 안내를 지키며 편히 쉬세요. 더 나빠지면 언제든 다시 보내시거나 전화해 주세요.</p>'+(ph?'<a class="btn block" href="'+telHref(ph)+'">'+ic('phone')+'병원에 전화하기</a>':'')+'</div>';
+    }
+  }
+  h+='<div class="glass panel"><h2 class="mt0">오늘 다시 볼 안내</h2>'+guideHtml(GUIDE[dayGroup(curDay())])+'</div>';
+  h+='<button class="btn block" data-act="restart">처음 화면으로</button>';
+  return h+disclaimer();
+}
+
+/* ---------- 임플란트 카드 ---------- */
+function cardData(){ return {p:S.patient||{}, c:S.clinic||{}}; }
+function placedDate(p){ const l=(p.implants||[]).map(i=>i.placedAt).filter(Boolean).sort(); return l[0]||p.surgeryDate||''; }
+function cardPayload(){
+  const {p,c}=cardData();
+  const o={t:'DC1',n:p.name||'',by:p.birthYear||'',cn:c.clinicName||'',cp:c.clinicPhone||'',cc:p.code||S.code,sd:p.surgeryDate||'',nc:p.nextCheckup||'',dr:p.doctor||'',ci:String(p.cardIssuedAt||'').slice(0,10),
+    im:(p.implants||[]).map(i=>[i.site||'',i.maker||'',i.system||'',i.diameter||'',i.length||'',i.lot||'',i.abutment||'',i.prosthesis||'',i.graft?1:0,i.placedAt||'',i.loadedAt||'',i.warrantyYears||''])};
+  return JSON.stringify(o);
+}
+function checkupBadge(p){
+  const d=parseDate(p.nextCheckup); if(!d) return '';
+  const left=daysBetween(today0(),d);
+  if(left<0) return '<span class="badge amber"><i class="dot amber"></i>정기검진 날짜가 지났어요. 병원에 연락해 주세요</span>';
+  if(left<=7) return '<span class="badge amber"><i class="dot amber"></i>'+(left===0?'오늘이 정기검진일이에요':'정기검진이 '+left+'일 남았어요')+'</span>';
+  return '';
+}
+function impLine(i){
+  const sz=(i.diameter||i.length)?('Ø'+(i.diameter||'-')+' × '+(i.length||'-')+'mm'):'';
+  return {head:(i.site||'')+' · '+[i.maker,i.system].filter(Boolean).join(' '), size:sz};
+}
+function renderCard(){
+  if(S.mode!=='linked'||!S.patient) return '<div class="glass panel" style="margin-top:20px"><h2>'+ic('lock')+' 카드는 병원 링크로 볼 수 있어요</h2><p class="sub">병원에서 문자나 카카오톡으로 보내 드린 링크를 눌러 열면, 내 임플란트 카드가 이 화면에 나타나요.</p></div>';
+  const {p,c}=cardData(); const imps=p.implants||[];
+  if(!imps.length) return '<div class="glass panel" style="margin-top:20px"><h2>아직 카드 정보가 없어요</h2><p class="sub">병원에서 임플란트 정보를 등록하면 여기에 카드가 만들어져요.</p></div>';
+  let h='<div class="card-top"><div><div class="eyebrow">'+ic('shield')+'내 임플란트 카드</div></div>'+checkupBadge(p)+'</div>';
+  if(S.cardSavedAt) h+='<div class="note" style="margin-bottom:10px">'+ic('info')+'<span>인터넷 없이 폰에 저장된 카드를 보여드려요. (저장: '+esc(fmtDot(S.cardSavedAt.slice(0,10)))+')</span></div>';
+  h+='<div class="card-wrap"><div class="card3d'+(S.flipped?' flipped':'')+'" id="card3d" data-act="flip" role="button" tabindex="0" aria-label="카드 뒤집기">'+
+    '<div class="face front"><div class="cf-head"><div class="cf-brand"><span class="mk">'+ic('tooth')+'</span>IMPLANT CARD</div><span class="cf-kind">임플란트 카드</span></div>'+
+      '<div class="cf-name">'+esc(p.name)+'</div><div class="cf-clinic">'+esc(c.clinicName||'')+'</div>'+
+      '<div class="cf-meta"><div>식립일<b>'+esc(fmtDot(placedDate(p)))+'</b></div><div>대표번호<b>'+esc(c.clinicPhone||'-')+'</b></div></div>'+
+      '<div class="cf-sites">'+imps.slice(0,6).map(i=>'<span>'+esc(i.site)+' '+esc(i.maker||'')+'</span>').join('')+(imps.length>6?'<span>외 '+(imps.length-6)+'개</span>':'')+'</div><div class="strip"></div></div>'+
+    '<div class="face back"><div class="cb-title"><span>임플란트 상세 정보</span><span>'+imps.length+'개</span></div><div class="cb-list">'+
+      imps.map(i=>{ const L=impLine(i), exp=addYears(i.placedAt||p.surgeryDate,i.warrantyYears);
+        return '<div class="cb-item"><b>'+esc(L.head)+'</b><div>'+esc([L.size,i.lot?'LOT '+i.lot:''].filter(Boolean).join(' · '))+'</div>'+
+          '<div>'+esc([i.abutment?'어벗먼트 '+i.abutment:'',i.prosthesis?'보철 '+i.prosthesis:''].filter(Boolean).join(' · '))+'</div>'+
+          (i.warrantyYears?'<div>보증 '+esc(i.warrantyYears)+'년 · '+esc(fmtDot(exp))+'까지</div>':'')+'</div>'; }).join('')+
+    '</div><div class="cb-foot"><span>다음 정기검진</span><b>'+esc(p.nextCheckup?fmtDot(p.nextCheckup):'병원 안내에 따름')+'</b></div><div class="strip"></div></div>'+
+  '</div></div><p class="flip-hint">'+ic('flip')+' 카드를 누르면 '+(S.flipped?'앞면':'뒷면(자세한 정보)')+'을 볼 수 있어요</p>';
+  h+='<div class="glass panel"><div class="qrbox"><canvas id="qrSmall" aria-label="임플란트 카드 QR 코드"></canvas><div><h2 class="mt0">다른 치과에 보여주세요</h2><p class="sub">이사하거나 다른 치과에 가셔도 이 카드를 보여주시면, 어떤 임플란트가 들어 있는지 바로 알 수 있어요. 치과에서 QR을 찍으면 정보가 읽혀요.</p></div></div>'+
+     '<div class="btns3"><button class="btn dark" data-act="showOther">'+ic('qr')+'다른 치과에 보여주기</button><button class="btn" data-act="saveImg">'+ic('download')+'카드 이미지로 저장</button><button class="btn" data-act="speakCard">'+ic('speaker')+'음성으로 듣기</button></div></div>';
+  h+='<div class="glass panel"><h2 class="mt0">부위별 정보</h2><table class="spec">'+imps.map(i=>'<tr><td>'+esc(i.site)+'<br><small>'+esc(sitePlain(i.site))+'</small></td><td>'+esc([i.maker,i.system].filter(Boolean).join(' '))+'<br>'+esc(impLine(i).size)+(i.lot?' · LOT '+esc(i.lot):'')+'</td></tr>').join('')+'</table>'+
+     '<p class="sub" style="margin-top:10px;font-size:.85rem">카드는 이 폰에 저장되어 인터넷이 없어도 볼 수 있어요. 정보가 바뀌면 병원에서 새 링크를 보내 드려요.</p></div>';
+  h+=idPanel();
+  return h+disclaimer();
+}
+function afterCard(){ const cv=$('#qrSmall'); if(cv){ try{ QR.draw(cv,cardPayload(),null,{px:300}); }catch(e){ cv.replaceWith(Object.assign(document.createElement('p'),{textContent:'QR을 만들 수 없어요'})); } } }
+function cardSpeech(){
+  const {p,c}=cardData(); const imps=p.implants||[];
+  let t=p.name+'님의 임플란트 카드입니다. '+(c.clinicName||'')+'에서 '+fmtDate(placedDate(p))+'에 심었습니다. 병원 대표번호는 '+(c.clinicPhone||'없음')+'입니다. ';
+  t+='임플란트는 모두 '+imps.length+'개입니다. '+imps.map(i=>sitePlain(i.site)+', '+(i.maker||'')+' 제품.').join(' ');
+  if(p.nextCheckup) t+=' 다음 정기검진일은 '+fmtDate(p.nextCheckup)+'입니다.';
+  t+=' 다른 치과에 가시면 이 카드를 보여주세요.';
+  return t;
+}
+function showOther(){
+  const {p,c}=cardData(); const el=$('#show');
+  el.innerHTML='<button class="btn close" data-act="closeShow">'+ic('x')+'닫기</button><h1>임플란트 카드</h1>'+
+    '<div class="big"><b>'+esc(p.name)+'</b>'+(p.birthYear?' ('+esc(p.birthYear)+'년생)':'')+'<br>'+esc(c.clinicName||'')+' · '+esc(c.clinicPhone||'')+'<br>식립일 '+esc(fmtDot(placedDate(p)))+'</div>'+
+    '<canvas class="qrbig" id="qrBig"></canvas>'+
+    (p.implants||[]).map(i=>{ const L=impLine(i), exp=addYears(i.placedAt||p.surgeryDate,i.warrantyYears);
+      return '<div class="imp big"><b>'+esc(L.head)+'</b><br>'+esc(L.size)+(i.lot?' · LOT '+esc(i.lot):'')+'<br>'+esc([i.abutment?'어벗먼트 '+i.abutment:'',i.prosthesis?'보철 '+i.prosthesis:''].filter(Boolean).join(' · '))+(i.warrantyYears?'<br>보증 '+esc(i.warrantyYears)+'년 · '+esc(fmtDot(exp))+'까지':'')+'</div>'; }).join('')+
+    '<p class="big">다음 정기검진: '+esc(p.nextCheckup?fmtDot(p.nextCheckup):'-')+'</p>';
+  el.classList.add('on');
+  try{ QR.draw($('#qrBig'),cardPayload(),null,{px:900}); }catch(e){}
+  if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
+}
+function closeShow(){ $('#show').classList.remove('on'); if(document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen().catch(()=>{}); }
+
+function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function saveImage(){
+  const {p,c}=cardData(); const imps=p.implants||[]; const F="'Malgun Gothic','맑은 고딕',sans-serif";
+  const W=1080, pad=60, cw=W-pad*2, ch=Math.round(cw/1.586);
+  const listH=imps.length*150+40, qrS=380;
+  const H=pad+ch+50+listH+qrS+200;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const x=cv.getContext('2d');
+  let g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#F1F4F9'); g.addColorStop(1,'#E8EDF4'); x.fillStyle=g; x.fillRect(0,0,W,H);
+  // 카드 앞면
+  x.save(); x.shadowColor='rgba(28,36,52,.18)'; x.shadowBlur=40; x.shadowOffsetY=16; rr(x,pad,pad,cw,ch,42);
+  g=x.createLinearGradient(pad,pad,pad+cw,pad+ch); g.addColorStop(0,'#FFFFFF'); g.addColorStop(.5,'#F4F6FA'); g.addColorStop(1,'#E9EDF3'); x.fillStyle=g; x.fill(); x.restore();
+  rr(x,pad+.5,pad+.5,cw-1,ch-1,42); x.strokeStyle='rgba(17,19,24,.14)'; x.lineWidth=2; x.stroke();
+  x.fillStyle='#111318'; x.fillRect(pad+2,pad+ch-14,cw-4,12);
+  x.fillStyle='#262A33'; x.font='700 30px '+F; x.fillText('IMPLANT CARD',pad+50,pad+76);
+  x.fillStyle='#5A6270'; x.font='700 28px '+F; x.textAlign='right'; x.fillText('임플란트 카드',pad+cw-50,pad+76); x.textAlign='left';
+  x.fillStyle='#111318'; x.font='700 76px '+F; x.fillText(p.name||'',pad+50,pad+ch-230);
+  x.fillStyle='#262A33'; x.font='700 36px '+F; x.fillText(c.clinicName||'',pad+50,pad+ch-176);
+  x.fillStyle='#5A6270'; x.font='400 26px '+F; x.fillText('식립일',pad+50,pad+ch-120); x.fillText('대표번호',pad+380,pad+ch-120);
+  x.fillStyle='#111318'; x.font='700 32px '+F; x.fillText(fmtDot(placedDate(p)),pad+50,pad+ch-80); x.fillText(c.clinicPhone||'-',pad+380,pad+ch-80);
+  // 상세
+  let y=pad+ch+80; x.fillStyle='#111318'; x.font='700 34px '+F; x.fillText('임플란트 상세 정보',pad,y); y+=20;
+  imps.forEach(i=>{ const L=impLine(i), exp=addYears(i.placedAt||p.surgeryDate,i.warrantyYears);
+    rr(x,pad,y,cw,130,24); x.fillStyle='rgba(255,255,255,.82)'; x.fill(); x.strokeStyle='rgba(17,19,24,.10)'; x.lineWidth=2; x.stroke();
+    x.fillStyle='#111318'; x.font='700 30px '+F; x.fillText(L.head,pad+28,y+44);
+    x.fillStyle='#262A33'; x.font='400 24px '+F; x.fillText([L.size,i.lot?'LOT '+i.lot:''].filter(Boolean).join('  ·  '),pad+28,y+80);
+    x.fillText([i.abutment?'어벗먼트 '+i.abutment:'',i.prosthesis?'보철 '+i.prosthesis:'',i.warrantyYears?'보증 '+exp+'까지':''].filter(Boolean).join('  ·  '),pad+28,y+112);
+    y+=150; });
+  // QR
+  y+=20; const q=document.createElement('canvas'); QR.draw(q,cardPayload(),null,{px:qrS});
+  x.fillStyle='#fff'; rr(x,pad,y,qrS+20,qrS+20,24); x.fill(); x.drawImage(q,pad+10,y+10,qrS,qrS);
+  x.fillStyle='#111318'; x.font='700 32px '+F; x.fillText('다른 치과에 보여주세요',pad+qrS+60,y+70);
+  x.fillStyle='#5A6270'; x.font='400 24px '+F; x.fillText('QR을 찍으면 임플란트 정보가 읽혀요.',pad+qrS+60,y+116);
+  x.fillText('다음 정기검진: '+(p.nextCheckup?fmtDot(p.nextCheckup):'-'),pad+qrS+60,y+156);
+  x.fillText('발급: '+(c.clinicName||'')+' · 덴티체크',pad+qrS+60,y+196);
+  const a=document.createElement('a'); a.download='임플란트카드_'+(p.name||'')+'.png';
+  try{ a.href=cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); toast('카드 이미지를 저장했어요'); }catch(e){ toast('이미지를 저장하지 못했어요'); }
+}
+
+/* ---------- 개인정보 동의 ---------- */
+function openConsent(){
+  const cn=(S.clinic&&S.clinic.clinicName)||'담당 병원';
+  $('#overlay').innerHTML='<div class="sheet consent"><div class="eyebrow">'+ic('lock')+'처음 한 번만 확인해요</div><h1>건강정보 수집·이용 동의</h1>'+
+    '<p class="sub">'+esc(cn)+'이 수술 후 회복 상태를 확인할 수 있도록 아래 정보를 받아요.</p><dl>'+
+    '<dt>1. 받는 정보</dt><dd>이름, 휴대폰 번호, 수술 후 경과일, 회복 상태 응답(피, 붓기, 아픈 정도, 해당 증상), 약 복용 여부, 메모, 직접 붙인 사진(선택)</dd>'+
+    '<dt>2. 쓰는 곳</dt><dd>담당 의료진의 수술 후 경과 확인과 필요할 때 연락드리기 위해서만 써요. 앱이 스스로 진단하거나 처방하지 않아요.</dd>'+
+    '<dt>3. 보관 기간</dt><dd>수술 후 경과 관리 기간 동안 보관하고, 관리가 끝나면 의료법 등 관련 법령이 정한 기간이 지난 뒤 지워요.</dd>'+
+    '<dt>4. 동의하지 않을 권리</dt><dd>동의하지 않으셔도 돼요. 이 경우 회복 안내는 계속 보실 수 있지만, 기록을 병원으로 보낼 수는 없어요.</dd></dl>'+
+    '<label class="chk"><input type="checkbox" id="consentChk"'+(S.consent&&S.consent.agreed?' checked':'')+'> 위 내용을 읽었고 동의합니다</label>'+
+    '<div class="btns3"><button class="btn dark" data-act="consentAgree">동의하고 시작하기</button><button class="btn" data-act="consentDecline">동의하지 않고 안내만 보기</button></div>'+
+    (S.consent&&S.consent.at?'<p class="sub" style="margin-top:12px;font-size:.85rem">마지막 선택: '+(S.consent.agreed?'동의':'동의 안 함')+' · '+esc(new Date(S.consent.at).toLocaleString('ko-KR'))+'</p>':'')+'</div>';
+  $('#overlay').classList.add('on');
+  speak('건강정보 수집 이용 동의 화면입니다. 회복 기록을 병원에 보내려면 동의가 필요해요. 동의하지 않으셔도 회복 안내는 보실 수 있어요.');
+}
+function closeOverlay(){ $('#overlay').classList.remove('on'); $('#overlay').innerHTML=''; }
+
+/* ---------- 단계 이동 · 검증 ---------- */
+function stepSpeech(){
+  if(S.done) return S.done.state==='fail'?'아직 보내지 못했어요. 다시 보내기를 눌러 주세요.':(S.done.level==='urgent'?'병원에 바로 전화해 주세요.':'병원에 잘 전달되었어요.');
+  if(S.mode==='direct'&&!S.setupDone){ const q=SETUP_Q[S.setup.q]; return q.t+' '+(q.s||'')+' '+q.o.map(o=>o[1]).join(', '); }
+  if(S.step===1) return guideSpeech()+' 확인하셨으면 다음을 눌러 주세요.';
+  if(S.step===2) return '지금 상태를 골라 주세요. 피는 어떤가요? 붓기와 아픈 정도는 어떤가요? 지금 얼마나 아픈지 1에서 5 중에 골라 주세요.';
+  if(S.step===3) return '해당하는 것이 있으면 예, 없으면 아니요를 눌러 주세요. '+signQs().map(q=>q[1]).join(' ');
+  if(S.step===4) return '마지막 단계예요. 병원에서 받은 약을 드시고 있나요? 오늘 지킨 것을 눌러 주시고, 병원으로 보내기를 눌러 주세요.';
+  return '';
+}
+function goStep(n){ S.step=n; render(); window.scrollTo(0,0); speak(stepSpeech()); }
+function validate(){
+  if(S.step===1){
+    if(S.mode==='linked'){ if(!S.r.confirm) return '본인 확인 버튼을 눌러 주세요'; }
+    else{
+      if(!S.code){ const c=S.r.codeInput.trim().toUpperCase(); if(!/^DC-[A-HJ-NP-Z2-9]{6}$/.test(c)) return '병원코드를 정확히 넣어 주세요 (예: DC-AB23CD)'; }
+      if(!S.r.name.trim()) return '이름을 넣어 주세요';
+      if(String(S.r.phone).replace(/\D/g,'').length<9) return '휴대폰 번호를 넣어 주세요';
+    }
+  }
+  if(S.step===2){ if(!S.r.bleeding) return '피는 어떤지 골라 주세요'; if(!S.r.swelling) return '붓기와 아픈 정도를 골라 주세요'; if(!S.r.pain) return '아픈 정도 숫자를 골라 주세요'; }
+  if(S.step===3){ const miss=signQs().find(([k])=>typeof S.r.signs[k]!=='boolean'); if(miss) return '모든 질문에 예 또는 아니요를 눌러 주세요'; }
+  if(S.step===4){ if(!S.r.med) return '약을 드시고 있는지 골라 주세요'; }
+  return '';
+}
+
+/* ---------- 보내기 ---------- */
+function buildReport(){
+  const linked=S.mode==='linked', p=S.patient||{}, d=curDay();
+  const qs=signQs().map(q=>q[0]); const signs={};
+  ['emergency','numb','infection','wound','allergy','sinus'].forEach(k=>{ signs[k]=qs.includes(k)?S.r.signs[k]===true:false; });
+  const jaw=curJaw();
+  const heard=S.setup.heard;
+  const rep={
+    id:'r'+Date.now().toString(36)+rand(8), code:S.code, pid:linked?S.pid:null, source:linked?'linked':'direct',
+    name:linked?(p.name||''):S.r.name.trim(), phone:linked?(p.phone||''):S.r.phone.trim(),
+    site:linked?(p.implants||[]).map(i=>i.site).filter(Boolean).join(', '):({upper:'윗니',lower:'아랫니',both:'위·아래'}[jaw]||''),
+    procedure:linked?(p.procedure||'normal'):(heard.includes('nose')?'sinus':heard.includes('graft')?'gbr':'normal'),
+    jaw, day:d, bleeding:S.r.bleeding, swelling:S.r.swelling, pain:S.r.pain, signs, med:S.r.med,
+    rules:S.r.rules.slice(), memo:S.r.memo.trim(), photo:S.r.photo||null, patientLevel:'',
+    consentAt:(S.consent&&S.consent.at)||'', createdAt:new Date().toISOString(), status:'new', clinicMemo:''
+  };
+  if(!linked && heard.length) rep.heard=heard.slice();
+  rep.patientLevel=levelOf(rep);
+  return rep;
+}
+async function sendReport(rep){
+  if(!navigator.onLine && S.db) throw new Error('offline');
+  if(S.db){
+    const url=S.db+'/denticheck/clinics/'+encodeURIComponent(rep.code)+'/reports/'+rep.id+'.json';
+    const res=await fetchT(url,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(rep)},15000);
+    if(!res.ok) throw new Error('HTTP '+res.status);
+  }else{
+    const k='denticheck.'+rep.code+'.reports'; const m=LS.get(k,{})||{};
+    m[rep.id]=rep; if(!LS.set(k,m)) throw new Error('storage');
+  }
+}
+async function submit(rep){
+  S.sending=true; if(!rep) render();
+  rep=rep||buildReport();
+  LS.set('denticheck.patient.pending',rep);
+  try{ await sendReport(rep); LS.del('denticheck.patient.pending'); S.done={state:'ok',level:rep.patientLevel,rep}; }
+  catch(e){ S.done={state:'fail',level:rep.patientLevel,rep}; }
+  S.sending=false; render(); window.scrollTo(0,0); speak(stepSpeech());
+}
+
+/* ---------- 이벤트 ---------- */
+const ACT = {
+  big(){ S.a11y.big=!S.a11y.big; LS.set('denticheck.patient.a11y',S.a11y); render(); speak(S.a11y.big?'글씨를 크게 했어요':'글씨를 원래대로 했어요',true); },
+  voice(){ S.a11y.voice=!S.a11y.voice; LS.set('denticheck.patient.a11y',S.a11y); updateHeader();
+    if(S.a11y.voice) speak('음성안내를 켰어요. '+(S.tab==='card'?cardSpeech():stepSpeech()),true); else if('speechSynthesis' in window) speechSynthesis.cancel(); },
+  tab(t){ const v=t.dataset.tab; if(v==='card'&&t.disabled) return; S.tab=v; render(); window.scrollTo(0,0); speak(v==='card'?'내 임플란트 카드 화면입니다.':stepSpeech()); },
+  setup(t){ const q=SETUP_Q[S.setup.q]; let v=t.dataset.v; if(q.k==='day') v=Number(v);
+    const label=q.o.find(o=>String(o[0])===String(v))[1];
+    if(q.multi){ let a=S.setup.heard.slice();
+      if(v==='none') a=a.includes('none')?[]:['none']; else { a=a.filter(x=>x!=='none'); a=a.includes(v)?a.filter(x=>x!==v):a.concat(v); }
+      S.setup.heard=a; render(); speak(label); return; }
+    S.setup[q.k]=v; speak(label); S.setup.q++; render(); window.scrollTo(0,0); setTimeout(()=>speak(stepSpeech()),900); },
+  setupBack(){ if(S.setupDone){ S.setupDone=false; S.setup.q=SETUP_Q.length-1; } else if(S.setup.q>0) S.setup.q--; render(); speak(stepSpeech()); },
+  setupSkip(){ S.setup.heard=[]; ACT.setupNext(); },
+  setupNext(){ S.setupDone=true; S.step=1; S.setup.q=SETUP_Q.length-1; render(); window.scrollTo(0,0); speak(stepSpeech()); },
+  pick(t){ const k=t.dataset.k; let v=t.dataset.v; if(k==='pain') v=Number(v); S.r[k]=v;
+    const label=k==='pain'?v+'점, '+PAIN[v]:(OPT[k].find(o=>o[0]===v)||[])[1]; render(); speak(label); },
+  sign(t){ const k=t.dataset.k, v=t.dataset.v==='yes'; S.r.signs[k]=v; render();
+    if(k==='emergency'&&v){ speak('지금 바로 119에 전화하세요. 앱에서 기다리지 마세요.',true); window.scrollTo(0,0); } else speak(v?'예':'아니요'); },
+  rule(t){ const v=t.dataset.v; S.r.rules=S.r.rules.includes(v)?S.r.rules.filter(x=>x!==v):S.r.rules.concat(v); render(); speak(v); },
+  confirmId(){ S.r.confirm=!S.r.confirm; render(); if(S.r.confirm) speak('본인 확인했어요'); },
+  next(){ const err=validate(); if(err){ toast(err); speak(err); return; }
+    if(S.step===1&&S.mode==='direct'&&!S.code){ S.code=S.r.codeInput.trim().toUpperCase(); loadClinicOnly(); }
+    goStep(Math.min(4,S.step+1)); },
+  prev(){ goStep(Math.max(1,S.step-1)); },
+  submit(){ const err=validate(); if(err){ toast(err); speak(err); return; } if(!(S.consent&&S.consent.agreed)){ openConsent(); return; } submit(); },
+  retry(){ const rep=S.done&&S.done.rep; S.done=null; S.sending=true; render(); submit(rep); },
+  restart(){ S.done=null; S.step=1; S.r={confirm:false,name:S.r.name,phone:S.r.phone,codeInput:S.r.codeInput,bleeding:'',swelling:'',pain:0,signs:{},med:'',rules:[],memo:'',photo:null}; if(S.mode==='direct'){ S.setupDone=false; S.setup.q=0; } render(); window.scrollTo(0,0); },
+  speakStep(){ speak(stepSpeech(),true); },
+  speakGuide(){ speak(guideSpeech(),true); },
+  speakCard(){ speak(cardSpeech(),true); },
+  flip(){ S.flipped=!S.flipped; const el=$('#card3d'); if(el){ el.classList.toggle('flipped',S.flipped); const h=document.querySelector('.flip-hint'); if(h) h.innerHTML=ic('flip')+' 카드를 누르면 '+(S.flipped?'앞면':'뒷면(자세한 정보)')+'을 볼 수 있어요'; } },
+  showOther(){ showOther(); speak('다른 치과에 이 화면을 보여주세요.'); },
+  closeShow(){ closeShow(); },
+  saveImg(){ saveImage(); },
+  photoPick(){ $('#photoInput').click(); },
+  photoRemove(){ S.r.photo=null; render(); },
+  consentOpen(t,e){ if(e) e.preventDefault(); openConsent(); },
+  consentAgree(){ if(!$('#consentChk').checked){ toast('동의 체크 칸을 눌러 주세요'); speak('동의 체크 칸을 눌러 주세요'); return; }
+    S.consent={agreed:true,at:new Date().toISOString()}; LS.set('denticheck.patient.consent',S.consent); closeOverlay(); render(); speak(stepSpeech()); },
+  consentDecline(){ S.consent={agreed:false,at:new Date().toISOString()}; LS.set('denticheck.patient.consent',S.consent); closeOverlay(); render(); toast('회복 안내만 볼 수 있어요. 보내기는 동의 후 가능해요'); },
+  reload(){ loadLinked(); },
+  copy(t){ copyText(t.dataset.v,t.dataset.l); },
+  copyLink(){ copyText(myLink(),'내 접속 링크'); },
+  connectOpen(t,e){ if(e) e.preventDefault(); openConnect(); },
+  closeOverlay(){ closeOverlay(); },
+  connectGo(){
+    const c=$('#cnCode').value.trim().toUpperCase().replace(/\s/g,''), pid=$('#cnPid').value.replace(/[^A-Za-z0-9_-]/g,'');
+    if(!/^DC-[A-HJ-NP-Z2-9]{6}$/.test(c)){ toast('병원코드를 정확히 넣어 주세요 (예: DC-AB23CD)'); return; }
+    if(pid.length<16){ toast('고유번호를 정확히 넣어 주세요'); return; }
+    if(!S.db){ const sv=LS.get('denticheck.patient.link',null); if(sv&&sv.c===c&&sv.db) S.db=normDb(sv.db); }
+    S.mode='linked'; S.code=c; S.pid=pid; S.patient=null; S.done=null; S.step=1; S.tab='recover';
+    LS.set('denticheck.patient.link',{c,pid,db:S.db}); closeOverlay(); loadLinked(); },
+  directFallback(){ S.mode='direct'; S.loadError=''; S.patient=null; S.pid=''; render(); }
+};
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-act]'); if(!t||t.disabled) return; const f=ACT[t.dataset.act]; if(f){ if(t.tagName==='A') e.preventDefault(); f(t,e); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeShow(); } if((e.key==='Enter'||e.key===' ')&&e.target.id==='card3d'){ e.preventDefault(); ACT.flip(); } });
+document.addEventListener('input',e=>{ const f=e.target.dataset&&e.target.dataset.field; if(f) S.r[f]=e.target.value; });
+function compressImage(file){
+  return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onerror=rej;
+    fr.onload=()=>{ const img=new Image(); img.onerror=rej; img.onload=()=>{ const max=720, sc=Math.min(1,max/Math.max(img.width,img.height));
+      const w=Math.round(img.width*sc), h=Math.round(img.height*sc); const c=document.createElement('canvas'); c.width=w; c.height=h;
+      const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,w,h); x.drawImage(img,0,0,w,h); res(c.toDataURL('image/jpeg',0.72)); }; img.src=fr.result; };
+    fr.readAsDataURL(file); });
+}
+$('#photoInput').addEventListener('change',async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+  try{ S.r.photo=await compressImage(f); render(); toast('사진을 붙였어요'); }catch(err){ toast('사진을 불러오지 못했어요'); } });
+
+/* ---------- 시작 ---------- */
+(function init(){
+  const L=linkFromUrl();
+  if(L.c&&L.pid){ S.mode='linked'; S.code=L.c; S.pid=L.pid; S.db=L.db; LS.set('denticheck.patient.link',{c:L.c,pid:L.pid,db:L.db}); }
+  else if(L.c){ S.mode='direct'; S.code=L.c; S.db=L.db; }
+  else{ const sv=LS.get('denticheck.patient.link',null); if(sv&&sv.c&&sv.pid){ S.mode='linked'; S.code=sv.c; S.pid=sv.pid; S.db=normDb(sv.db); } }
+  render();
+  if(S.mode==='linked') loadLinked(); else loadClinicOnly();
+  if(!S.consent) setTimeout(openConsent,120);
+  const pend=LS.get('denticheck.patient.pending',null);
+  if(pend&&pend.code&&pend.code===S.code) setTimeout(()=>toast('보내지 못한 기록이 있어요. 회복 확인 후 다시 보내 주세요'),1500);
+  if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>

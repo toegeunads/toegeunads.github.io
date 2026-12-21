@@ -1,0 +1,16 @@
+{
+  "name": "덴티체크 - 회복 확인 · 임플란트 카드",
+  "short_name": "덴티체크",
+  "description": "수술 후 회복 기록을 담당 병원에 전달하고 내 임플란트 카드를 보관합니다. 진단·처방을 하지 않습니다.",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EEF2F7",
+  "theme_color": "#EEF2F7",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
