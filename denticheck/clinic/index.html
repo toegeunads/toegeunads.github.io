@@ -263,6 +263,8 @@ table.t tr:hover td{background:rgba(59,113,254,.035)}
 .medc>span::before{content:'';width:14px;height:14px;border-radius:5px;box-shadow:inset 0 0 0 1.5px var(--line2);background:#fff}
 .medc:has(input:checked)>span::before{background:var(--blue);box-shadow:none}
 .medc{position:relative;cursor:pointer}
+.easyc{grid-column:span 2;justify-content:center}
+.easyc small{font-weight:400;color:var(--sub);font-size:11.5px}
 svg.pchart{width:100%;height:auto;display:block}
 pre.code{margin:10px 0 0;padding:16px;border-radius:16px;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px var(--line);font-family:Consolas,'Malgun Gothic',monospace;font-size:11.5px;line-height:1.55;overflow:auto;max-height:300px;white-space:pre;color:var(--ink2)}
 .notice{padding:16px 18px;border-radius:18px;line-height:1.7;color:#3F1D04;background:linear-gradient(180deg,rgba(255,248,236,.85),rgba(255,255,255,.5));box-shadow:inset 0 0 0 1px var(--amber-line)}
@@ -975,7 +977,7 @@ async function setStatus(s){
 
 /* ---------- 2. 환자 등록 · 발급 ---------- */
 function blankImp(sd){return {site:'',maker:'',system:'',diameter:'',length:'',lot:'',abutment:'',prosthesis:'',graft:false,placedAt:sd||'',loadedAt:'',warrantyYears:10};}
-function blankForm(){return {editPid:null,name:'',phone:'',birthYear:'',surgeryDate:ymd(today0()),sutureDate:addDays(ymd(today0()),7),procedure:'normal',doctor:CFG.director||'',nextCheckup:'',implants:[blankImp(ymd(today0()))],medOn:[true,true,true,false],medT:['08:00','13:00','19:00','22:00'],medDays:'5',visits:[],gName:'',gRel:'',gPhone:''};}
+function blankForm(){return {editPid:null,name:'',phone:'',birthYear:'',surgeryDate:ymd(today0()),sutureDate:addDays(ymd(today0()),7),procedure:'normal',doctor:CFG.director||'',nextCheckup:'',implants:[blankImp(ymd(today0()))],medOn:[true,true,true,false],medT:['08:00','13:00','19:00','22:00'],medDays:'5',visits:[],gName:'',gRel:'',gPhone:'',easy:false};}
 function AC_get(){return LS.get('denticheck.ac',{makers:[],systems:{},abut:[],pros:[]});}
 function AC_learn(imps){const a=AC_get();imps.forEach(i=>{if(i.maker&&!a.makers.includes(i.maker)&&!MAKERS.includes(i.maker))a.makers.push(i.maker);if(i.maker&&i.system){a.systems[i.maker]=a.systems[i.maker]||[];if(!a.systems[i.maker].includes(i.system))a.systems[i.maker].push(i.system);}
   if(i.abutment&&!ABUT.includes(i.abutment)&&!a.abut.includes(i.abutment))a.abut.push(i.abutment);if(i.prosthesis&&!PROS.includes(i.prosthesis)&&!a.pros.includes(i.prosthesis))a.pros.push(i.prosthesis);});LS.set('denticheck.ac',a);}
@@ -997,6 +999,7 @@ function pageRegister(){
     '<label class="f"><span>담당의</span><input class="input" data-ff="doctor" value="'+esc(F.doctor)+'" placeholder="담당 원장"></label>'+
     fld('surgeryDate','수술일',1,'type="date"')+fld('sutureDate','실밥 제거 예정일',0,'type="date"')+
     '<label class="f"><span>시술 유형 <i>*</i></span><select class="input" data-ff="procedure">'+Object.entries(PROC).map(([k,l])=>'<option value="'+k+'"'+(F.procedure===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
+    '<label class="medc easyc"><input type="checkbox" id="fEasy"'+(F.easy?' checked':'')+'><span>어르신 쉬운 화면으로 시작</span><small>큰 글씨 · 한 화면에 질문 하나 · 소리로 읽어 줌. 65세 이상 권장</small></label>'+
     fld('nextCheckup','다음 정기검진일',0,'type="date"')+'</div></div>'+
   '<div class="glass card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">식립 정보 (부위별)</h3><span class="sp"></span><span class="muted small">제조사는 목록에서 고르거나 직접 입력 · 입력한 값은 자동완성으로 기억합니다</span><button class="btn sm" data-act="addImp">'+ic('plus')+'부위 추가</button></div>'+
     '<div style="overflow:auto"><table class="imps"><thead><tr><th style="width:70px">부위</th><th style="width:170px">제조사</th><th style="width:140px">시스템</th><th style="width:70px">직경</th><th style="width:70px">길이</th><th style="width:120px">LOT</th><th style="width:150px">어벗먼트</th><th style="width:140px">보철</th><th style="width:56px">뼈이식</th><th style="width:76px">보증(년)</th><th style="width:130px">식립일</th><th></th></tr></thead><tbody id="impRows"></tbody></table></div></div>'+
@@ -1064,6 +1067,7 @@ async function savePatient(){
   if(md>0&&mt.length)p.meds={times:mt,days:Math.min(md,60),start:F.surgeryDate};
   const vis=F.visits.filter(v=>parseDate(v.date)).map(v=>({date:v.date,time:v.time||'',memo:String(v.memo||'').trim()}));if(vis.length)p.visits=vis;
   if(String(F.gPhone).replace(/\D/g,'').length>=9)p.guardian={name:F.gName.trim(),relation:F.gRel.trim(),phone:F.gPhone.trim()};
+  if(F.easy)p.easy=true;
   if(old&&old.sample)p.sample=true;
   try{await Store.put('patients',pid,p);}catch(e){return toast('저장 실패 · 인터넷 연결을 확인하세요');}
   ST.patients[pid]=p;AC_learn(imps);
@@ -1493,7 +1497,7 @@ const ACT={
   editPatient(t){const p=ST.patients[t.dataset.pid];if(!p)return;ST.form={editPid:p.pid,name:p.name,phone:p.phone,birthYear:p.birthYear||'',surgeryDate:p.surgeryDate,sutureDate:p.sutureDate||'',procedure:p.procedure||'normal',doctor:p.doctor||'',nextCheckup:p.nextCheckup||'',implants:JSON.parse(JSON.stringify(p.implants&&p.implants.length?p.implants:[blankImp(p.surgeryDate)]))};
     const M=p.meds,B=blankForm(),dflt=B.medT;ST.form.medOn=[false,false,false,false];ST.form.medT=dflt.slice();ST.form.medDays=M?String(M.days):'0';
     if(M)(M.times||[]).forEach(t=>{let i=dflt.indexOf(t);if(i<0){const h=+t.slice(0,2);i=h<11?0:h<16?1:h<21?2:3;}ST.form.medOn[i]=true;ST.form.medT[i]=t;});
-    ST.form.visits=JSON.parse(JSON.stringify(p.visits||[]));const g=p.guardian||{};ST.form.gName=g.name||'';ST.form.gRel=g.relation||'';ST.form.gPhone=g.phone||'';go('register');},
+    ST.form.visits=JSON.parse(JSON.stringify(p.visits||[]));const g=p.guardian||{};ST.form.gName=g.name||'';ST.form.gRel=g.relation||'';ST.form.gPhone=g.phone||'';ST.form.easy=!!p.easy;go('register');},
   async delPatient(t){const id=t.dataset.pid;if(!armDel('p:'+id)){renderTrack();return;}try{await Store.del('patients',id);Store.del('messages',id).catch(()=>{});Store.del('history',id).catch(()=>{});delete ST.msgs[id];delete ST.patients[id];ST.printSel.delete(id);if(ST.cardSel===id)ST.cardSel=null;toast('환자를 삭제했습니다 (회복 기록은 유지)');renderTrack();}catch(e){toast('삭제 실패');}},
   linkModal(t){openLinkModal(t.dataset.pid);},
   copyGuide(){copy($('#guideTxt').value,'안내문');},
@@ -1550,6 +1554,7 @@ document.addEventListener('input',e=>{
     if(f==='maker'){const dl=document.getElementById('dlSys'+t.dataset.imp);if(dl)dl.innerHTML=sysListFor(i.maker).map(x=>'<option value="'+esc(x)+'">').join('');}}
 });
 document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='fEasy')ST.form.easy=t.checked;
   if(t.dataset&&t.dataset.ff==='procedure')ST.form.procedure=t.value;
   if(t.dataset&&t.dataset.med!=null&&t.dataset.mf==='on')ST.form.medOn[+t.dataset.med]=t.checked;
   if(t.dataset&&t.dataset.imp!=null&&t.type==='checkbox')ST.form.implants[+t.dataset.imp].graft=t.checked;
