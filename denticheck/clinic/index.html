@@ -263,6 +263,8 @@ table.t tr:hover td{background:rgba(59,113,254,.035)}
 .medc>span::before{content:'';width:14px;height:14px;border-radius:5px;box-shadow:inset 0 0 0 1.5px var(--line2);background:#fff}
 .medc:has(input:checked)>span::before{background:var(--blue);box-shadow:none}
 .medc{position:relative;cursor:pointer}
+.input.dt{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.input.bad{border-color:#E11D48!important;box-shadow:0 0 0 3px rgba(225,29,72,.12)!important}
 .easyc{grid-column:span 2;justify-content:center}
 .easyc small{font-weight:400;color:var(--sub);font-size:11.5px}
 svg.pchart{width:100%;height:auto;display:block}
@@ -666,7 +668,18 @@ const MED={yes:'복용 중',no:'미복용',none:'처방 없음'};
 const JAW={upper:'상악',lower:'하악',both:'상·하악'};
 const SIGNS={emergency:'응급(호흡·삼킴 곤란, 급격한 부종)',numb:'감각 저하(입술·턱·혀)',infection:'발열·고름·악취',wound:'상처 벌어짐·실밥·어벗먼트 흔들림',allergy:'약물 이상반응',sinus:'상악동 신호(비출혈·누공·공기 샘)'};
 const MAKERS=['오스템 (Osstem)','덴티움 (Dentium)','네오바이오텍 (Neobiotech)','메가젠 (MegaGen)','디오 (DIO)','덴티스 (Dentis)','스트라우만 (Straumann)','노벨바이오케어 (Nobel Biocare)','덴츠플라이 시로나 (Dentsply Sirona)','짐머 바이오메트 (Zimmer Biomet)','바이오호라이즌 (BioHorizons)'];
-const SYS_DEFAULT={'오스템 (Osstem)':['TS III SA','TS IV SA','SOI','KS'],'덴티움 (Dentium)':['SuperLine','Implantium','NR Line'],'네오바이오텍 (Neobiotech)':['IS-III active','IS-II active','CMI IS-III'],'메가젠 (MegaGen)':['AnyRidge','BlueDiamond','AnyOne'],'디오 (DIO)':['UF II','UF(II) Narrow'],'덴티스 (Dentis)':['i-Clean','SQ'],'스트라우만 (Straumann)':['BLT','BLX','TL','TLX'],'노벨바이오케어 (Nobel Biocare)':['NobelActive','NobelParallel CC','NobelReplace'],'덴츠플라이 시로나 (Dentsply Sirona)':['Astra Tech EV','Ankylos'],'짐머 바이오메트 (Zimmer Biomet)':['Tapered Screw-Vent','T3'],'바이오호라이즌 (BioHorizons)':['Tapered Internal','Tapered Pro']};
+const SYS_DEFAULT={
+ '오스템 (Osstem)':['TS III SA','TS III CA','TS III HA','TS III BA','TS III SOI','TS IV SA','TS IV CA','TS II SA','SS III SA','MS','KS','KS 3','KS 3T','KS 5'],
+ '덴티움 (Dentium)':['SuperLine','SuperLine II','Implantium','Implantium II','NR Line','SlimLine','SimpleLine II'],
+ '네오바이오텍 (Neobiotech)':['ALX-IT','ALX-BT','IS-III active','IS-III active S-narrow','IS-III HActive','IS-II active','IS-I','IT-III active','S-mini active','CMI IS-III'],
+ '메가젠 (MegaGen)':['AnyRidge','ARi','BlueDiamond','BD Cuff','AnyOne','ST','MiNi','Intermezzo'],
+ '디오 (DIO)':['UF II','UF II UV Active','UF(II) Narrow'],
+ '덴티스 (Dentis)':['i-Clean SQ','s-Clean SQ-SL','i-Clean OneQ-SL','s-Clean OneQ-SL','e-Clean','I-Fix'],
+ '스트라우만 (Straumann)':['BLT','BLX','BL','TL','TLX'],
+ '노벨바이오케어 (Nobel Biocare)':['NobelActive','NobelParallel CC','NobelReplace CC','NobelReplace Tapered'],
+ '덴츠플라이 시로나 (Dentsply Sirona)':['Astra Tech EV','Ankylos'],
+ '짐머 바이오메트 (Zimmer Biomet)':['Tapered Screw-Vent','T3'],
+ '바이오호라이즌 (BioHorizons)':['Tapered Internal','Tapered Pro']};
 const ABUT=['기성 어벗먼트','맞춤형(커스텀) 어벗먼트','멀티유닛 어벗먼트','힐링 어벗먼트(임시)','앵글 어벗먼트','로케이터'];
 const PROS=['지르코니아 크라운','PFM 크라운','골드 크라운','임시 보철','브릿지','오버덴처'];
 
@@ -989,18 +1002,20 @@ function datalists(){
     '<datalist id="dlAbut">'+ABUT.concat(a.abut).map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist>'+
     '<datalist id="dlPros">'+PROS.concat(a.pros).map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist>';
 }
+const DT_ATTR='class="input dt" inputmode="numeric" maxlength="10" placeholder="예: 2026-12-22" autocomplete="off"';
+function fmtDT(v){const d=String(v||'').replace(/\D/g,'').slice(0,8);return d.length>6?d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6):d.length>4?d.slice(0,4)+'-'+d.slice(4):d;}
 function sysListFor(maker){const a=AC_get();return (SYS_DEFAULT[maker]||[]).concat(a.systems[maker]||[]);}
 function pageRegister(){
   if(!ST.form) ST.form=blankForm();const F=ST.form;
-  const fld=(k,l,req,attr)=>'<label class="f"><span>'+l+(req?' <i>*</i>':'')+'</span><input class="input" data-ff="'+k+'" value="'+esc(F[k])+'" '+(attr||'')+'></label>';
+  const fld=(k,l,req,attr)=>'<label class="f"><span>'+l+(req?' <i>*</i>':'')+'</span><input '+(attr&&attr.indexOf('class=')>=0?'':'class="input" ')+'data-ff="'+k+'" value="'+esc(F[k])+'" '+(attr||'')+'></label>';
   return datalists()+'<div class="page-h"><div><h2>환자 등록 · 발급</h2><p>환자와 식립 정보를 등록하면 개인 링크와 임플란트 카드가 함께 발급됩니다.</p></div><div class="row">'+(F.editPid?'<span class="badge caution"><i class="dot amber"></i>수정 중: '+esc(F.name)+'</span><button class="btn sm" data-act="newForm">새 환자로 전환</button>':'')+'</div></div>'+
   '<div class="reg"><div class="glass card"><h3>환자 정보</h3><div class="grid g4">'+
     fld('name','환자명',1,'placeholder="홍길동"')+fld('phone','휴대폰',1,'placeholder="010-0000-0000" inputmode="tel"')+fld('birthYear','출생연도',0,'placeholder="1960" inputmode="numeric" maxlength="4"')+
     '<label class="f"><span>담당의</span><input class="input" data-ff="doctor" value="'+esc(F.doctor)+'" placeholder="담당 원장"></label>'+
-    fld('surgeryDate','수술일',1,'type="date"')+fld('sutureDate','실밥 제거 예정일',0,'type="date"')+
+    fld('surgeryDate','수술일',1,DT_ATTR)+fld('sutureDate','실밥 제거 예정일',0,DT_ATTR)+
     '<label class="f"><span>시술 유형 <i>*</i></span><select class="input" data-ff="procedure">'+Object.entries(PROC).map(([k,l])=>'<option value="'+k+'"'+(F.procedure===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
     '<label class="medc easyc"><input type="checkbox" id="fEasy"'+(F.easy?' checked':'')+'><span>어르신 쉬운 화면으로 시작</span><small>큰 글씨 · 한 화면에 질문 하나 · 소리로 읽어 줌. 65세 이상 권장</small></label>'+
-    fld('nextCheckup','다음 정기검진일',0,'type="date"')+'</div></div>'+
+    fld('nextCheckup','다음 정기검진일',0,DT_ATTR)+'</div></div>'+
   '<div class="glass card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">식립 정보 (부위별)</h3><span class="sp"></span><span class="muted small">제조사는 목록에서 고르거나 직접 입력 · 입력한 값은 자동완성으로 기억합니다</span><button class="btn sm" data-act="addImp">'+ic('plus')+'부위 추가</button></div>'+
     '<div style="overflow:auto"><table class="imps"><thead><tr><th style="width:70px">부위</th><th style="width:170px">제조사</th><th style="width:140px">시스템</th><th style="width:70px">직경</th><th style="width:70px">길이</th><th style="width:120px">LOT</th><th style="width:150px">어벗먼트</th><th style="width:140px">보철</th><th style="width:56px">뼈이식</th><th style="width:76px">보증(년)</th><th style="width:130px">식립일</th><th></th></tr></thead><tbody id="impRows"></tbody></table></div></div>'+
   '<div class="glass card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">복약 · 내원 일정 · 보호자</h3><span class="sp"></span><span class="muted small">환자 앱의 일정과 휴대폰 알림(덴티체크 앱)에 그대로 쓰입니다</span></div>'+
@@ -1013,14 +1028,14 @@ function pageRegister(){
 }
 function renderVisits(){
   const el=$('#visRows');if(!el)return;const V=ST.form.visits;
-  el.innerHTML=V.length?'<table class="imps"><thead><tr><th style="width:150px">날짜</th><th style="width:110px">시간</th><th>내용</th><th style="width:44px"></th></tr></thead><tbody>'+V.map((v,n)=>'<tr><td><input class="input" type="date" data-vis="'+n+'" data-vf="date" value="'+esc(v.date)+'"></td><td><input class="input" type="time" data-vis="'+n+'" data-vf="time" value="'+esc(v.time)+'"></td><td><input class="input" data-vis="'+n+'" data-vf="memo" value="'+esc(v.memo)+'" placeholder="예: 보철 본뜨기"></td><td><button class="btn sm icon" data-act="delVisit" data-n="'+n+'" title="삭제">'+ic('x')+'</button></td></tr>').join('')+'</tbody></table>':'<div class="muted small" style="padding:14px;border-radius:14px;background:rgba(246,248,253,.8)">추가 일정이 없습니다</div>';
+  el.innerHTML=V.length?'<table class="imps"><thead><tr><th style="width:150px">날짜</th><th style="width:110px">시간</th><th>내용</th><th style="width:44px"></th></tr></thead><tbody>'+V.map((v,n)=>'<tr><td><input class="input dt" inputmode="numeric" maxlength="10" placeholder="2026-12-22" data-vis="'+n+'" data-vf="date" value="'+esc(v.date)+'"></td><td><input class="input" type="time" data-vis="'+n+'" data-vf="time" value="'+esc(v.time)+'"></td><td><input class="input" data-vis="'+n+'" data-vf="memo" value="'+esc(v.memo)+'" placeholder="예: 보철 본뜨기"></td><td><button class="btn sm icon" data-act="delVisit" data-n="'+n+'" title="삭제">'+ic('x')+'</button></td></tr>').join('')+'</tbody></table>':'<div class="muted small" style="padding:14px;border-radius:14px;background:rgba(246,248,253,.8)">추가 일정이 없습니다</div>';
 }
 function renderImpRows(){
   const tb=$('#impRows');if(!tb)return;
   tb.innerHTML=ST.form.implants.map((i,n)=>'<tr>'+
     '<td><input class="input" data-imp="'+n+'" data-f="site" value="'+esc(i.site)+'" placeholder="#46"></td>'+
     '<td><input class="input" data-imp="'+n+'" data-f="maker" value="'+esc(i.maker)+'" list="dlMaker" placeholder="선택 또는 입력"></td>'+
-    '<td><input class="input" data-imp="'+n+'" data-f="system" value="'+esc(i.system)+'" list="dlSys'+n+'" placeholder="TS III SA"><datalist id="dlSys'+n+'">'+sysListFor(i.maker).map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist></td>'+
+    '<td><input class="input" data-imp="'+n+'" data-f="system" value="'+esc(i.system)+'" list="dlSys'+n+'" placeholder="선택·직접 입력"><datalist id="dlSys'+n+'">'+sysListFor(i.maker).map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist></td>'+
     '<td><input class="input" data-imp="'+n+'" data-f="diameter" value="'+esc(i.diameter)+'" placeholder="4.5" inputmode="decimal"></td>'+
     '<td><input class="input" data-imp="'+n+'" data-f="length" value="'+esc(i.length)+'" placeholder="10" inputmode="decimal"></td>'+
     '<td><input class="input" data-imp="'+n+'" data-f="lot" value="'+esc(i.lot)+'" placeholder="LOT 번호"></td>'+
@@ -1028,7 +1043,7 @@ function renderImpRows(){
     '<td><input class="input" data-imp="'+n+'" data-f="prosthesis" value="'+esc(i.prosthesis)+'" list="dlPros"></td>'+
     '<td class="c"><input type="checkbox" data-imp="'+n+'" data-f="graft"'+(i.graft?' checked':'')+'></td>'+
     '<td><input class="input" data-imp="'+n+'" data-f="warrantyYears" value="'+esc(i.warrantyYears)+'" inputmode="numeric"></td>'+
-    '<td><input class="input" type="date" data-imp="'+n+'" data-f="placedAt" value="'+esc(i.placedAt)+'"></td>'+
+    '<td><input class="input dt" inputmode="numeric" maxlength="10" placeholder="2026-12-22" data-imp="'+n+'" data-f="placedAt" value="'+esc(i.placedAt)+'"></td>'+
     '<td>'+(ST.form.implants.length>1?'<button class="btn sm icon" data-act="delImp" data-n="'+n+'" title="이 줄 삭제">'+ic('x')+'</button>':'')+'</td></tr>').join('');
 }
 function patientList(){return Object.values(ST.patients).filter(p=>p&&p.pid).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));}
@@ -1056,7 +1071,8 @@ async function savePatient(){
     diameter:i.diameter===''?'':Number(i.diameter)||String(i.diameter),length:i.length===''?'':Number(i.length)||String(i.length),warrantyYears:i.warrantyYears===''?'':Number(i.warrantyYears)||'',placedAt:i.placedAt||F.surgeryDate})).filter(i=>i.site);imps.forEach(i=>delete i._autoPlaced);
   if(!F.name.trim())return toast('환자명을 입력하세요');
   if(String(F.phone).replace(/\D/g,'').length<9)return toast('휴대폰 번호를 입력하세요');
-  if(!parseDate(F.surgeryDate))return toast('수술일을 입력하세요');
+  if(!parseDate(F.surgeryDate))return toast('수술일을 2026-12-22 형식으로 입력하세요');
+  for(const [k,l] of [['sutureDate','실밥 제거 예정일'],['nextCheckup','다음 정기검진일']]){if(F[k]&&!/^\d{4}-\d{2}-\d{2}$/.test(F[k]))return toast(l+'을(를) 2026-12-22 형식으로 입력하세요');}
   if(!imps.length)return toast('식립 부위를 1개 이상 입력하세요 (예: #46)');
   const bad=imps.find(i=>!/^#[1-8][1-8]$/.test(i.site));if(bad)return toast('부위 번호 형식을 확인하세요: '+bad.site+' (예: #46)');
   const old=F.editPid&&ST.patients[F.editPid];
@@ -1539,6 +1555,8 @@ const ACT={
     Object.assign(CFG,{hours:$('#sHours').value.trim().slice(0,400),life});LS.set('denticheck.config',CFG);try{await Store.putConfig();toast('환자 앱 안내를 저장했습니다');}catch(e){toast('서버 저장에 실패했습니다');}}
 };
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const f=ACT[t.dataset.act];if(f){if(t.tagName==='A')return;f(t,e);}});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('dt')){const p=t.value;const f=fmtDT(p);if(f!==p)t.value=f;}},true);
+document.addEventListener('blur',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('dt')&&t.value&&!/^\d{4}-\d{2}-\d{2}$/.test(t.value)){t.classList.add('bad');toast('날짜는 2026-12-22 처럼 8자리로 넣어 주세요');}else if(t&&t.classList)t.classList.remove('bad');},true);
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.id==='q'){ST.q=t.value;renderList();return;}
