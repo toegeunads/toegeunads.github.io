@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://toegeunads.github.io/sitemap.xml

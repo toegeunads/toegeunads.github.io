@@ -10,6 +10,7 @@
 <meta property="og:description" content="수술 뒤 회복을 병원과 잇는 앱">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://toegeunads.github.io/denticheck/about/img/og.png">
+<link rel="canonical" href="https://toegeunads.github.io/denticheck/about/">
 <link rel="icon" href="../patient/icons/icon-192.png">
 <style>
 :root{--ink:#141A2E;--text:#3B435C;--sub:#5D657D;--blue:#3170FA;--deep:#2459E8;--paper:#F4F6FC;--line:#DDE3F2;--rose:#BE123C;--amber:#8F5200;
@@ -132,6 +133,9 @@ section{scroll-margin-top:68px}
 .keep dl>div{padding:30px 0;border-top:1px solid var(--line)}.keep dl>div:first-child{border-top:0;padding-top:6px}
 .keep dt{font-weight:700;color:var(--ink);font-size:1.34rem;letter-spacing:-.04em;line-height:1.45}.keep dd{margin-top:6px}
 
+.go{margin-top:30px}.go a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px 40px;align-items:baseline;padding:28px 0;border-top:1px solid var(--line);text-decoration:none;transition:padding .5s var(--ease),color .3s}
+.go b{font-size:clamp(1.4rem,2.8vw,2rem);letter-spacing:-.05em;color:var(--ink);transition:color .3s}.go a:hover{padding-left:16px}.go a:hover b{color:var(--blue)}
+@media (max-width:980px){.go a{grid-template-columns:minmax(0,1fr)}}
 .end{position:relative;margin-top:150px;background:var(--brand);color:#fff;overflow:hidden;padding:110px 0 0}
 .end .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:40px;align-items:end}
 .end .t{padding-bottom:110px}.end h2{color:#fff}.end p{margin-top:18px;max-width:32em;color:#EAF1FF}
@@ -169,7 +173,7 @@ footer b{display:block;color:var(--ink);font-size:1rem}
 <body>
 <header class="nav" id="nav"><div class="wrap">
   <a class="brand" href="#top"><span><img class="w" src="../patient/img/logo-mark-white.png" alt=""><img class="c" src="../patient/img/logo-mark.png" alt=""></span>덴티체크</a>
-  <nav aria-label="페이지 안 이동"><a href="#days">회복 확인</a><a href="#easy">어르신 모드</a><a href="#card">임플란트 카드</a><a href="#clinic">병원 화면</a></nav>
+  <nav aria-label="사이트 메뉴"><a href="guide/">회복 가이드</a><a href="clinics/">병원용 안내</a><a href="faq/">자주 묻는 질문</a></nav>
   <a class="btn" href="../patient/">환자 앱 열기</a>
 </div></header>
 
@@ -245,6 +249,8 @@ footer b{display:block;color:var(--ink);font-size:1rem}
     <div><dt>병원 화면에는 그 병원 환자만 나옵니다</dt><dd>기록은 병원별로 나누어 저장합니다. 다른 치과에는 환자가 카드를 직접 보여 줄 때만 정보가 전달됩니다.</dd></div>
   </dl>
 </div></section>
+
+<section class="part more"><div class="wrap"><h2 class="rv">더 알아보기</h2><div class="go"><a href="guide/"><b>날짜별 회복 가이드</b><span>수술한 날부터 일주일 뒤까지 지킬 것을 모았고, 한 장으로 인쇄할 수 있습니다.</span></a><a href="clinics/"><b>병원용 안내</b><span>어떤 답이 긴급으로 분류되는지 직접 눌러 볼 수 있습니다.</span></a><a href="faq/"><b>자주 묻는 질문</b><span>설치, 아이폰, 개인정보에 대한 답이 있습니다.</span></a></div></div></section>
 
 <section class="end">
   <svg class="sweep" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="a" d="M-120 560C420 560 620 160 1560 60"/></svg>
