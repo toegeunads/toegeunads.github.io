@@ -667,7 +667,7 @@ const SWELL={better:'호전 중',swollen:'붓기·멍 (예상 범위)',worse:'�
 const MED={yes:'복용 중',no:'미복용',none:'처방 없음'};
 const JAW={upper:'상악',lower:'하악',both:'상·하악'};
 const SIGNS={emergency:'응급(호흡·삼킴 곤란, 급격한 부종)',numb:'감각 저하(입술·턱·혀)',infection:'발열·고름·악취',wound:'상처 벌어짐·실밥·어벗먼트 흔들림',allergy:'약물 이상반응',sinus:'상악동 신호(비출혈·누공·공기 샘)'};
-const MAKERS=['오스템 (Osstem)','덴티움 (Dentium)','네오바이오텍 (Neobiotech)','메가젠 (MegaGen)','디오 (DIO)','덴티스 (Dentis)','스트라우만 (Straumann)','노벨바이오케어 (Nobel Biocare)','덴츠플라이 시로나 (Dentsply Sirona)','짐머 바이오메트 (Zimmer Biomet)','바이오호라이즌 (BioHorizons)'];
+const MAKERS=['오스템 (Osstem)','덴티움 (Dentium)','네오바이오텍 (Neobiotech)','메가젠 (MegaGen)','디오 (DIO)','덴티스 (Dentis)','스트라우만 (Straumann)','노벨바이오케어 (Nobel Biocare)','덴츠플라이 시로나 (Dentsply Sirona)','짐비 (ZimVie)','바이오호라이즌 (BioHorizons)'];
 const SYS_DEFAULT={
  '오스템 (Osstem)':['TS III SA','TS III CA','TS III HA','TS III BA','TS III SOI','TS IV SA','TS IV CA','TS II SA','SS III SA','MS','KS','KS 3','KS 3T','KS 5'],
  '덴티움 (Dentium)':['SuperLine','SuperLine II','Implantium','Implantium II','NR Line','SlimLine','SimpleLine II'],
@@ -678,7 +678,7 @@ const SYS_DEFAULT={
  '스트라우만 (Straumann)':['BLT','BLX','BL','TL','TLX'],
  '노벨바이오케어 (Nobel Biocare)':['NobelActive','NobelParallel CC','NobelReplace CC','NobelReplace Tapered'],
  '덴츠플라이 시로나 (Dentsply Sirona)':['Astra Tech EV','Ankylos'],
- '짐머 바이오메트 (Zimmer Biomet)':['Tapered Screw-Vent','T3'],
+ '짐비 (ZimVie)':['Tapered Screw-Vent','T3'],
  '바이오호라이즌 (BioHorizons)':['Tapered Internal','Tapered Pro']};
 const ABUT=['기성 어벗먼트','맞춤형(커스텀) 어벗먼트','멀티유닛 어벗먼트','힐링 어벗먼트(임시)','앵글 어벗먼트','로케이터'];
 const PROS=['지르코니아 크라운','PFM 크라운','골드 크라운','임시 보철','브릿지','오버덴처'];
@@ -1606,7 +1606,7 @@ $('#dlg').addEventListener('input',e=>{if(e.target.classList.contains('code-in')
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612220007';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612221007';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>
