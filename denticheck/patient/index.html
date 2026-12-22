@@ -842,7 +842,7 @@ const S = {
   mode:'direct', code:'', pid:'', db:SERVER,
   loading:false, loadError:'', patient:null, clinic:null, cardCache:null, cardSavedAt:'',
   a11y: LS.get('denticheck.patient.a11y',{big:false,voice:false}),
-  consent: LS.get('denticheck.patient.consent',null),
+  consent: (c=>c&&c.agreed&&c.v!==2?{agreed:false,at:''}:c)(LS.get('denticheck.patient.consent',null)), /* v2: 볼 수 있는 사람 안내 추가, 예전 동의는 다시 받음 */
   setup:{q:0, day:null, jaw:null, heard:[]}, setupDone:false,
   step:1, done:null, sending:false,
   r:{confirm:false, name:'', phone:'', codeInput:'', bleeding:'', swelling:'', pain:0, signs:{}, med:'', rules:[], memo:'', photo:null},
@@ -1539,12 +1539,13 @@ function openConsent(){
     '<dt>1. 받는 정보</dt><dd>이름, 휴대폰 번호, 수술 후 경과일, 회복 상태 응답(피, 붓기, 아픈 정도, 해당 증상), 약 복용 여부, 메모, 직접 붙인 사진(선택)</dd>'+
     '<dt>2. 쓰는 곳</dt><dd>담당 의료진의 수술 후 경과 확인과 필요할 때 연락드리기 위해서만 써요. 앱이 스스로 진단하거나 처방하지 않아요.</dd>'+
     '<dt>3. 보관 기간</dt><dd>수술 후 경과 관리 기간 동안 보관하고, 관리가 끝나면 의료법 등 관련 법령이 정한 기간이 지난 뒤 지워요.</dd>'+
-    '<dt>4. 동의하지 않을 권리</dt><dd>동의하지 않으셔도 돼요. 이 경우 회복 안내는 계속 보실 수 있지만, 기록을 병원으로 보낼 수는 없어요.</dd></dl>'+
+    '<dt>4. 볼 수 있는 사람</dt><dd>담당 병원이 봐요. 서버를 관리하는 덴티체크 운영자에게도 접근 권한이 있어요. 다른 병원은 볼 수 없어요. 내 개인 링크를 가진 사람은 임플란트 카드와 회복 기록 요약, 메시지를 볼 수 있으니 링크를 다른 사람에게 보내지 마세요.</dd>'+
+    '<dt>5. 동의하지 않을 권리</dt><dd>동의하지 않으셔도 돼요. 이 경우 회복 안내는 계속 보실 수 있지만, 기록을 병원으로 보낼 수는 없어요.</dd></dl>'+
     '<label class="chk"><input type="checkbox" id="consentChk"'+(S.consent&&S.consent.agreed?' checked':'')+'> 위 내용을 읽었고 동의합니다</label>'+
     '<div class="btns3"><button class="btn dark" data-act="consentAgree">동의하고 시작하기</button><button class="btn" data-act="consentDecline">동의하지 않고 안내만 보기</button></div>'+
     (S.consent&&S.consent.at?'<p class="sub" style="margin-top:12px;font-size:.85rem">마지막 선택: '+(S.consent.agreed?'동의':'동의 안 함')+' · '+esc(new Date(S.consent.at).toLocaleString('ko-KR'))+'</p>':'')+'</div>';
   $('#overlay').classList.add('on');
-  speak('건강정보 수집 이용 동의 화면입니다. 회복 기록을 병원에 보내려면 동의가 필요해요. 동의하지 않으셔도 회복 안내는 보실 수 있어요.');
+  speak('건강정보 수집 이용 동의 화면입니다. 기록은 담당 병원이 보고, 덴티체크 운영자도 볼 수 있어요. 회복 기록을 병원에 보내려면 동의가 필요해요. 동의하지 않으셔도 회복 안내는 보실 수 있어요.');
 }
 function closeOverlay(){ if(typeof LO!=='undefined'&&LO){ clearInterval(LO); LO=null; } const o=$('#overlay'), sh=o.firstElementChild; if(!o.classList.contains('on')||!sh||matchMedia('(prefers-reduced-motion:reduce)').matches){ o.classList.remove('on','closing'); o.innerHTML=''; return; }
   o.classList.add('closing'); setTimeout(()=>{ if(o.firstElementChild===sh){ o.classList.remove('on','closing'); o.innerHTML=''; } else o.classList.remove('closing'); },300); }
@@ -1680,7 +1681,7 @@ const ACT = {
   introGo(t){ const ez=t&&t.dataset.ez==='1'; if(t&&t.dataset.ez!=null){ setEasy(ez); render(); } const it=$('#intro'); it.classList.add('leave'); if(ez) setTimeout(()=>speak('쉬운 화면이에요. 오늘 상태 보내기를 눌러 주세요.',true),300); else setTimeout(openConsent,180); setTimeout(()=>{ it.classList.remove('on','leave'); it.innerHTML=''; },520); },
   consentOpen(t,e){ if(e) e.preventDefault(); openConsent(); },
   consentAgree(){ if(!$('#consentChk').checked){ toast('동의 체크 칸을 눌러 주세요'); speak('동의 체크 칸을 눌러 주세요'); return; }
-    S.consent={agreed:true,at:new Date().toISOString()}; LS.set('denticheck.patient.consent',S.consent); closeOverlay(); render(); speak(stepSpeech()); },
+    S.consent={agreed:true,v:2,at:new Date().toISOString()}; LS.set('denticheck.patient.consent',S.consent); closeOverlay(); render(); speak(stepSpeech()); },
   consentDecline(){ S.consent={agreed:false,at:new Date().toISOString()}; LS.set('denticheck.patient.consent',S.consent); closeOverlay(); render(); toast('회복 안내만 볼 수 있어요. 보내기는 동의 후 가능해요'); },
   reload(){ loadLinked(); },
   copy(t){ copyText(t.dataset.v,t.dataset.l); },
@@ -1882,7 +1883,7 @@ function ezQs(){
   L.push({k:'pain',type:'opt',t:'얼마나 아프세요?',o:[1,2,3,4,5].map(n=>[n,n+' · '+PAIN[n]]),get:()=>S.r.pain||null,set:v=>{S.r.pain=Number(v);}});
   signQs().forEach(([k,t])=>L.push({k:'sign_'+k,sk:k,type:'yn',t:esc(t),get:()=>typeof S.r.signs[k]==='boolean'?S.r.signs[k]:null,set:b=>{S.r.signs[k]=b;}}));
   L.push({k:'med',type:'opt',t:'병원에서 받은 약을 드시고 있나요?',o:OPT.med,get:()=>S.r.med,set:v=>{S.r.med=v;}});
-  if(!(S.consent&&S.consent.agreed)) L.push({k:'consent',type:'consent',t:'병원에 보내도 될까요?'});
+  if(!(S.consent&&S.consent.agreed)) L.push({k:'consent',type:'consent',t:'병원에 보내도 될까요?',say:'병원에 보내도 될까요? 보내 주신 답은 담당 병원이 보고, 덴티체크 운영자도 볼 수 있어요. 다른 병원은 볼 수 없어요. 동의해요, 또는 안 할래요를 눌러 주세요.'});
   L.push({k:'send',type:'send',t:'이렇게 보낼게요'});
   return L;
 }
@@ -1939,7 +1940,7 @@ function ezAsk(){
        '<label class="field"><span>휴대폰 번호</span><input class="input" data-field="phone" value="'+esc(S.r.phone)+'" placeholder="010-0000-0000" inputmode="tel" autocomplete="tel"></label>'+
        '<button class="ezbtn pri" data-act="ezWho"><span><b>다음</b></span>'+ic('right')+'</button>';
   }else if(q.type==='consent'){
-    h+='<div class="glass panel ezcons"><p>보내 주신 답은 <b>담당 병원 의료진만</b> 봐요.</p><p>앱이 스스로 진단하거나 약을 정하지 않아요.</p><p>관리가 끝나면 법에서 정한 기간 뒤에 지워요.</p>'+
+    h+='<div class="glass panel ezcons"><p>보내 주신 답은 <b>담당 병원</b>이 봐요. 다른 병원은 볼 수 없어요.</p><p>앱을 관리하는 덴티체크 운영자도 볼 수 있어요.</p><p>앱이 스스로 진단하거나 약을 정하지 않아요.</p><p>관리가 끝나면 법에서 정한 기간 뒤에 지워요.</p>'+
       '<button class="linkbtn" data-act="consentOpen">자세히 보기</button></div>'+
       '<div class="ezyn"><button class="ezopt yes" data-act="ezConsent" data-v="1">'+ic('check')+'<span>동의해요</span></button><button class="ezopt no" data-act="ezConsent" data-v="0">'+ic('no')+'<span>안 할래요</span></button></div>';
   }else if(q.type==='send'){
@@ -1997,7 +1998,7 @@ Object.assign(ACT,{
     if(String(S.r.phone).replace(/\D/g,'').length<9){ toast('휴대폰 번호를 적어 주세요'); speak('휴대폰 번호를 적어 주세요'); return; }
     if(!S.code&&CODE_RE.test(c)){ S.code=c; loadClinicOnly&&loadClinicOnly(); }
     ezGo(S.ezI+1); },
-  ezConsent(t){ S.consent={agreed:t.dataset.v==='1',at:new Date().toISOString()}; LS.set('denticheck.patient.consent',S.consent);
+  ezConsent(t){ S.consent={agreed:t.dataset.v==='1',v:2,at:new Date().toISOString()}; LS.set('denticheck.patient.consent',S.consent);
     if(S.consent.agreed){ speak('동의하셨어요'); const L=ezQs(); ezGo(L.findIndex(x=>x.k==='send')); } else { toast('동의하지 않으면 병원에 보낼 수 없어요'); speak('동의하지 않으면 병원에 보낼 수 없어요. 병원에 전화로 알려 주세요.'); S.ezView='home'; render(); } },
   ezConsentAgain(){ S.consent=null; ezGo(ezQs().findIndex(x=>x.k==='consent')); },
   ezSend(){
@@ -2178,7 +2179,7 @@ function renderHome(){
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612221007';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612221215';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>
