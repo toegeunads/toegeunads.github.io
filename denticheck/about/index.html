@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>덴티체크 소개</title>
+<meta name="description" content="덴티체크는 임플란트 수술을 받은 환자의 회복 기록을 담당 치과에 전달하고, 임플란트 정보를 카드로 보관해 주는 앱입니다.">
+<meta name="theme-color" content="#F4F6FC">
+<meta property="og:title" content="덴티체크">
+<meta property="og:description" content="수술 뒤 회복을 병원과 잇는 앱">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://toegeunads.github.io/denticheck/about/img/og.png">
+<link rel="icon" href="../patient/icons/icon-192.png">
+<style>
+:root{--ink:#141A2E;--text:#3B435C;--sub:#626A82;--blue:#3170FA;--deep:#2459E8;--paper:#F4F6FC;--line:#DDE3F2;
+  --rose:#BE123C;--amber:#9A5B00;--ease:cubic-bezier(.22,1,.36,1);--w:1120px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-size:17px;line-height:1.75;letter-spacing:-.015em;color:var(--text);background:var(--paper);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+h1,h2,h3{color:var(--ink);font-weight:700;text-wrap:balance}
+h2{font-size:clamp(1.75rem,3.6vw,2.6rem);line-height:1.32;letter-spacing:-.045em}
+.wrap{width:min(var(--w),100% - 40px);margin-inline:auto}
+:focus-visible{outline:3px solid #8FB2FF;outline-offset:3px;border-radius:8px}
+
+.nav{position:sticky;top:0;z-index:20;background:rgba(244,246,252,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;color:var(--ink);text-decoration:none;margin-right:auto}
+.brand img{width:30px}
+.nav nav{display:flex;gap:26px}
+.nav nav a{text-decoration:none;font-size:.95rem;color:var(--text)}
+.nav nav a:hover{color:var(--blue)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 26px;border-radius:16px;font-weight:700;text-decoration:none;white-space:nowrap;transition:transform .35s var(--ease),background .25s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--blue);color:#fff}.btn.pri:hover{background:var(--deep)}
+.btn.sec{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.btn.sec:hover{background:#EDF2FF}
+.btn.sm{min-height:42px;padding:0 18px;border-radius:12px;font-size:.92rem}
+
+.hero{padding:56px 0 0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center}
+.hero h1{font-size:clamp(2.3rem,5.4vw,4.1rem);line-height:1.2;letter-spacing:-.06em}
+.hero .lead{margin-top:24px;font-size:1.12rem;max-width:30em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.stage{position:relative;height:600px}
+.phone{border-radius:42px;padding:9px;background:#fff;box-shadow:0 0 0 1px var(--line),0 50px 80px -40px rgba(36,70,170,.45)}
+.phone img{border-radius:34px;width:100%}
+.stage .phone{position:absolute;right:16px;top:36px;width:310px}
+.stage .masc{position:absolute;left:-24px;bottom:28px;width:clamp(120px,12vw,160px);animation:float 5.5s ease-in-out infinite;filter:drop-shadow(0 22px 22px rgba(36,70,170,.22))}
+@keyframes float{50%{transform:translateY(-9px)}}
+
+.days{background:linear-gradient(165deg,#4583FF 0%,#3170FA 48%,#2459E8 100%);color:#fff;padding:92px 0 84px;position:relative}
+.days h2{color:#fff}
+.days .intro{margin-top:16px;max-width:36em;color:#E6EEFF}
+.curve{position:relative;margin-top:72px;touch-action:pan-y}
+.curve svg{display:block;width:100%;height:auto;overflow:visible}
+.curve .lbl{position:absolute;left:0;top:0;transform:translate(-50%,-150%);background:#fff;color:var(--deep);font-weight:700;padding:6px 16px;border-radius:999px;white-space:nowrap;font-size:1.02rem;pointer-events:none}
+.curve input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:grab}
+.curve input:active{cursor:grabbing}
+.curve:focus-within .knob{stroke:#BFD3FF;stroke-width:7}
+.ticks{display:flex;justify-content:space-between;margin-top:14px;font-size:.92rem;color:#E6EEFF}
+.two{display:grid;grid-template-columns:1.25fr 1fr;margin-top:40px;background:#fff;border-radius:30px;color:var(--text);overflow:hidden}
+.two>div{padding:34px 38px 38px;min-height:350px}
+.two>div+div{background:#F0F4FF}
+.two h3{font-size:1.22rem;letter-spacing:-.035em}
+.two ol,.two ul{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:18px}
+.two li b{display:block;color:var(--ink);line-height:1.5}
+.two li span{display:block;font-size:.95rem;color:var(--sub);line-height:1.6}
+.lv{display:inline-block;font-style:normal;font-size:.84rem;font-weight:700;padding:2px 10px;border-radius:7px;margin-bottom:5px}
+.lv.r{color:var(--rose);background:#FFE4EA}.lv.a{color:var(--amber);background:#FFF0D2}
+.days .fine{margin-top:20px;font-size:.92rem;color:#E6EEFF;max-width:46em}
+
+.part{padding:112px 0 0}
+.easy .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:64px;align-items:center}
+.part p.body{margin-top:20px;max-width:34em}
+.pair{display:flex;gap:22px;justify-content:center;align-items:flex-start}
+.pair .phone{width:270px;flex:0 1 270px;border-radius:36px;padding:8px}.pair .phone img{border-radius:29px}
+.pair .phone+.phone{margin-top:56px}
+.big{margin-top:30px;font-size:1.6rem;line-height:1.5;font-weight:700;color:var(--blue);letter-spacing:-.04em}
+
+.card .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:64px;align-items:center}
+.card .pic{padding:44px 0}
+.card .pic img{width:100%;max-width:520px;border-radius:24px;box-shadow:0 44px 70px -38px rgba(36,50,110,.55);transform:rotate(-4deg)}
+
+.desk h2,.desk p.body{max-width:26em}
+.desk .shot{margin-top:44px;border-radius:26px;padding:10px;background:#fff;box-shadow:0 0 0 1px var(--line),0 60px 90px -56px rgba(36,70,170,.45)}
+.desk .shot img{border-radius:18px;width:100%}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:40px}
+.facts dt{font-weight:700;color:var(--ink);font-size:1.08rem}
+.facts dd{margin-top:6px;color:var(--sub);font-size:.98rem}
+
+.keep .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px}
+.keep dl>div{padding:26px 0;border-top:1px solid var(--line)}
+.keep dl>div:first-child{border-top:0;padding-top:6px}
+.keep dt{font-weight:700;color:var(--ink);font-size:1.16rem;letter-spacing:-.03em}
+.keep dd{margin-top:6px}
+
+.end{margin-top:120px;background:#fff;padding:88px 0}
+.end .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:80px;align-items:center}
+.end .logo{width:270px}
+.end p{margin-top:16px;max-width:34em}
+footer{background:#fff;border-top:1px solid var(--line);padding:30px 0 44px;font-size:.92rem;color:var(--sub)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer p{max-width:44em}
+footer nav{display:flex;gap:20px}
+
+@media (max-width:900px){
+  .nav nav{display:none}
+  .hero{padding-top:34px}
+  .hero .wrap,.easy .wrap,.card .wrap,.keep .wrap,.end .wrap{grid-template-columns:minmax(0,1fr);gap:36px}
+  .stage{height:540px;width:min(100%,430px);margin-inline:auto}
+  .stage .phone{width:min(270px,70%);right:0;top:12px}
+  .stage .masc{left:0;bottom:24px;width:31%}
+  .part{padding-top:84px}.days{padding:72px 0 64px}
+  .two{grid-template-columns:1fr;border-radius:24px}.two>div{padding:26px 24px 30px;min-height:0}
+  .facts{grid-template-columns:1fr;gap:22px}
+  .end{margin-top:84px;padding:64px 0}.end .logo{width:210px}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .cta .btn{flex:1 1 100%}
+  .pair{gap:12px}.pair .phone{padding:5px;border-radius:24px}.pair .phone img{border-radius:20px}.pair .phone+.phone{margin-top:32px}
+  .desk .shot{overflow-x:auto;padding:6px}.desk .shot img{width:720px;max-width:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="#top"><img src="../patient/img/logo-mark.png" alt="">덴티체크</a>
+  <nav aria-label="페이지 안 이동"><a href="#days">회복 확인</a><a href="#easy">어르신 화면</a><a href="#card">임플란트 카드</a><a href="#clinic">병원 화면</a></nav>
+  <a class="btn pri sm" href="../patient/">환자 앱 열기</a>
+</div></header>
+
+<main id="top">
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>수술이 끝나고<br>집에 간 환자를<br>치과가 봅니다</h1>
+    <p class="lead">덴티체크는 임플란트 수술 뒤의 회복을 담당 치과와 잇는 앱입니다. 환자는 휴대폰으로 오늘 상태를 보내고, 병원은 먼저 연락할 환자부터 확인합니다.</p>
+    <div class="cta"><a class="btn pri" href="../patient/">환자 앱 열기</a><a class="btn sec" href="#clinic">병원 화면 보기</a></div>
+  </div>
+  <div class="stage">
+    <div class="phone"><img src="img/home.webp" width="620" height="1272" alt="환자 앱 홈 화면. 수술 후 2일째라는 표시와 오늘 할 일이 보인다"></div>
+    <img class="masc" src="../patient/img/mascot.png" alt="">
+  </div>
+</div></section>
+
+<section class="days" id="days"><div class="wrap">
+  <h2>수술 후 며칠째인지에 따라<br>묻는 것도, 보는 것도 달라집니다</h2>
+  <p class="intro">점을 좌우로 움직여 보세요. 그날 환자에게 나가는 안내와 병원에서 먼저 확인하는 신호가 바뀝니다.</p>
+  <div class="curve" id="curve">
+    <svg viewBox="0 0 1000 190" aria-hidden="true">
+      <defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+      <path d="M14 170C380 170 470 74 986 66V190H14Z" fill="url(#fill)"/>
+      <path d="M14 170C380 170 470 74 986 66" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="4" stroke-linecap="round"/>
+      <path id="done" d="M14 170C380 170 470 74 986 66" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <circle id="knob" class="knob" r="13" fill="#fff" stroke="#8FB2FF" stroke-width="5"/>
+    </svg>
+    <output class="lbl" id="lbl" for="day"></output>
+    <input type="range" id="day" min="0" max="15" step="1" value="2" aria-label="수술 후 경과일">
+  </div>
+  <div class="ticks" aria-hidden="true"><span>수술한 날</span><span>1주</span><span>2주 뒤</span></div>
+  <div class="two">
+    <div><h3 id="pt"></h3><ol id="pl"></ol></div>
+    <div><h3>병원에서 먼저 확인하는 신호</h3><ul id="cl"></ul></div>
+  </div>
+  <p class="fine">긴급과 주의는 확인 순서를 정하기 위한 참고 표시입니다. 진단이 아니며, 판단과 안내는 담당 의료진이 합니다.</p>
+</div></section>
+
+<section class="part easy" id="easy"><div class="wrap">
+  <div>
+    <h2>휴대폰이 어려운 분도<br>혼자 보낼 수 있게</h2>
+    <p class="body">어르신 모드는 한 화면에 질문을 하나만 띄우고 소리로 읽어 줍니다. 큰 버튼을 누르면 다음 질문으로 넘어갑니다.</p>
+    <p class="body">병원에서 환자를 등록할 때 미리 켜 둘 수 있어서, 설정을 찾아 들어갈 필요가 없습니다.</p>
+    <p class="big">“붓기는 어떤가요?”</p>
+  </div>
+  <div class="pair">
+    <div class="phone"><img src="img/ezhome.webp" width="620" height="1272" loading="lazy" alt="어르신 모드 첫 화면. 오늘 상태 보내기, 병원에 전화하기 같은 큰 버튼이 있다"></div>
+    <div class="phone"><img src="img/ezq.webp" width="620" height="1272" loading="lazy" alt="어르신 모드 질문 화면. 붓기는 어떤가요라는 질문과 큰 답 버튼 세 개가 있다"></div>
+  </div>
+</div></section>
+
+<section class="part card" id="card"><div class="wrap">
+  <div class="pic"><img src="img/card.webp" width="708" height="444" loading="lazy" alt="환자 이름과 식립 부위, 발급 병원, 식립일이 적힌 임플란트 카드 예시"></div>
+  <div>
+    <h2>내 몸에 들어간 임플란트를<br>환자가 직접 가지고 있습니다</h2>
+    <p class="body">제조사와 제품, 크기, LOT 번호, 보증 기간이 카드 한 장에 담깁니다. 이사하거나 다른 치과에 가도 카드의 QR을 보여 주면 됩니다.</p>
+    <p class="body">카드는 휴대폰에 저장되어 인터넷이 없어도 열립니다. 회복이 끝난 뒤에는 정기검진 날짜와 양치 기록을 이어서 챙깁니다.</p>
+  </div>
+</div></section>
+
+<section class="part desk" id="clinic"><div class="wrap">
+  <h2>병원은 전화를 돌리기 전에<br>누구부터 볼지 압니다</h2>
+  <p class="body">환자가 보낸 기록이 PC 화면에 모이고, 왜 먼저 봐야 하는지 근거가 함께 표시됩니다.</p>
+  <div class="shot" tabindex="0" role="group" aria-label="병원 화면 예시"><img src="img/clinic.webp" width="1730" height="930" loading="lazy" alt="병원 관리 화면. 긴급, 주의, 정상으로 나뉜 환자 목록과 선택한 환자의 판정 근거가 보인다"></div>
+  <dl class="facts">
+    <div><dt>환자 메시지</dt><dd>예약 요청과 질문을 한곳에서 받고 답합니다.</dd></div>
+    <div><dt>등록과 카드 발급</dt><dd>식립 정보를 넣으면 환자 링크와 카드가 만들어집니다.</dd></div>
+    <div><dt>정기검진 관리</dt><dd>검진일이 다가온 환자와 보증이 끝나 가는 환자를 찾아 줍니다.</dd></div>
+  </dl>
+</div></section>
+
+<section class="part keep"><div class="wrap">
+  <h2>덴티체크가<br>지키는 선</h2>
+  <dl>
+    <div><dt>진단하지 않습니다</dt><dd>덴티체크는 기록을 전달하고 확인 순서를 돕는 도구입니다. 진단과 처방은 의료진의 일로 남겨 둡니다.</dd></div>
+    <div><dt>급할 때는 앱보다 전화가 먼저입니다</dt><dd>숨쉬기 힘들다고 답하면 앱은 기록을 기다리지 않고 119 전화를 안내합니다.</dd></div>
+    <div><dt>병원 화면에는 그 병원 환자만 나옵니다</dt><dd>기록은 병원별로 나누어 저장합니다. 다른 치과에는 환자가 카드를 직접 보여 줄 때만 정보가 전달됩니다.</dd></div>
+  </dl>
+</div></section>
+
+<section class="end"><div class="wrap">
+  <img class="logo" src="img/logo-full.webp" width="560" height="560" loading="lazy" alt="DentiCheck. 당신의 미소의 영원한 동반자, 덴티체크">
+  <div>
+    <h2>첫 병원 적용을<br>준비하고 있습니다</h2>
+    <p>환자 앱은 지금 바로 열어 볼 수 있습니다. 병원 등록 없이도 회복 확인 질문과 양치 관리를 써 볼 수 있습니다.</p>
+    <div class="cta"><a class="btn pri" href="../patient/">환자 앱 열기</a><a class="btn sec" href="../download/">앱 내려받기</a></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><p>이 페이지의 환자 이름, 병원 이름, 기록은 모두 예시입니다.</p><nav aria-label="바로가기"><a href="../clinic/">병원 관리 OS 로그인</a></nav></div></footer>
+
+<script>
+(function(){
+  // 안내 문구와 신호 기준은 patient/index.html 의 GUIDE, clinic/index.html 의 triage 와 같게 유지
+  var G={
+    d0:[['거즈를 1~2시간 꼭 물고 계세요','자주 빼서 확인하지 말고 지그시 눌러 주세요.'],['침이나 피는 뱉지 말고 삼켜 주세요','뱉으면 피가 다시 날 수 있어요.'],['48시간 동안 차갑게 찜질해 주세요','얼음 주머니를 20분 대고 10분 쉬기를 반복해 주세요.']],
+    d12:[['2~3일째 붓기와 멍이 가장 심해요','걱정하지 않으셔도 되는 회복 과정이에요.'],['차가운 찜질을 계속해 주세요','20분 대고 10분 쉬기를 반복해 주세요.'],['수술하지 않은 반대쪽으로 부드러운 음식을 드세요','죽, 계란찜처럼 씹기 쉬운 음식이 좋아요.']],
+    d3:[['이제 미지근한 찜질로 바꿔 주세요','열감이 느껴지거나 고름이 나오면 찜질을 멈추고 병원에 알려 주세요.'],['빨대와 사우나는 피해 주세요','입 안에 힘이 들어가거나 몸이 뜨거워지면 다시 피가 날 수 있어요.'],['술과 담배는 하지 마세요','상처가 늦게 아물 수 있어요.']],
+    d47:[['좋아지다가 다시 붓거나 아프면 바로 알려 주세요','앱으로 보내시거나 병원에 전화해 주세요.'],['실밥은 직접 뽑지 마세요','병원에서 안전하게 뽑아 드려요.'],['실밥 뽑는 날을 확인해 주세요','병원이 등록한 날짜를 앱에서 알려 드려요.']],
+    d8:[['좋아지다가 다시 붓거나 아프면 바로 알려 주세요','앱으로 보내시거나 병원에 전화해 주세요.'],['실밥은 직접 뽑지 마세요','아직 실밥이 있다면 병원에서 뽑아 드려요.'],['정기 검진 날짜를 꼭 지켜 주세요','오래 쓰시려면 정기 검진이 가장 중요해요.']],
+    life:[['아침, 점심, 저녁 양치를 체크해요','하루 두 번 이상이면 연속 기록이 이어져요.'],['2분 양치 타이머를 켜 보세요','30초마다 닦을 곳을 소리로 알려 드려요.'],['다음 정기검진을 예약해요','앱에서 예약 요청을 보낼 수 있어요.']]};
+  var R='긴급',A='주의',C={
+    d0:[[R,'거즈로 눌러도 계속 나는 피'],[A,'입술이나 턱의 감각 저하','마취가 남아 있는지 확인합니다.'],[A,'통증 4점 이상']],
+    d12:[[R,'계속되는 감각 저하','하루가 지나면 주의에서 긴급으로 올라갑니다.'],[R,'거즈로 눌러도 계속 나는 피'],[A,'통증 4점 이상']],
+    d3:[[R,'계속되는 감각 저하'],[A,'침에 조금씩 섞여 나오는 피','3일째부터 확인 대상이 됩니다.'],[A,'통증 4점 이상']],
+    d47:[[R,'다시 심해지는 붓기와 통증','가라앉아야 할 시기라 긴급으로 봅니다.'],[R,'통증 4점 이상','4일째부터 주의에서 긴급으로 올라갑니다.'],[A,'침에 조금씩 섞여 나오는 피']]};
+  C.d8=C.d47; C.life=[['','정기검진이 다가온 환자','검진일을 기준으로 목록을 만듭니다.'],['','예약을 요청한 환자'],['','보증이 끝나 가는 환자']];
+  var $=function(i){return document.getElementById(i)},inp=$('day'),path=$('done'),knob=$('knob'),lbl=$('lbl'),box=$('curve'),svg=box.querySelector('svg');
+  var len=path.getTotalLength(),X0=14,X1=986,cur=2,raf=0,group='';
+  path.style.strokeDasharray=len;
+  function at(day){var x=X0+(X1-X0)*day/15,lo=0,hi=len;for(var i=0;i<22;i++){var m=(lo+hi)/2;if(path.getPointAtLength(m).x<x)lo=m;else hi=m}return lo}
+  function draw(d){var l=at(d),p=path.getPointAtLength(l),k=svg.getBoundingClientRect().width/1000;path.style.strokeDashoffset=len-l;knob.setAttribute('cx',p.x);knob.setAttribute('cy',p.y);
+    var half=lbl.offsetWidth/2,x=Math.max(half,Math.min(1000*k-half,p.x*k));lbl.style.left=x+'px';lbl.style.top=(p.y*k-6)+'px'}
+  function key(d){return d>=15?'life':d<=0?'d0':d<=2?'d12':d===3?'d3':d<=7?'d47':'d8'}
+  function label(d){return d>=15?'회복이 끝난 뒤':d===0?'수술한 날':'수술 후 '+d+'일째'}
+  function li(t,s,lv){return '<li>'+(lv?'<em class="lv '+(lv===R?'r':'a')+'">'+lv+'</em>':'')+'<b>'+t+'</b>'+(s?'<span>'+s+'</span>':'')+'</li>'}
+  var calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function fill(d){var g=key(d);lbl.textContent=label(d);inp.setAttribute('aria-valuetext',label(d));
+    $('pt').textContent=g==='life'?'환자에게 보이는 오늘의 관리':'환자에게 보이는 그날의 안내';
+    if(g===group)return;var first=!group;group=g;
+    $('pl').innerHTML=G[g].map(function(x){return li(x[0],x[1])}).join('');$('cl').innerHTML=C[g].map(function(x){return li(x[1],x[2],x[0])}).join('');
+    if(!first&&!calm&&$('pl').animate)[$('pl'),$('cl')].forEach(function(e){e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:480,easing:'cubic-bezier(.22,1,.36,1)'})})}
+  function go(){var t=+inp.value;fill(t);cancelAnimationFrame(raf);if(calm){cur=t;draw(cur);return}
+    (function step(){cur+=(t-cur)*.16;if(Math.abs(t-cur)<.01)cur=t;draw(cur);if(cur!==t)raf=requestAnimationFrame(step)})()}
+  inp.addEventListener('input',go);addEventListener('resize',function(){draw(cur)});fill(2);draw(2);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){draw(cur)});
+})();
+</script>
+</body>
+</html>
