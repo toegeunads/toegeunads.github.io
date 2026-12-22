@@ -49,7 +49,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 20px}
 .day dl>div{padding:18px 0;border-top:1px solid var(--line)}.day dl>div:first-child{border-top:0;padding-top:4px}
 .day dt{font-weight:700;color:var(--ink);font-size:1.24rem;line-height:1.5;letter-spacing:-.03em}.day dd{margin-top:3px}
 .refs{font-size:.95rem;color:var(--sub)}.refs a{color:var(--deep)}
-.sheet-h{display:none}
+.sheet-h,.sheet-n{display:none}
 /* 병원용 */
 .steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:30px;margin-top:44px;counter-reset:s}
 .steps li{counter-increment:s;border-top:4px solid var(--blue);padding-top:18px}.steps li::before{content:counter(s);font-size:2.6rem;font-weight:700;color:var(--blue);line-height:1.1;letter-spacing:-.05em}
@@ -73,7 +73,7 @@ summary::-webkit-details-marker{display:none}summary::after{content:'';flex:none
 details[open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}details p{padding:0 40px 24px 0}
 @media (max-width:900px){.call{padding:26px 22px}.call .two,.sim,.need,.day,.faq{grid-template-columns:minmax(0,1fr)}.day,.faq{gap:20px;padding:44px 0}.steps{grid-template-columns:1fr 1fr}.sim form,.res{padding:28px 22px}.jump{top:72px}}
 @media (max-width:560px){.steps{grid-template-columns:1fr}.shot{overflow-x:auto;padding:7px}.shot img{width:760px;max-width:none}details p{padding-right:0}}
-@media print{@page{size:A4;margin:12mm}body{font-size:11pt;line-height:1.45;background:#fff;color:#000}.nav,.tabs,.jump,.head,footer,.noprint{display:none!important}
+@media print{@page{size:A4;margin:10mm 12mm}.sheet-n{display:block;font-size:11pt;margin-bottom:1.5mm}body{font-size:11pt;line-height:1.45;background:#fff;color:#000}.nav,.tabs,.jump,.head,footer,.noprint{display:none!important}
   .sheet-h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #3170FA;padding-bottom:3mm;margin-bottom:3mm}.sheet-h b{font-size:17pt;color:#141A2E}.sheet-h span{font-size:11pt}
   .wrap{width:100%}.part{padding:0!important}.call{margin:0;padding:0;box-shadow:none;border-radius:0}.call h2{font-size:12.5pt}.call .two{gap:4mm;margin-top:1.5mm;grid-template-columns:.85fr 1.15fr}.call .two>div{padding:2mm 3.5mm;border-radius:3mm;border:1px solid #ccc}.call h3{font-size:11pt}.call ul{margin-top:.5mm}.call li{margin:0;font-size:11pt}
-  .day{grid-template-columns:38mm 1fr;gap:4mm;padding:2.2mm 0;break-inside:avoid}.day:first-child{padding-top:3mm}.day h2{font-size:15pt}.day .sum{font-size:11pt;margin-top:1mm}.day dl>div{padding:0 0 1.3mm;border:0}.day dt,.day dd{display:inline;font-size:11.5pt;line-height:1.5}.day dt::after{content:'. '}}
+  .day{grid-template-columns:38mm 1fr;gap:4mm;padding:1.5mm 0;break-inside:avoid}.day:first-child{padding-top:3mm}.day h2{font-size:15pt}.day .sum{font-size:11pt;margin-top:1mm}.day dl>div{padding:0 0 .6mm;border:0}.day dt,.day dd{display:inline;font-size:11pt;line-height:1.42}.day dt::after{content:'. '}}
