@@ -872,6 +872,7 @@ const IC = {
   alert:'<path d="M12 3.8 2.8 19.6h18.4z"/><path d="M12 10v4.6M12 17.3v.2"/>',
   shield:'<path d="M12 3.2l7.2 3v5.6c0 4.4-3 8.1-7.2 9.6-4.2-1.5-7.2-5.2-7.2-9.6V6.2z"/><path d="M9 12l2.2 2.2L15.4 10"/>',
   play:'<path d="M8 5.5v13l10.5-6.5z"/>',
+  stop:'<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
   speaker:'<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/>',
   camera:'<path d="M4 8h3l1.5-2.2h7L17 8h3v11H4z"/><circle cx="12" cy="13.3" r="3.4"/>',
   chev:'<path d="M6 9l6 6 6-6"/>',
@@ -942,24 +943,35 @@ async function voicePlay(files){
   return true;
 }
 let _said=Promise.resolve(true);
+/* 읽는 중 표시: 듣기 버튼이 '멈추기'로 바뀌고, 한 번 더 누르면 멈춘다 */
+let _spk=false, _spkT=0;
+const LISTEN='[data-act=speakStep],[data-act=speakGuide],[data-act=speakCard],[data-act=ezRepeat],[data-act=ezGSay]';
+function spkUI(){ document.querySelectorAll(LISTEN).forEach(b=>{
+  if(_spk&&b._h==null){ b._h=b.innerHTML; b._a=b.getAttribute('aria-label'); b.innerHTML=ic('stop')+'멈추기'; b.setAttribute('aria-label','소리 멈추기'); }
+  else if(!_spk&&b._h!=null){ b.innerHTML=b._h; b._h=null; if(b._a) b.setAttribute('aria-label',b._a); else b.removeAttribute('aria-label'); } }); }
+function spkSet(on){ clearTimeout(_spkT); _spk=on; spkUI(); }
+function hush(){ voiceStop(); try{ if(window.DentiApp&&DentiApp.stop) DentiApp.stop(); else if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){} if(typeof _idle!=='undefined') clearTimeout(_idle); spkSet(false); }
+function listen(fn){ if(_spk) hush(); else fn(); }
 function speak(text, force){
   if(!text) return;
   if(!force && !S.a11y.voice) return;
-  const clean=sayable(text), files=voiceFiles(clean); voiceStop();
+  const clean=sayable(text), files=voiceFiles(clean); voiceStop(); const me=_vn; spkSet(true);
   if(files){ try{ if(window.DentiApp&&DentiApp.stop) DentiApp.stop(); else if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
-    const me=_vn; _said=voicePlay(files); _said.then(ok=>{ if(!ok&&me===_vn) ttsSpeak(clean,force); }); return; }
+    _said=voicePlay(files); _said.then(ok=>{ if(me!==_vn) return; if(!ok) ttsSpeak(clean,force,me); else spkSet(false); }); return; }
   _said=new Promise(z=>setTimeout(z,Math.min(2600,500+clean.length*130)));
-  ttsSpeak(clean,force);
+  ttsSpeak(clean,force,me);
 }
-function ttsSpeak(clean,force){
-  /* 안드로이드 앱(덴티체크 앱) 안에서는 휴대폰의 음성 엔진으로 읽어 줍니다 */
-  if(window.DentiApp&&DentiApp.speak){ try{ DentiApp.speak(clean,0.9); }catch(e){} return; }
-  if(!('speechSynthesis' in window)){ if(force) toast('이 기기에서는 음성안내를 지원하지 않아요'); return; }
+function ttsSpeak(clean,force,me){
+  const end=()=>{ if(me===_vn) spkSet(false); };
+  /* 안드로이드 앱(덴티체크 앱) 안에서는 휴대폰의 음성 엔진으로 읽어 줍니다. 끝난 때를 알 수 없어 글 길이로 어림한다 */
+  if(window.DentiApp&&DentiApp.speak){ try{ DentiApp.speak(clean,0.9); }catch(e){} _spkT=setTimeout(end,1200+clean.length*200); return; }
+  if(!('speechSynthesis' in window)){ end(); if(force) toast('이 기기에서는 음성안내를 지원하지 않아요'); return; }
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(clean);
-  u.lang='ko-KR'; u.rate=0.9; if(koVoice) u.voice=koVoice;
-  speechSynthesis.speak(u);
+  u.lang='ko-KR'; u.rate=0.9; if(koVoice) u.voice=koVoice; u.onend=u.onerror=end;
+  speechSynthesis.speak(u); _spkT=setTimeout(end,4000+clean.length*300);
 }
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&_spk) hush(); });
 
 /* ---------- 경과일 · 안내 내용 ---------- */
 function curDay(){
@@ -1800,7 +1812,7 @@ async function submit(rep){
 const ACT = {
   big(){ S.a11y.big=!S.a11y.big; LS.set('denticheck.patient.a11y',S.a11y); render(); speak(S.a11y.big?'글씨를 크게 했어요':'글씨를 원래대로 했어요',true); },
   voice(){ S.a11y.voice=!S.a11y.voice; LS.set('denticheck.patient.a11y',S.a11y); updateHeader();
-    if(S.a11y.voice) speak('음성안내를 켰어요. '+(isEasy()?(S.ezView==='ask'?ezSay(ezQs()[S.ezI]):''):S.tab==='card'?cardSpeech():stepSpeech()),true); else { voiceStop(); if(window.DentiApp&&DentiApp.stop){ try{ DentiApp.stop(); }catch(e){} } else if('speechSynthesis' in window) speechSynthesis.cancel(); } },
+    if(S.a11y.voice) speak('음성안내를 켰어요. '+(isEasy()?(S.ezView==='ask'?ezSay(ezQs()[S.ezI]):''):S.tab==='card'?cardSpeech():stepSpeech()),true); else hush(); },
   tab(t){ const v=t.dataset.tab; S.tab=v; render(); window.scrollTo(0,0);
     speak({home:'홈 화면입니다.',card:'내 임플란트 카드 화면입니다.',log:'내 회복 기록 화면입니다.',msg:'병원과 메시지 화면입니다.',clinic:'병원 정보와 내 일정 화면입니다.'}[v]||stepSpeech());
     if(v==='msg') loadMsgs(); if(v==='log'||v==='home') loadHist(); },
@@ -1843,9 +1855,9 @@ const ACT = {
   submit(){ const err=validate(); if(err){ toast(err); speak(err); return; } if(!(S.consent&&S.consent.agreed)){ openConsent(); return; } submit(); },
   retry(){ const rep=S.done&&S.done.rep; S.done=null; S.sending=true; render(); submit(rep); },
   restart(){ S.done=null; S.step=1; S.lifeReport=false; S.r={confirm:false,name:S.r.name,phone:S.r.phone,codeInput:S.r.codeInput,bleeding:'',swelling:'',pain:0,signs:{},med:'',rules:[],memo:'',photo:null}; if(S.mode==='direct'){ S.setupDone=false; S.setup.q=0; } render(); window.scrollTo(0,0); },
-  speakStep(){ speak(stepSpeech(),true); },
-  speakGuide(){ speak(guideSpeech(),true); },
-  speakCard(){ speak(cardSpeech(),true); },
+  speakStep(){ listen(()=>speak(stepSpeech(),true)); },
+  speakGuide(){ listen(()=>speak(guideSpeech(),true)); },
+  speakCard(){ listen(()=>speak(cardSpeech(),true)); },
   flip(){ S.flipped=!S.flipped; const el=$('#card3d'); if(el){ el.classList.toggle('flipped',S.flipped); const h=document.querySelector('.flip-hint'); if(h) h.innerHTML=ic('flip')+' 카드를 누르면 '+(S.flipped?'앞면':'뒷면(자세한 정보)')+'을 볼 수 있어요'; } },
   showOther(){ showOther(); speak('다른 치과에 이 화면을 보여주세요.'); },
   closeShow(){ closeShow(); },
@@ -1934,7 +1946,8 @@ const TAB_ORDER=['home','recover','log','msg','card','clinic','settings']; let _
 function viewKey(){ return [isEasy()?1:0,S.ezView,S.ezI,S.ezG||0,!!(S.r.signs&&S.r.signs.emergency),isLife()?1:0,S.lifeReport?1:0,S.tab,S.step,S.done?1:0,S.setup&&S.setup.q,S.setupDone?1:0,S.mode,S.patient?1:0,S.loading?1:0,S.loadError?1:0].join('|'); }
 function animView(){
   const k=viewKey(), app=$('#app'); if(!app) return;
-  app.classList.toggle('still',_vk!==null&&k===_vk);
+  if(_vk!==null&&k!==_vk&&_spk&&!S.a11y.voice) hush(); /* 다른 화면으로 가면 듣던 소리도 멈춘다 */
+  spkUI(); app.classList.toggle('still',_vk!==null&&k===_vk);
   if(_vk!==null && k!==_vk && !document.body.classList.contains('booting') && app.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches){
     const ti=TAB_ORDER.indexOf(S.tab), st=S.done?9:(S.setupDone||S.mode!=='direct'?S.step:0)+(S.setup?S.setup.q/10:0);
     let dir=0; if(isEasy()&&S.ezView==='ask'&&_vez!=null&&S.ezI!==_vez) dir=S.ezI>_vez?1:-1; else if(ti!==_vt) dir=ti>_vt?1:-1; else if(st!==_vs) dir=st>_vs?1:-1;
@@ -1956,7 +1969,7 @@ window.addEventListener('resize',()=>{ const ind=$('.tabind'); if(ind){ ind.styl
 S.easy=LS.get('denticheck.patient.easy',null); S.ezView='home'; S.ezI=0; S.ezNote='';
 S.life=!!LS.get('denticheck.patient.life',false); S.lifeReport=false;
 function isEasy(){ return S.easy===true||(S.easy==null&&!!(S.patient&&S.patient.easy)); }
-function setEasy(on){ S.easy=!!on; LS.set('denticheck.patient.easy',S.easy); if(!!S.a11y.voice!==!!on){ if(!on) voiceStop(); if(!on&&window.speechSynthesis) try{ speechSynthesis.cancel(); }catch(e){} if(!on&&window.DentiApp&&DentiApp.stop) try{ DentiApp.stop(); }catch(e){} S.a11y.voice=!!on; LS.set('denticheck.patient.a11y',S.a11y); } S.ezView='home'; S.ezI=0; S.tab=on?'recover':'home'; }
+function setEasy(on){ S.easy=!!on; LS.set('denticheck.patient.easy',S.easy); if(!!S.a11y.voice!==!!on){ if(!on) hush(); S.a11y.voice=!!on; LS.set('denticheck.patient.a11y',S.a11y); } S.ezView='home'; S.ezI=0; S.tab=on?'recover':'home'; }
 function isLife(){ if(S.mode==='linked'&&S.patient) return curDay()>=15; return S.life; }
 function sentToday(){ return LS.get('denticheck.patient.lastSent','')===ymd(today0()); }
 function myName(){ return S.mode==='linked'&&S.patient&&S.patient.name?S.patient.name:''; }
@@ -2137,7 +2150,7 @@ function ezGuide(){
     '<div class="ezbar"><button class="btn back" data-act="ezGPrev">'+ic('left')+(i?'이전':'처음으로')+'</button></div></div>';
 }
 function ezGuides(){ return GUIDE[dayGroup(curDay())].items.concat(noseCare()?GUIDE.nose.items:[]); }
-function ezGSpeak(){ const x=ezGuides()[S.ezG]; if(x) speak(x[0]+'. '+(x[1]==='__SUTURE__'?'병원에서 알려 드린 날짜에 오세요.':x[1])); }
+function ezGSpeak(force){ const x=ezGuides()[S.ezG]; if(x) speak(x[0]+'. '+(x[1]==='__SUTURE__'?'병원에서 알려 드린 날짜에 오세요.':x[1]),force); }
 function ezDone(){
   const D=S.done, ph=S.clinic&&S.clinic.clinicPhone;
   const call=ph?'<a class="ezbtn pri" href="'+telHref(ph)+'">'+ic('phone')+'<span><b>병원에 전화하기</b><small>'+esc(ph)+'</small></span></a>':'';
@@ -2168,19 +2181,19 @@ Object.assign(ACT,{
   lifeOff(){ S.life=false; S.lifeReport=false; LS.set('denticheck.patient.life',false); render(); window.scrollTo(0,0); },
   ezOn(){ setEasy(true); S.ezView='home'; S.tab='recover'; render(); window.scrollTo(0,0); speak('쉬운 화면으로 바꿨어요. 큰 버튼을 눌러 주세요.',true); },
   ezOff(){ setEasy(false); render(); window.scrollTo(0,0); toast('보통 화면으로 바꿨어요'); },
-  ezHome(){ S.ezView='home'; S.tab='recover'; render(); window.scrollTo(0,0); },
+  ezHome(){ hush(); S.ezView='home'; S.tab='recover'; render(); window.scrollTo(0,0); },
   ezHomeDone(){ ACT.restart(); S.ezView='home'; S.ezI=0; render(); window.scrollTo(0,0); },
   ezTab(t){ S.ezView='tab'; S.tab=t.dataset.tab; render(); window.scrollTo(0,0); if(S.tab==='msg') loadMsgs(); speak(S.tab==='card'?'내 임플란트 카드예요.':'병원 메시지예요.'); },
   ezStart(){ if(S.done) ACT.restart(); S.ezBack=false; S.r.confirm=ezKnown(); ezGo(0); },
-  ezRepeat(){ speak(ezSay(ezQs()[S.ezI]),true); },
+  ezRepeat(){ listen(()=>speak(ezSay(ezQs()[S.ezI]),true)); },
   ezPrev(){ if(S.ezI<=0){ S.ezView='home'; render(); window.scrollTo(0,0); return; } ezGo(S.ezI-1); },
   ezNext(){ ezGo(ezNextI()); },
   ezFix(t){ const i=+t.dataset.i; if(i>=0){ S.ezBack=true; ezGo(i); } },
   ezUndo(){ delete S.r.signs.emergency; ezGo(S.ezI); },
   ezGuideOpen(){ S.ezG=0; S.ezView='guide'; render(); window.scrollTo(0,0); ezGSpeak(); },
   ezGNext(){ if(S.ezG<ezGuides().length-1){ S.ezG++; render(); window.scrollTo(0,0); ezGSpeak(); } else { S.ezView='home'; render(); window.scrollTo(0,0); speak('잘했어요.'); } },
-  ezGPrev(){ if(S.ezG>0){ S.ezG--; render(); ezGSpeak(); } else { voiceStop(); S.ezView='home'; render(); } },
-  ezGSay(){ ezGSpeak(); },
+  ezGPrev(){ if(S.ezG>0){ S.ezG--; render(); ezGSpeak(); } else { hush(); S.ezView='home'; render(); } },
+  ezGSay(){ listen(()=>ezGSpeak(true)); },
   ezXl(){ S.a11y.xl=!S.a11y.xl; LS.set('denticheck.patient.a11y',S.a11y); const y=window.scrollY; render(); window.scrollTo(0,y); speak(S.a11y.xl?'글씨를 크게 했어요.':'글씨를 원래대로 했어요.'); },
   ezPick(t){ const q=ezQs()[S.ezI]; q.set(t.dataset.v); render(); speak(t.dataset.l); ezAutoNext(); },
   ezYN(t){ const q=ezQs()[S.ezI], b=t.dataset.v==='1';
@@ -2481,7 +2494,7 @@ Object.assign(ACT,{
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612241530';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612241625';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>

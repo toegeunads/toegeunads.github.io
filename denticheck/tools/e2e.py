@@ -176,6 +176,14 @@ async def main():
                 if g<0 or (w,k)==(412,'send'): ok(f'어르신 {k} {w}px 답 버튼이 아래 줄에 가리지 않음',g>=0,g)
             await layout(e,f'어르신 질문 {w}px')
         await e.set_viewport_size({'width':360,'height':740}); await e.evaluate("ACT.ezHome()")
+        # 듣기 버튼: 누르면 읽고, 한 번 더 누르면 멈춤
+        await e.evaluate("S.a11y.voice=false;hush();ezGo(ezQs().findIndex(q=>q.k==='sign_emergency'))"); await e.wait_for_timeout(700); L="document.querySelector('[data-act=ezRepeat]').innerText"
+        await e.click('[data-act=ezRepeat]'); ok('다시 듣기를 누르면 읽고 멈추기로 바뀜',await until(e,"_spk&&_va&&!_va.paused&&"+L+".includes('멈추기')",3000)); await layout(e,'읽는 중'); await shot(e,'easy_listen')
+        await e.click('[data-act=ezRepeat]'); await e.wait_for_timeout(1200); ok('한 번 더 누르면 멈춤',await e.evaluate("!_spk&&!_va&&"+L+".includes('다시 듣기')"))
+        await e.click('[data-act=ezRepeat]'); ok('끝까지 읽으면 버튼이 저절로 돌아옴',await until(e,"_spk",2000) and await until(e,"!_spk&&"+L+".includes('다시 듣기')",25000))
+        await e.click('[data-act=ezRepeat]'); await until(e,"_va",2000); await e.evaluate("ACT.ezHome()"); await e.wait_for_timeout(400); ok('다른 화면으로 가면 소리가 멈춤',await e.evaluate("!_spk&&!_va"))
+        await e.evaluate("dcTab('card')"); await e.wait_for_timeout(700); await e.click('[data-act=speakCard]'); await e.wait_for_timeout(150); on=await e.evaluate("document.querySelector('[data-act=speakCard]').innerText"); await e.evaluate("if(_spk)ACT.speakCard()"); ok('카드 음성도 한 번 더 누르면 멈춤',await e.evaluate("!_spk&&document.querySelector('[data-act=speakCard]').innerText.includes('음성으로 듣기')"),on)
+        await e.evaluate("S.a11y.voice=true;ACT.ezHome()")
         # 8. 병원에서 정보 수정 → 열려 있는 환자 앱
         await c.evaluate(f"Store.patch('patients','{pid}',{{nextCheckup:'2027-06-30'}})"); await c.wait_for_timeout(300)
         await a.evaluate("window.__t=Date.now;Date.now=()=>__t()+120000;document.dispatchEvent(new Event('visibilitychange'))"); ok('앱으로 돌아오면 바뀐 검진일 반영',await until(a,"S.patient.nextCheckup==='2027-06-30'",6000))
