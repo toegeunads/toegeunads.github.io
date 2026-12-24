@@ -80,8 +80,8 @@ final class UITests: XCTestCase {
         app.terminate(); app.launch(); check("앱을 다시 켜도 등록 유지", has("가나다", 30)); sleep(4)
         XCUIDevice.shared.press(.home); check("약 시간 알림", has("약 드실 시간", 70, in: sb)); shot("12_med")
 
-        app.activate(); sleep(2); btn("내 카드").tap(); sleep(3)
-        for _ in 0 ..< 3 { app.swipeUp(); sleep(1) }; btn("음성으로 듣기").tap(); check("음성을 누르면 멈추기로 바뀜", btn("멈추기").waitForExistence(timeout: 3)); shot("13_card")
+        app.activate(); sleep(3); btn("내 카드").tap(); sleep(3)
+        for _ in 0 ..< 6 where !btn("음성으로 듣기").isHittable { app.swipeUp(velocity: .slow); sleep(1) }; btn("음성으로 듣기").tap(); check("음성을 누르면 멈추기로 바뀜", btn("멈추기").waitForExistence(timeout: 3)); shot("13_card")
         btn("멈추기").tap(); check("한 번 더 누르면 멈춤", btn("음성으로 듣기").waitForExistence(timeout: 3))
         btn("카드 이미지로 저장").tap(); sleep(3); shot("14_photo"); allow(); check("사진첩에 저장", has("저장했어요", 8))
         btn("설정").tap(); sleep(2); app.swipeUp(); sleep(1); shot("15_settings")

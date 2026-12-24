@@ -105,6 +105,11 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         web.open("?c=\(code)&pid=\(pid)&j=1")
     }
 
+    /// 앱 상태값은 내려가는 순간에 늦게 바뀔 수 있어 직접 기억합니다
+    private var inBack = false
+
+    func sceneWillEnterForeground(_ scene: UIScene) { inBack = false }
+
     func sceneDidBecomeActive(_ scene: UIScene) {
         UIApplication.shared.applicationIconBadgeNumber = 0
         web.active()
@@ -112,13 +117,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     /// 앱을 막 내렸을 때는 잠깐 더 메시지를 확인하고, 그 뒤로는 아이폰이 허락하는 때에 확인합니다
     func sceneDidEnterBackground(_ scene: UIScene) {
+        inBack = true
         let app = UIApplication.shared
         Msgs.scheduleRefresh()
         var id = UIBackgroundTaskIdentifier.invalid
         let end = { if id != .invalid { let i = id; id = .invalid; app.endBackgroundTask(i) } }
         id = app.beginBackgroundTask(expirationHandler: end)
         func loop() {
-            guard id != .invalid, app.applicationState == .background, app.backgroundTimeRemaining > 6 else { end(); return }
+            guard id != .invalid, inBack, app.backgroundTimeRemaining > 6 else { end(); return }
             Msgs.check { DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { loop() } }
         }
         loop()
