@@ -1,0 +1,45 @@
+name: 덴티체크 앱 빌드와 알림 시험
+on:
+  push:
+    branches: ['app-build']
+permissions:
+  contents: write
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: 빌드
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;35.0.0" > /dev/null
+          mkdir -p ciout && cd denticheck/android
+          keytool -genkeypair -keystore /tmp/t.jks -storepass testtest -alias t -keyalg RSA -validity 30 -dname CN=test 2>/dev/null
+          export KS=/tmp/t.jks KS_PASS=testtest
+          ./build.sh && cp out/aligned.apk ../../ciout/unsigned.apk
+          # 시험용: 가짜 서버로만 연결
+          cp -r . /tmp/a && cd /tmp/a
+          sed -i 's#"https://" + HOST#"http://" + HOST#; s#HOST = "toegeunads.github.io"#HOST = "10.0.2.2"#; s#"https".equals#"http".equals#g; s#https://denticheak[a-z0-9.-]*#http://10.0.2.2#' src/app/denticheck/patient/*.java
+          sed -i 's/usesCleartextTraffic="false"/usesCleartextTraffic="true"/' AndroidManifest.xml
+          ./build.sh && cp out/denticheck.apk $GITHUB_WORKSPACE/denticheck/android/out/test.apk
+      - name: 에뮬레이터 켜기 준비
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo nohup python3 denticheck/android/ci_server.py > ciout/server.txt 2>&1 &
+      - uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -change-locale ko-KR
+          script: bash denticheck/android/ci_test.sh 2>&1 | tee ciout/result.txt
+      - name: 결과 올리기
+        if: always()
+        run: |
+          cd ciout && git init -q -b app-out && git add -A && git -c user.name=ci -c user.email=noreply@github.com commit -qm "앱 빌드 결과"
+          git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} app-out
