@@ -643,6 +643,8 @@ html.easy .ezbar .btn{max-width:340px;min-height:62px;box-shadow:inset 0 0 0 2px
 .bkt{min-height:50px;border:1.5px solid #C9D3E6;border-radius:14px;background:#fff;color:var(--ink);font-size:1.05rem;font-weight:700;font-variant-numeric:tabular-nums;padding:0 4px}.bkt[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
 .bkn{display:flex;gap:8px;align-items:flex-start;margin:6px 0 0;padding:14px;border-radius:14px;background:#FFF4DF;color:#7A4300;font-weight:700}.bkn svg{flex:none;width:1.3em;height:1.3em}
 html.big .bkg,html.easy .bkg{grid-template-columns:repeat(3,1fr)}html.big .bkg.one,html.easy .bkg.one{grid-template-columns:1fr}html.easy .bkt{min-height:60px;font-size:1.15rem}
+/* 아이폰: 내린 글자가 시계와 겹치지 않게 위쪽을 가린다 */
+body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);z-index:19;background:#EEF1FB;pointer-events:none}
 /* QR 등록 */
 #join,#scan{position:fixed;inset:0;z-index:72;display:none;overflow:auto;background:#F4F6FC}#join.on{display:block}#scan{z-index:74;background:#0B1020;color:#fff}#scan.on{display:flex;flex-direction:column}
 #join .jw{min-height:100%;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 24px) 22px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;gap:22px}
@@ -2525,7 +2527,7 @@ Object.assign(ACT,{
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612241740';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612241810';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>
