@@ -209,3 +209,7 @@ GitHub 저장소에서 **Code → Download ZIP**으로 받아 압축을 풀고, 
 | 의료법·개인정보 | 두 앱 모두 "진단·처방 자동화 아님" 안내. 환자 앱 첫 실행 시 동의 화면(항목·목적·보관 기간·거부권, 동의 시각 기록), 미동의 시 전송 차단 |
 
 > 배포할 때: `patient/version.json`·`clinic/version.json`의 build 값과 각 index.html 맨 아래 `var B=` 값을 같은 값으로 함께 바꾸면, 열려 있는 앱이 자동으로 새 버전을 받아요.
+
+## 송수신 점검
+
+`python denticheck/tools/e2e.py [스크린샷 폴더]`를 실행하면 환자 앱과 병원 화면을 동시에 띄워 기록, 긴급 알림, 메시지, 예약, 인터넷 끊김, 어르신 화면을 확인합니다. 실제 서버에는 접속하지 않습니다. GitHub Actions(`denticheck-check.yml`)가 코드가 바뀔 때와 매일 오전 6시 17분에 같은 점검을 하고, 실패하면 GitHub가 메일로 알립니다.

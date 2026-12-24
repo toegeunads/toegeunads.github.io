@@ -53,6 +53,7 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .topbar .chip{height:auto;padding:0;background:none;font-size:13px;color:var(--sub)}
 .chip.code svg{display:none}
 .chip{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 11px;border-radius:var(--r);font-size:12.5px;color:var(--ink2);white-space:nowrap;background:var(--bg)}
+.topbar .chip.err{height:32px;padding:0 12px;font-weight:700;color:#fff;background:var(--rose)}.topbar .chip.err .dot{background:#fff}
 .topbar .btn{border-color:transparent;background:none;font-weight:400;padding:0 8px}
 .topbar .btn:hover{background:var(--bg)}
 .grow,.sp{flex:1}
@@ -769,6 +770,7 @@ function chime(level){
 
 /* ---------- 동기화 (4초 간격) ---------- */
 function reportList(){return Object.values(ST.reports).filter(r=>r&&r.id).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));}
+function hideAlert(){if(![...ST.unreadNew].some(id=>ST.reports[id]&&triage(ST.reports[id]).level==='critical'&&ST.reports[id].status==='new'))$('#alertbar').classList.remove('on');}
 function onArrivals(ids){
   if(!ids.length)return;
   let lv='normal';
@@ -795,7 +797,7 @@ async function sync(force){
         got.forEach((r,i)=>{if(r)ST.reports[add[i]]=r;});
       }
       if(force||ST.tick%5===0) ST.patients=await Store.all('patients');
-      if(force||ST.tick%3===0){
+      if(force||ST.tick%3===0||ST.page==='messages'){
         ST.msgs=await Store.all('messages');
         const fresh=[];Object.keys(ST.msgs).forEach(pid=>Object.values(ST.msgs[pid]||{}).forEach(m=>{if(!m||!m.id)return;const k=pid+'/'+m.id;if(ST.knownMsg&&!ST.knownMsg.has(k)&&m.from==='patient')fresh.push(Object.assign({pid},m));}));
         const first=ST.knownMsg===null;if(first)ST.knownMsg=new Set();
@@ -825,16 +827,18 @@ window.addEventListener('storage',e=>{if(CFG&&e.key&&e.key.startsWith('dentichec
 /* ---------- 상단 · 사이드바 ---------- */
 const PAGES=[['monitor','회복 기록','pulse'],['messages','메시지','chat'],['register','환자 등록','userplus'],['cards','임플란트 카드','card'],['care','평생 관리','heart'],['stats','통계','chart'],['settings','설정','gear']];
 function critUnread(){return reportList().filter(r=>r.status==='new'&&triage(r).level==='critical').length;}
+/* 내용이 그대로면 다시 그리지 않음: 자동 조회가 누르는 중인 버튼을 바꿔치기하지 않게 */
+function setHTML(el,h){if(el._h===h&&el.firstChild)return;el._h=h;const y=el.scrollTop;el.innerHTML=h;el.scrollTop=y;}
 function renderNav(){
   const n=critUnread(),um=unreadAll(),bq=bookingsOpen().length;
-  $('#nav').innerHTML=PAGES.map(([k,l,i])=>'<button class="'+(ST.page===k?'on':'')+'" data-act="go" data-p="'+k+'">'+ic(i)+l+(k==='monitor'?'<span class="cnt'+(n?'':' zero')+'" title="미확인 긴급">'+n+'</span>':k==='messages'?'<span class="cnt blue'+(um?'':' zero')+'" title="안 읽은 메시지">'+um+'</span>':k==='care'?'<span class="cnt blue'+(bq?'':' zero')+'" title="미처리 예약 요청">'+bq+'</span>':'')+'</button>').join('');
+  setHTML($('#nav'),PAGES.map(([k,l,i])=>'<button class="'+(ST.page===k?'on':'')+'" data-act="go" data-p="'+k+'">'+ic(i)+l+(k==='monitor'?'<span class="cnt'+(n?'':' zero')+'" title="미확인 긴급">'+n+'</span>':k==='messages'?'<span class="cnt blue'+(um?'':' zero')+'" title="안 읽은 메시지">'+um+'</span>':k==='care'?'<span class="cnt blue'+(bq?'':' zero')+'" title="미처리 예약 요청">'+bq+'</span>':'')+'</button>').join(''));
 }
 function updateTop(){
   if(!CFG)return;
   $('#tbClinic').textContent=CFG.clinicName;
   $('#tbCode').innerHTML=ic('shield','width:14px;height:14px')+esc(CFG.code);
-  const c=ST.conn==='ok'?['emerald','연결됨']:ST.conn==='err'?['rose','서버 연결 오류']:['amber','연결 중'];
-  $('#tbConn').innerHTML='<i class="dot '+c[0]+'"></i>'+c[1];
+  const c=ST.conn==='ok'?['emerald','연결됨']:ST.conn==='err'?['rose','서버 연결이 끊겼습니다. 새 기록이 들어오지 않습니다']:['amber','연결 중'];
+  $('#tbConn').innerHTML='<i class="dot '+c[0]+'"></i>'+c[1];$('#tbConn').classList.toggle('err',ST.conn==='err');
   $('#tbSync').textContent=ST.lastSync?'조회 '+String(ST.lastSync.getHours()).padStart(2,'0')+':'+String(ST.lastSync.getMinutes()).padStart(2,'0')+':'+String(ST.lastSync.getSeconds()).padStart(2,'0'):'조회 대기';
   $('#tbSound').innerHTML=ic(ST.sound?'bell':'belloff')+(ST.sound?'알림음 켜짐':'알림음 꺼짐');
 }
@@ -880,7 +884,7 @@ function renderKpis(){
   const ppl=v=>new Set(N.filter(r=>triage(r).level===v).map(r=>r.pid||r.phone||r.id)).size,cu=ppl('critical'),wu=ppl('caution');
   $('#monH').innerHTML=cu?'먼저 전화할 환자가 <em>'+cu+'명</em> 있습니다':wu?'긴급은 없고, 주의로 볼 환자가 '+wu+'명 있습니다':N.length?'급한 기록은 없습니다. 확인할 기록이 '+N.length+'건 남았습니다':'새로 확인할 기록이 없습니다';
   const F=[['all','전체',L.length],['new','미확인',N.length],['critical','긴급',L.filter(r=>triage(r).level==='critical').length],['caution','주의',L.filter(r=>triage(r).level==='caution').length],['normal','정상',L.filter(r=>triage(r).level==='normal').length],['closed','종결',L.filter(r=>r.status==='closed').length]];
-  seg.innerHTML=F.map(([k,l,n])=>'<button class="'+(ST.filter===k?'on':'')+'" data-act="filter" data-f="'+k+'">'+l+' '+n+'</button>').join('');
+  setHTML(seg,F.map(([k,l,n])=>'<button class="'+(ST.filter===k?'on':'')+'" data-act="filter" data-f="'+k+'">'+l+' '+n+'</button>').join(''));
 }
 function filtered(){
   const q=ST.q.trim().toLowerCase().replace(/-/g,'');
@@ -893,13 +897,13 @@ function filtered(){
 }
 function renderList(){
   const el=$('#list');if(!el)return;const L=filtered();
-  if(!L.length){el.innerHTML='<div class="empty">'+ic('inbox')+'<div>'+(reportList().length?'조건에 맞는 접수가 없습니다':'아직 접수된 회복 기록이 없습니다')+'</div><div class="small" style="margin-top:6px">환자 등록 후 개인 링크를 보내면 이곳에 실시간으로 들어옵니다.</div></div>';return;}
+  if(!L.length){setHTML(el,'<div class="empty">'+ic('inbox')+'<div>'+(reportList().length?'조건에 맞는 접수가 없습니다':'아직 접수된 회복 기록이 없습니다')+'</div><div class="small" style="margin-top:6px">환자 등록 후 개인 링크를 보내면 이곳에 실시간으로 들어옵니다.</div></div>');return;}
   /* 확인 전 기록을 긴급, 주의, 정상 순으로 먼저 보여 주고, 처리한 기록은 아래에 모은다 */
   const G=[['확인 전, 긴급',[]],['확인 전, 주의',[]],['확인 전, 정상',[]],['확인한 기록',[]]];
   L.forEach(r=>{const lv=triage(r).level;G[r.status!=='new'?3:lv==='critical'?0:lv==='caution'?1:2][1].push(r);});
-  el.innerHTML=G.filter(g=>g[1].length).map(g=>'<div class="grp"><span>'+g[0]+'</span><span>'+g[1].length+'</span></div>'+g[1].map(r=>{const t=triage(r),why=t.crit.concat(t.warn),n=why.length;
+  setHTML(el,G.filter(g=>g[1].length).map(g=>'<div class="grp"><span>'+g[0]+'</span><span>'+g[1].length+'</span></div>'+g[1].map(r=>{const t=triage(r),why=t.crit.concat(t.warn),n=why.length;
     return '<button class="item'+(ST.sel===r.id?' on':'')+(r.status==='new'?' unread':' done')+'" data-act="sel" data-id="'+esc(r.id)+'"><div class="l1"><span class="nm">'+esc(r.name||'(이름 없음)')+'</span><span class="meta">'+esc(r.site||'-')+' '+esc((r.day||0)+'일째')+'</span>'+(ST.unreadNew.has(r.id)?'<span class="new">새 기록</span>':'')+'<span class="tm">'+esc(fmtTime(r.createdAt))+'</span></div>'+
-      '<div class="l2"><span class="badge '+t.level+'">'+LEVEL[t.level]+'</span><span class="ell">'+esc(r.status!=='new'?(STATUS[r.status]||''):n?why[0].split(' (')[0]+(n>1?' 외 '+(n-1)+'건':''):'위험 신호 없음')+'</span></div></button>';}).join('')).join('');
+      '<div class="l2"><span class="badge '+t.level+'">'+LEVEL[t.level]+'</span><span class="ell">'+esc(r.status!=='new'?(STATUS[r.status]||''):n?why[0].split(' (')[0]+(n>1?' 외 '+(n-1)+'건':''):'위험 신호 없음')+'</span></div></button>';}).join('')).join(''));
 }
 function renderInsp(){
   const el=$('#insp');if(!el)return;const r=ST.sel&&ST.reports[ST.sel];
@@ -1008,12 +1012,12 @@ function replyState(p,from,to){
 function renderTrack(){
   const el=$('#track');if(!el)return;const q=ST.pq.trim().toLowerCase().replace(/-/g,'');
   const L=patientList().filter(p=>!q||((p.name||'')+(p.phone||'').replace(/-/g,'')+(p.implants||[]).map(i=>i.site).join('')).toLowerCase().includes(q));
-  if(!L.length){el.innerHTML='<div class="empty">'+ic('userplus')+'<div>등록된 환자가 없습니다</div></div>';return;}
-  el.innerHTML='<table class="t"><thead><tr><th>환자</th><th>연락처</th><th>수술일</th><th>경과</th><th>시술</th><th>부위</th><th>1일째</th><th>3일째</th><th>7일째</th><th>최근 판정</th><th></th></tr></thead><tbody>'+
+  if(!L.length){setHTML(el,'<div class="empty">'+ic('userplus')+'<div>등록된 환자가 없습니다</div></div>');return;}
+  setHTML(el,'<table class="t"><thead><tr><th>환자</th><th>연락처</th><th>수술일</th><th>경과</th><th>시술</th><th>부위</th><th>1일째</th><th>3일째</th><th>7일째</th><th>최근 판정</th><th></th></tr></thead><tbody>'+
     L.map(p=>{const d=dayOf(p.surgeryDate);const last=reportList().find(r=>r.pid===p.pid);const lt=last&&triage(last).level;
       return '<tr><td><b>'+esc(p.name)+'</b>'+(p.birthYear?' <span class="muted small">'+esc(p.birthYear)+'</span>':'')+(p.sample?' <span class="badge">샘플</span>':'')+'</td><td>'+esc(p.phone)+'</td><td>'+esc(fmtDot(p.surgeryDate))+'</td><td>'+(d==null?'-':d<0?'예정':d+'일째')+'</td><td>'+esc(PROC[p.procedure]||'-')+'</td><td>'+esc((p.implants||[]).map(i=>i.site).join(', '))+'</td>'+
       '<td>'+replyState(p,1,2)+'</td><td>'+replyState(p,3,5)+'</td><td>'+replyState(p,6,9)+'</td><td>'+(lt?'<span class="badge '+lt+'"><i class="dot '+lt+'"></i>'+LEVEL[lt]+'</span>':'<span class="muted small">-</span>')+'</td>'+
-      '<td style="white-space:nowrap"><button class="btn sm" data-act="linkModal" data-pid="'+esc(p.pid)+'">'+ic('link')+'안내문·링크</button> <button class="btn sm" data-act="editPatient" data-pid="'+esc(p.pid)+'">'+ic('edit')+'수정</button> <button class="btn sm danger'+(ST.delArm==='p:'+p.pid?' armed':'')+'" data-act="delPatient" data-pid="'+esc(p.pid)+'">'+(ST.delArm==='p:'+p.pid?'한 번 더 누르면 삭제':ic('trash'))+'</button></td></tr>';}).join('')+'</tbody></table>';
+      '<td style="white-space:nowrap"><button class="btn sm" data-act="linkModal" data-pid="'+esc(p.pid)+'">'+ic('link')+'안내문·링크</button> <button class="btn sm" data-act="editPatient" data-pid="'+esc(p.pid)+'">'+ic('edit')+'수정</button> <button class="btn sm danger'+(ST.delArm==='p:'+p.pid?' armed':'')+'" data-act="delPatient" data-pid="'+esc(p.pid)+'">'+(ST.delArm==='p:'+p.pid?'한 번 더 누르면 삭제':ic('trash'))+'</button></td></tr>';}).join('')+'</tbody></table>');
 }
 async function savePatient(){
   const F=ST.form;
@@ -1252,11 +1256,11 @@ function renderMsgList(){
   const match=pid=>{const p=ST.patients[pid];return !q||((p?p.name+(p.phone||'').replace(/-/g,''):'')).toLowerCase().includes(q);};
   const th=Object.keys(ST.msgs).filter(pid=>msgList(pid).length&&match(pid)).sort((a,b)=>{const la=msgList(a).pop(),lb=msgList(b).pop();return String(lb.at).localeCompare(String(la.at));});
   const others=q?patientList().filter(p=>!th.includes(p.pid)&&match(p.pid)):[];
-  if(!th.length&&!others.length){el.innerHTML='<div class="empty">'+ic('chat')+'<div>'+(q?'찾는 환자가 없습니다':'아직 주고받은 메시지가 없습니다')+'</div><div class="small" style="margin-top:6px">위 검색창에서 환자를 찾아 먼저 메시지를 보낼 수 있습니다.</div></div>';return;}
-  el.innerHTML=th.map(pid=>{const L=msgList(pid),last=L[L.length-1],u=unreadOf(pid),bk=L.some(m=>m.type==='booking'&&!m.handled);
+  if(!th.length&&!others.length){setHTML(el,'<div class="empty">'+ic('chat')+'<div>'+(q?'찾는 환자가 없습니다':'아직 주고받은 메시지가 없습니다')+'</div><div class="small" style="margin-top:6px">위 검색창에서 환자를 찾아 먼저 메시지를 보낼 수 있습니다.</div></div>');return;}
+  setHTML(el,th.map(pid=>{const L=msgList(pid),last=L[L.length-1],u=unreadOf(pid),bk=L.some(m=>m.type==='booking'&&!m.handled);
     return '<button class="item'+(ST.msgSel===pid?' on':'')+(u?' unread':'')+'" data-act="msgSel" data-pid="'+esc(pid)+'"><div class="l1"><span class="nm">'+esc(pName(pid))+'</span>'+(u?'<span class="new">'+u+'</span>':'')+'<span class="tm">'+esc(fmtTime(last.at))+'</span></div>'+
       '<div class="l2">'+(bk?'<span class="badge caution">예약 요청</span>':'')+'<span class="ell">'+(last.from==='clinic'?'병원: ':'')+esc(String(last.text).slice(0,40))+'</span></div></button>';}).join('')+
-    (others.length?'<div class="muted small" style="padding:12px 16px 4px">새 대화 시작</div>'+others.map(p=>'<button class="item'+(ST.msgSel===p.pid?' on':'')+'" data-act="msgSel" data-pid="'+esc(p.pid)+'"><div class="l1"><span class="nm">'+esc(p.name)+'</span><span class="tm">'+esc(p.phone)+'</span></div><div class="l2"><span>대화 없음 · 눌러서 메시지 보내기</span></div></button>').join(''):'');
+    (others.length?'<div class="muted small" style="padding:12px 16px 4px">새 대화 시작</div>'+others.map(p=>'<button class="item'+(ST.msgSel===p.pid?' on':'')+'" data-act="msgSel" data-pid="'+esc(p.pid)+'"><div class="l1"><span class="nm">'+esc(p.name)+'</span><span class="tm">'+esc(p.phone)+'</span></div><div class="l2"><span>대화 없음 · 눌러서 메시지 보내기</span></div></button>').join(''):''));
 }
 const QUICK=['확인했습니다. 현재 내용은 담당 의료진이 확인했고, 필요하면 따로 연락드리겠습니다.','통화로 자세히 안내드리겠습니다. 잠시 후 병원에서 전화드릴게요.','가능하시면 내일 오전에 내원해 주세요. 시간이 어려우시면 전화 주세요.','예약 요청을 확인했습니다. 원하시는 날짜로 예약해 두었습니다.','정기검진 시기가 다가왔습니다. 편하신 날짜를 알려 주세요.'];
 function renderThread(){
@@ -1448,7 +1452,7 @@ const ACT={
   testSound(){const s=ST.sound;ST.sound=true;chime('critical');ST.sound=s;},
   notifyPerm(){if(!('Notification' in window))return toast('이 브라우저는 바탕화면 알림을 지원하지 않습니다');Notification.requestPermission().then(p=>toast(p==='granted'?'바탕화면 알림 허용됨':'알림이 허용되지 않았습니다'));},
   filter(t){ST.filter=t.dataset.f;renderKpis();renderList();},
-  sel(t){ST.sel=t.dataset.id;ST.unreadNew.delete(ST.sel);ST.delArm=null;document.title=(ST.unreadNew.size?'('+ST.unreadNew.size+') ':'')+'덴티체크 병원 관리 OS';renderList();renderInsp();},
+  sel(t){ST.sel=t.dataset.id;ST.unreadNew.delete(ST.sel);hideAlert();ST.delArm=null;document.title=(ST.unreadNew.size?'('+ST.unreadNew.size+') ':'')+'덴티체크 병원 관리 OS';renderList();renderInsp();},
   status(t){setStatus(t.dataset.s);},
   async saveMemo(){const r=ST.reports[ST.sel];if(!r)return;const f={clinicMemo:$('#cmemo').value,updatedAt:new Date().toISOString()};try{await Store.patch('reports',r.id,f);Object.assign(r,f);toast('메모 저장');renderInsp();}catch(e){toast('저장 실패');}},
   tpl(t){const r=ST.reports[ST.sel];const x=TPLS[+t.dataset.i];copy(x.f(r),'문자 템플릿 "'+x.t+'"');},
@@ -1557,7 +1561,7 @@ $('#dlg').addEventListener('input',e=>{if(e.target.classList.contains('code-in')
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612231500';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612241030';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>
