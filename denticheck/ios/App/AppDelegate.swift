@@ -28,7 +28,6 @@ enum Conf {
 
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-    var window: UIWindow?
     let web = WebController()
 
     func application(_ app: UIApplication, didFinishLaunchingWithOptions opts: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
@@ -40,41 +39,13 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
             t.expirationHandler = { t.setTaskCompleted(success: false) }
             Msgs.check { t.setTaskCompleted(success: true) }
         }
-        let w = UIWindow(frame: UIScreen.main.bounds)
-        w.rootViewController = web
-        w.makeKeyAndVisible()
-        window = w
         return true
     }
 
-    /// 사파리의 등록 화면에서 "앱에서 열기"를 누르면 denticheck://join?c=병원코드&pid=고유번호 로 들어옵니다
-    func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
-        guard url.scheme == "denticheck", let q = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems else { return false }
-        let v = { (k: String) in q.first { $0.name == k }?.value ?? "" }
-        let code = v("c"), pid = v("pid")
-        guard code.range(of: "^[A-HJ-NP-Z][0-9]{4}$", options: .regularExpression) != nil,
-              pid.range(of: "^[A-Za-z0-9_-]{16,64}$", options: .regularExpression) != nil else { return false }
-        web.open("?c=\(code)&pid=\(pid)&j=1")
-        return true
-    }
-
-    func applicationDidBecomeActive(_ app: UIApplication) {
-        app.applicationIconBadgeNumber = 0
-        Notif.refreshInfo { self.web.js("window.dcNotif&&dcNotif()") }
-        web.js("window.dcPoke&&dcPoke()")
-    }
-
-    /// 앱을 막 내렸을 때는 잠깐 더 메시지를 확인하고, 그 뒤로는 아이폰이 허락하는 때에 확인합니다
-    func applicationDidEnterBackground(_ app: UIApplication) {
-        Msgs.scheduleRefresh()
-        var id = UIBackgroundTaskIdentifier.invalid
-        let end = { if id != .invalid { let i = id; id = .invalid; app.endBackgroundTask(i) } }
-        id = app.beginBackgroundTask(expirationHandler: end)
-        func loop() {
-            guard id != .invalid, app.applicationState == .background, app.backgroundTimeRemaining > 6 else { end(); return }
-            Msgs.check { DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { loop() } }
-        }
-        loop()
+    func application(_ app: UIApplication, configurationForConnecting s: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let c = UISceneConfiguration(name: nil, sessionRole: s.role)
+        c.delegateClass = SceneDelegate.self
+        return c
     }
 
     // MARK: 알림
@@ -106,5 +77,50 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
             web.go(tab: Notif.tab(n.content.userInfo["kind"] as? String ?? ""))
         }
         done()
+    }
+}
+
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    private var web: WebController { (UIApplication.shared.delegate as! AppDelegate).web }
+
+    func scene(_ scene: UIScene, willConnectTo s: UISceneSession, options o: UIScene.ConnectionOptions) {
+        guard let ws = scene as? UIWindowScene else { return }
+        if let u = o.urlContexts.first?.url { join(u) }
+        let w = UIWindow(windowScene: ws)
+        w.rootViewController = web
+        w.makeKeyAndVisible()
+        window = w
+    }
+
+    func scene(_ scene: UIScene, openURLContexts c: Set<UIOpenURLContext>) { if let u = c.first?.url { join(u) } }
+
+    /// 사파리의 등록 화면에서 "앱에서 열기"를 누르면 denticheck://join?c=병원코드&pid=고유번호 로 들어옵니다
+    private func join(_ url: URL) {
+        guard url.scheme == "denticheck", let q = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems else { return }
+        let v = { (k: String) in q.first { $0.name == k }?.value ?? "" }
+        let code = v("c"), pid = v("pid")
+        guard code.range(of: "^[A-HJ-NP-Z][0-9]{4}$", options: .regularExpression) != nil,
+              pid.range(of: "^[A-Za-z0-9_-]{16,64}$", options: .regularExpression) != nil else { return }
+        web.open("?c=\(code)&pid=\(pid)&j=1")
+    }
+
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        UIApplication.shared.applicationIconBadgeNumber = 0
+        web.active()
+    }
+
+    /// 앱을 막 내렸을 때는 잠깐 더 메시지를 확인하고, 그 뒤로는 아이폰이 허락하는 때에 확인합니다
+    func sceneDidEnterBackground(_ scene: UIScene) {
+        let app = UIApplication.shared
+        Msgs.scheduleRefresh()
+        var id = UIBackgroundTaskIdentifier.invalid
+        let end = { if id != .invalid { let i = id; id = .invalid; app.endBackgroundTask(i) } }
+        id = app.beginBackgroundTask(expirationHandler: end)
+        func loop() {
+            guard id != .invalid, app.applicationState == .background, app.backgroundTimeRemaining > 6 else { end(); return }
+            Msgs.check { DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { loop() } }
+        }
+        loop()
     }
 }

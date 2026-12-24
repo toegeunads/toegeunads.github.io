@@ -62,6 +62,12 @@ final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate,
         web.evaluateJavaScript("window.dcTab?(dcTab('\(tab)'),1):0") { [weak self] v, _ in if (v as? Int) != 1 { self?.open("?tab=" + tab) } }
     }
 
+    /// 앱으로 돌아왔을 때: 알림 허용 상태와 새 메시지를 바로 확인
+    func active() {
+        refreshInfo()
+        js("window.dcPoke&&dcPoke()")
+    }
+
     private func refreshInfo() {
         Notif.refreshInfo { [weak self] in self?.js("window.__dcInfo=\(Self.quote(Store.info));window.dcNotif&&dcNotif()") }
     }

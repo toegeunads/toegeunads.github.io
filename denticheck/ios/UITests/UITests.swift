@@ -71,10 +71,12 @@ final class UITests: XCTestCase {
         let b2 = sb.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "답장 시험이에요")).firstMatch
         b2.press(forDuration: 1.4); sleep(2); shot("10_long")
         if sb.buttons["답장"].waitForExistence(timeout: 5) {
-            sb.buttons["답장"].tap(); sleep(2); sb.typeText("OK thanks"); shot("11_reply"); sb.buttons["보내기"].tap(); sleep(5)
+            sb.buttons["답장"].tap(); sleep(2); let go = sb.buttons["계속"]; if go.exists { go.tap(); sleep(1) }
+            sb.typeText("OK thanks"); sleep(1); shot("11_reply"); sb.buttons["보내기"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(5)
         }
         check("알림에서 답장", http("GET", "messages/\(pid).json").contains("OK thanks"))
 
+        XCUIDevice.shared.press(.home); sleep(1)
         app.terminate(); app.launch(); check("앱을 다시 켜도 등록 유지", has("가나다", 30)); sleep(4)
         XCUIDevice.shared.press(.home); check("약 시간 알림", has("약 드실 시간", 70, in: sb)); shot("12_med")
 

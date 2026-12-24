@@ -28,6 +28,7 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         LSRequiresIPhoneOS: true
+        UIApplicationSceneManifest: { UIApplicationSupportsMultipleScenes: false }
         UILaunchScreen: { UIColorName: Brand, UIImageName: LaunchLogo }
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIBackgroundModes: [fetch]
