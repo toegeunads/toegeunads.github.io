@@ -1453,7 +1453,7 @@ function openSetup(mode){
       '<div class="grid g2"><label class="f"><span>새 비밀번호</span>'+pw('rPw','8자 이상')+'</label><label class="f"><span>새 비밀번호 확인</span>'+pw('rPw2')+'</label></div>'+
       '<button class="btn dark block" data-act="resetGo">새 비밀번호로 시작</button>'+
       '<button class="linkbtn" data-act="setupTab" data-t="login">로그인으로 돌아가기</button></div>'+
-    '<div class="auth-foot">'+ic('shield')+'<span>로그인을 여러 번 틀리면 잠시 제한됩니다. 덴티체크는 진단·처방을 자동으로 내리지 않는 경과 기록 전달 도구입니다.</span></div></div>',true);
+    '<div class="auth-foot">'+ic('shield')+'<span>로그인을 여러 번 틀리면 잠시 제한됩니다. 덴티체크는 진단·처방을 자동으로 내리지 않는 경과 기록 전달 도구입니다. <a href="https://pf.kakao.com/_QILDX/chat" target="_blank" rel="noopener">덴티체크 운영팀 카카오톡 문의</a></span></div></div>',true);
   setupTab(mode);
 }
 function setupTab(t){
@@ -1636,7 +1636,7 @@ $('#dlg').addEventListener('input',e=>{if(e.target.classList.contains('code-in')
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612241740';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612242210';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>
