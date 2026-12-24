@@ -1393,7 +1393,7 @@ function saveImage(){
   x.fillText('다음 정기검진: '+(p.nextCheckup?fmtDot(p.nextCheckup):'-'),pad+qrS+60,y+156);
   x.fillText('발급: '+(c.clinicName||'')+' · 덴티체크',pad+qrS+60,y+196);
   const a=document.createElement('a'); a.download='임플란트카드_'+(p.name||'')+'.png';
-  if(window.DentiApp&&DentiApp.saveImage){ let ok=false; try{ ok=DentiApp.saveImage(cv.toDataURL('image/png'),a.download); }catch(e){} toast(ok?'사진첩(DentiCheck 폴더)에 카드 이미지를 저장했어요':'이미지를 저장하지 못했어요'); return; }
+  if(window.DentiApp&&DentiApp.saveImage){ let ok=false; try{ ok=DentiApp.saveImage(cv.toDataURL('image/png'),a.download); }catch(e){} if(DentiApp.platform!=='ios') toast(ok?'사진첩(DentiCheck 폴더)에 카드 이미지를 저장했어요':'이미지를 저장하지 못했어요'); return; }
   try{ a.href=cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); toast('카드 이미지를 저장했어요'); }catch(e){ toast('이미지를 저장하지 못했어요'); }
 }
 
@@ -1470,6 +1470,8 @@ window.dcPoke=()=>loadMsgs();
 function notifInfo(){ if(!(window.DentiApp&&DentiApp.notifInfo)) return null; try{ return JSON.parse(DentiApp.notifInfo()); }catch(e){ return null; } }
 function liveWanted(){ if(LS.get('denticheck.patient.live',true)===false) return false;
   const recent=(S.msgs||[]).some(m=>Date.now()-new Date(m.at)<14*864e5); return curDay()<=30||recent; }
+window.dcSaved=ok=>toast(ok?'사진첩에 카드 이미지를 저장했어요':'이미지를 저장하지 못했어요. 휴대폰 설정에서 사진 접근을 허용해 주세요');
+window.dcSpoken=()=>{ if(!_va) spkSet(false); };
 window.dcNotif=()=>{ if((S.tab==='settings'||S.tab==='home')&&canRedraw()) redraw(); };
 function notifCard(){
   if(!linkedOk()||!window.DentiApp) return '';
@@ -1661,7 +1663,7 @@ function remindPanel(){
   const n=notifInfo(), on=n?(n.allowed!==false&&n.msg!==false):app;
   let h='<div class="glass panel"><div class="headrow" style="align-items:center"><h2 class="mt0">휴대폰 알림</h2><span class="badge'+(app&&on?' emerald':'')+'">'+(app?(on?'<i class="dot emerald"></i>켜짐':'꺼짐'):'앱 전용')+'</span></div>';
   if(n) h+='<div class="nst"><div><b>병원 메시지</b><small>'+(on?'메시지가 오면 소리와 함께 알려 드려요.':'휴대폰 알림이 꺼져 있어요.')+'</small></div><button class="btn sm'+(on?'':' dark')+'" data-act="'+(on?'nTest':'nAsk')+'">'+(on?'시험해 보기':'알림 켜기')+'</button></div>'+
-    '<div class="nst"><div><b>바로 받기</b><small>'+(LS.get('denticheck.patient.live',true)!==false?'회복 기간 동안 서버와 연결을 유지해요. 끄면 15분 넘게 늦을 수 있어요.':'꺼져 있어서 메시지 알림이 15분 넘게 늦을 수 있어요.')+'</small></div><button class="btn sm" data-act="nLive">'+(LS.get('denticheck.patient.live',true)!==false?'끄기':'켜기')+'</button></div>'+
+    (n.ios?'<p class="sub" style="font-size:.86rem;margin-top:10px">아이폰은 앱을 닫아 두면 병원 메시지 알림이 늦게 올 수 있어요. 급한 일은 병원에 전화해 주세요.</p>':'<div class="nst"><div><b>바로 받기</b><small>'+(LS.get('denticheck.patient.live',true)!==false?'회복 기간 동안 서버와 연결을 유지해요. 끄면 15분 넘게 늦을 수 있어요.':'꺼져 있어서 메시지 알림이 15분 넘게 늦을 수 있어요.')+'</small></div><button class="btn sm" data-act="nLive">'+(LS.get('denticheck.patient.live',true)!==false?'끄기':'켜기')+'</button></div>')+
     (n.battery===false?'<div class="nst"><div><b>절전 중에도 받기</b><small>휴대폰이 배터리를 아끼느라 알림을 미루지 않게 해요.</small></div><button class="btn sm" data-act="nBat">허용하기</button></div>':'');
   if(app) h+=(n?'<div class="q" style="margin-top:14px">일정 알림</div>':'<p class="sub" style="font-size:.86rem">병원에서 입력한 일정대로 휴대폰 알림을 보내 드려요.</p><a class="btn block" href="../download/" style="margin:10px 0">'+ic('download')+'메시지를 바로 받으려면 새 버전 받기</a>')+'<div class="opts">'+kinds.map(([k,l])=>'<button class="opt" data-act="remind" data-k="'+k+'" aria-pressed="'+(P[k]?'true':'false')+'"><span class="ck">'+ic('check')+'</span><span>'+l+'</span></button>').join('')+'</div>';
   else h+='<p class="sub" style="font-size:.86rem">'+(oldApp?'덴티체크 앱을 새 버전으로 업데이트하면 약 시간, 병원 방문, 병원 답장을 알림으로 받을 수 있어요.':'안드로이드 휴대폰은 덴티체크 앱을 설치하면 병원 메시지와 아래 일정을 알림으로 받을 수 있어요.')+'</p><a class="btn block" href="../download/" style="margin-top:10px">'+ic('download')+(oldApp?'새 버전 받기':'덴티체크 앱 받기')+'</a>';
@@ -2378,7 +2380,7 @@ function qrParse(t){
     return CODE_RE.test(c)?{c,pid:/^[A-Za-z0-9_-]{16,}$/.test(pid)?pid:''}:null; }catch(e){ return null; }
 }
 /* 아이폰은 '홈 화면에 추가'한 앱이 사파리와 저장 공간을 따로 쓰므로, 아이콘 주소에 연결 정보를 남긴다 */
-function iosKeepLink(){ if(!IS_IOS||S.mode!=='linked') return; const m=document.querySelector('link[rel=manifest]'); if(m) m.remove(); if(!STANDALONE&&!J) try{ history.replaceState(null,'',myLink()); }catch(e){} }
+function iosKeepLink(){ if(!IS_IOS||IN_APP||S.mode!=='linked') return; const m=document.querySelector('link[rel=manifest]'); if(m) m.remove(); if(!STANDALONE&&!J) try{ history.replaceState(null,'',myLink()); }catch(e){} }
 function appIntent(){ const u=new URL(location.pathname,location.href), q='?c='+encodeURIComponent(J.c)+'&pid='+encodeURIComponent(J.pid)+'&j=2';
   return 'intent://'+u.host+u.pathname+q+'#Intent;scheme=https;package=app.denticheck.patient;S.browser_fallback_url='+encodeURIComponent(u.href+q)+';end'; }
 function chromeIntent(){ return /KAKAOTALK/i.test(UA)?'kakaotalk://web/openExternal?url='+encodeURIComponent(location.href):'intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end'; }
@@ -2400,7 +2402,7 @@ function joinShow(){
     h=top()+'<h1>등록됐어요</h1>';
     if(IS_AND&&!IN_APP&&!STANDALONE){ h+='<p class="lead">앱을 설치하면 병원 메시지와 약 시간을 휴대폰 알림으로 받을 수 있어요.</p>';
       b='<a class="btn dark block" href="'+APK+'" download data-act="joinApk">'+ic('download')+'앱 설치하기</a><a class="btn block" href="'+esc(appIntent())+'">앱이 있으면 앱에서 열기</a><button class="btn block" data-act="joinStart">앱 없이 바로 쓰기</button>'; }
-    else if(IS_IOS&&!STANDALONE){ h+='<p class="lead">홈 화면에 아이콘을 만들어 두면 다음에 찾기 쉬워요.</p><ol class="jsteps"><li>화면 아래의 <b>공유</b> 버튼을 누르세요.</li><li><b>홈 화면에 추가</b>를 누르세요.</li><li>오른쪽 위 <b>추가</b>를 누르세요.</li></ol>';
+    else if(IS_IOS&&!STANDALONE&&!IN_APP){ h+='<p class="lead">홈 화면에 아이콘을 만들어 두면 다음에 찾기 쉬워요.</p><ol class="jsteps"><li>화면 아래의 <b>공유</b> 버튼을 누르세요.</li><li><b>홈 화면에 추가</b>를 누르세요.</li><li>오른쪽 위 <b>추가</b>를 누르세요.</li></ol>';
       b='<button class="btn dark block" data-act="joinStart">바로 시작하기</button>'; }
     else { h+='<p class="lead">다음부터는 앱만 열면 바로 쓸 수 있어요.</p>'; b='<button class="btn dark block" data-act="joinStart">시작하기</button>'; } }
   else if(st==='inst'){ h='<h1>앱을 설치하는 중이에요</h1><ol class="jsteps"><li>내려받기가 끝나면 <b>열기</b>를 누르세요.</li><li>"출처를 알 수 없는 앱" 안내가 나오면 <b>설정</b>을 누르고 <b>이 출처 허용</b>을 켠 뒤 뒤로 가세요.</li><li><b>설치</b>를 누르세요.</li><li>설치가 끝나면 이 화면으로 돌아와 아래 버튼을 누르세요. 등록이 앱으로 이어져요.</li></ol><p class="fine">앱을 먼저 열었다면 앱 첫 화면의 [병원 QR 찍기]로 같은 QR을 한 번 더 찍으면 돼요. <a href="'+APK+'" download>다시 내려받기</a></p>';
@@ -2417,7 +2419,7 @@ function joinSave(){
   const old=LS.get('denticheck.patient.link',null);
   if(old&&old.pid&&old.pid!==S.pid){ S.consent=null; localStorage.removeItem('denticheck.patient.consent'); localStorage.removeItem('denticheck.patient.lastSent'); } /* 다른 분으로 바뀌면 동의를 다시 받는다 */
   LS.set('denticheck.patient.link',{c:S.code,pid:S.pid}); LS.set('denticheck.ezme.'+S.pid,true);
-  try{ history.replaceState(null,'',IS_IOS?myLink():location.pathname); }catch(e){}
+  try{ history.replaceState(null,'',IS_IOS&&!IN_APP?myLink():location.pathname); }catch(e){}
   const rec={id:'_join',day:Math.max(0,curDay()||0),at:new Date().toISOString(),via:IN_APP?'app':'web'}; /* 병원 화면에 '등록 완료'로 보임. 이미 있으면 서버가 거절 */
   fetchT(apiBase()+'/history/'+encodeURIComponent(S.pid)+'/_join'+(IN_APP?'App':'')+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(IN_APP?Object.assign(rec,{id:'_joinApp'}):rec)}).catch(()=>{});
 }
@@ -2494,7 +2496,7 @@ Object.assign(ACT,{
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612241625';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612241720';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>

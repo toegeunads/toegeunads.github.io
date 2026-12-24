@@ -1,0 +1,42 @@
+name: 덴티체크 아이폰 앱 빌드와 시험
+on:
+  push:
+    branches: ['ios-build']
+permissions:
+  contents: write
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: 준비
+        run: |
+          mkdir -p iosout /tmp/dcshots
+          which xcodegen || brew install xcodegen
+          cd denticheck/ios && xcodegen
+          sudo -b python3 ../android/ci_server.py > /tmp/server.txt 2>&1
+          xcodebuild -version
+      - name: 실제 기기용 빌드 (서명 없이)
+        run: |
+          cd denticheck/ios && set -o pipefail
+          xcodebuild -project DentiCheck.xcodeproj -scheme DentiCheck -configuration Release -sdk iphoneos -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build > /tmp/build.txt 2>&1 || { grep -E "error|warning: " /tmp/build.txt | sort -u | head -40 | tee $GITHUB_WORKSPACE/iosout/result.txt; exit 1; }
+          echo "통과 실제 기기용 빌드" > $GITHUB_WORKSPACE/iosout/result.txt
+          grep -E "\.swift.*(error|warning)" /tmp/build.txt | sort -u | head -20 >> $GITHUB_WORKSPACE/iosout/result.txt || true
+      - name: 가상 아이폰 시험
+        continue-on-error: true
+        run: |
+          D=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[(k,x['udid'],x['name']) for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone 1')];print(l[-1][1]);print(l[-1],file=sys.stderr)")
+          xcrun simctl boot $D; xcrun simctl bootstatus $D -b > /dev/null
+          xcrun simctl spawn $D defaults write -g AppleLanguages -array ko-KR; xcrun simctl spawn $D defaults write -g AppleLocale ko_KR; xcrun simctl shutdown $D; xcrun simctl boot $D; xcrun simctl bootstatus $D -b > /dev/null
+          cd denticheck/ios
+          xcodebuild -project DentiCheck.xcodeproj -scheme DentiCheck -destination "id=$D" -derivedDataPath /tmp/dd2 test > /tmp/test.txt 2>&1 || true
+          grep -E "DCRESULT|error:|Executed" /tmp/test.txt | sort -u -k1,200 | sed 's/^DCRESULT //' >> $GITHUB_WORKSPACE/iosout/result.txt || true
+          xcrun simctl spawn $D log show --last 15m --predicate 'process == "DentiCheck" AND (eventMessage CONTAINS "DC " OR messageType == fault)' 2>/dev/null | tail -30 | cut -c1-300 > $GITHUB_WORKSPACE/iosout/log.txt || true
+      - name: 결과 올리기
+        if: always()
+        run: |
+          cp /tmp/dcshots/*.png iosout/ 2>/dev/null || true; tail -30 /tmp/server.txt > iosout/server.txt; tail -60 /tmp/test.txt > iosout/test_tail.txt 2>/dev/null || true
+          for f in iosout/*.png; do sips -Z 1000 "$f" > /dev/null 2>&1 || true; done
+          cd iosout && git init -q -b ios-out && git add -A && git -c user.name=ci -c user.email=noreply@github.com commit -qm "아이폰 앱 빌드 결과"
+          git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} ios-out

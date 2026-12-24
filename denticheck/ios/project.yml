@@ -1,0 +1,50 @@
+# 덴티체크 아이폰 앱. 맥에서: brew install xcodegen && xcodegen && open DentiCheck.xcodeproj
+name: DentiCheck
+options:
+  bundleIdPrefix: app.denticheck
+  deploymentTarget: { iOS: "15.0" }
+  developmentLanguage: ko
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.4"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  DentiCheck:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.denticheck.patient
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: 덴티체크
+        CFBundleDevelopmentRegion: ko
+        CFBundleLocalizations: [ko]
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: { UIColorName: Brand, UIImageName: LaunchLogo }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [app.denticheck.patient.msg]
+        CFBundleURLTypes: [{ CFBundleURLName: app.denticheck.patient, CFBundleURLSchemes: [denticheck] }]
+        WKAppBoundDomains: [toegeunads.github.io]
+        NSAppTransportSecurity: { NSAllowsLocalNetworking: true }
+        NSCameraUsageDescription: 병원에서 받은 등록 QR을 찍거나 회복 사진을 찍을 때 카메라를 씁니다.
+        NSPhotoLibraryAddUsageDescription: 내 임플란트 카드 이미지를 사진첩에 저장합니다.
+        ITSAppUsesNonExemptEncryption: false
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: DentiCheck }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: app.denticheck.patient.uitests, IPHONEOS_DEPLOYMENT_TARGET: "16.4" } }
+schemes:
+  DentiCheck:
+    build: { targets: { DentiCheck: all, UITests: [test] } }
+    test: { targets: [UITests], config: Debug }
