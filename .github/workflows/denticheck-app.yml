@@ -37,7 +37,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -change-locale ko-KR
-          script: bash denticheck/android/ci_test.sh 2>&1 | tee ciout/result.txt
+          script: timeout 900 bash denticheck/android/ci_test.sh 2>&1 | tee ciout/result.txt
       - name: 결과 올리기
         if: always()
         run: |
