@@ -19,6 +19,7 @@ import android.speech.tts.Voice;
 import android.util.Base64;
 import android.view.View;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -44,6 +45,7 @@ public class MainActivity extends Activity {
     static final String HOST = "toegeunads.github.io";
     static final String HOME = "https://" + HOST + "/denticheck/patient/";
     static final int REQ_FILE = 41;
+    static final int REQ_CAM = 52;
 
     static volatile boolean visible;
     static WeakReference<MainActivity> self = new WeakReference<>(null);
@@ -64,6 +66,7 @@ public class MainActivity extends Activity {
     TextToSpeech tts;
     boolean ttsReady;
     ValueCallback<Uri[]> fileCb;
+    PermissionRequest camReq;
     String lastUrl = HOME;
 
     @Override
@@ -80,7 +83,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
         s.setTextZoom(100);
-        s.setUserAgentString(s.getUserAgentString() + " DentiCheckApp/1.3");
+        s.setUserAgentString(s.getUserAgentString() + " DentiCheckApp/1.4");
 
         web.addJavascriptInterface(new Bridge(), "DentiApp");
         web.setWebViewClient(new Client());
@@ -113,6 +116,14 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int req, String[] p, int[] g) {
         super.onRequestPermissionsResult(req, p, g);
+        if (req == REQ_CAM) {
+            if (camReq != null) {
+                if (g.length > 0 && g[0] == 0) camReq.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                else camReq.deny();
+                camReq = null;
+            }
+            return;
+        }
         LiveService.sync(this);
         js("window.dcNotif&&dcNotif()");
     }
@@ -224,6 +235,28 @@ public class MainActivity extends Activity {
     }
 
     class Chrome extends WebChromeClient {
+        /** 등록 QR을 찍을 때만 카메라를 씁니다 (우리 화면에서 부른 것만 허용) */
+        @Override
+        public void onPermissionRequest(final PermissionRequest r) {
+            runOnUiThread(() -> {
+                boolean cam = false;
+                for (String s : r.getResources()) if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(s)) cam = true;
+                if (!cam || !HOST.equals(r.getOrigin().getHost())) {
+                    r.deny();
+                } else if (checkSelfPermission("android.permission.CAMERA") == 0) {
+                    r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                } else {
+                    camReq = r;
+                    requestPermissions(new String[]{"android.permission.CAMERA"}, REQ_CAM);
+                }
+            });
+        }
+
+        @Override
+        public void onPermissionRequestCanceled(PermissionRequest r) {
+            camReq = null;
+        }
+
         @Override
         public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
             if (fileCb != null) fileCb.onReceiveValue(null);

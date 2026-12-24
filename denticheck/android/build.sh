@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")"
 BT=$ANDROID_HOME/build-tools/35.0.0; JAR=$ANDROID_HOME/platforms/android-34/android.jar
-VER_CODE=${VER_CODE:-4}; VER_NAME=${VER_NAME:-1.3}
+VER_CODE=${VER_CODE:-5}; VER_NAME=${VER_NAME:-1.4}
 rm -rf out && mkdir -p out/res out/gen out/classes
 $BT/aapt2 compile --dir res -o out/res/
 $BT/aapt2 link -I $JAR --manifest AndroidManifest.xml -A assets out/res/*.flat --java out/gen \

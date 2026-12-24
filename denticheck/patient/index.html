@@ -639,11 +639,27 @@ html.easy .ezbar .btn{max-width:340px;min-height:62px;box-shadow:inset 0 0 0 2px
 .ezsum button{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 0;border:0;border-top:1px solid var(--hair);background:none;text-align:left;color:var(--ink)}.ezsum button:first-child{border-top:0}
 .ezsum button span{flex:none}.ezsum button b{flex:1;font-size:1rem}.ezsum button svg.i{flex:none;width:1.1rem;color:#7A86A3}
 .ezask .ezend{padding:18px 6px 8px}.ezask .ezend.urgent p{font-size:1.15rem;color:#3D1420}
+/* QR 등록 */
+#join,#scan{position:fixed;inset:0;z-index:72;display:none;overflow:auto;background:#F4F6FC}#join.on{display:block}#scan{z-index:74;background:#0B1020;color:#fff}#scan.on{display:flex;flex-direction:column}
+#join .jw{min-height:100%;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 24px) 22px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;gap:22px}
+#join .jb{flex:1;display:flex;flex-direction:column;justify-content:center}
+#join .jtop img{width:112px;height:auto;display:block;margin-left:-6px}#join .jtop p{margin:14px 0 0;font-weight:700;color:var(--blue);font-size:1.05rem}
+#join h1{font-size:2rem;line-height:1.3;letter-spacing:-.045em;margin:8px 0 0}#join .lead{font-size:1.12rem;line-height:1.6;margin:12px 0 0;color:var(--ink2)}#join .fine{font-size:.92rem;line-height:1.55;color:var(--sub);margin:12px 0 0}
+#join .jact{display:grid;gap:10px}#join .jact .btn{min-height:62px;font-size:1.12rem}#join .jact .btn.dark{min-height:70px;font-size:1.2rem}
+#join .jsteps{margin:16px 0 0;padding:0;list-style:none;counter-reset:j;display:grid;gap:14px;font-size:1.06rem;line-height:1.5}#join .jsteps li{counter-increment:j;position:relative;padding-left:42px}#join .jsteps li:before{content:counter(j);position:absolute;left:0;top:0;width:29px;height:29px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:.95rem;display:grid;place-items:center}
+#join .jwait{text-align:center;font-size:1.1rem}#join .jwait .spin{margin:0 auto 14px}
+#scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#scan .stxt{position:relative;order:-1;padding:calc(env(safe-area-inset-top) + 26px) 22px 18px;text-align:center;background:linear-gradient(180deg,rgba(11,16,32,.86),rgba(11,16,32,.6))}#scan h1{font-size:1.5rem;line-height:1.35;margin:0;color:#fff;letter-spacing:-.04em}#scan p{margin:8px 0 0;font-size:1.05rem;line-height:1.5;color:#fff}
+#scan .sframe{position:relative;flex:0 1 auto;width:min(68vw,38vh);aspect-ratio:1;margin:auto;border:4px solid #fff;border-radius:22px}
+#scan .sact{position:relative;padding:14px 22px calc(env(safe-area-inset-bottom) + 18px);display:grid;grid-template-columns:1fr auto;gap:10px;background:rgba(11,16,32,.6)}#scan .sact .btn{min-height:60px}#scan input{position:absolute;width:1px;height:1px;opacity:0}
+.scanbtn{min-height:78px;font-size:1.15rem;justify-content:flex-start;text-align:left;gap:14px;padding:0 20px}.scanbtn svg.i{width:2rem;height:2rem}.scanbtn small{display:block;font-weight:400;font-size:.85rem;opacity:.9}
+#intro .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#intro .two .btn{padding:0 8px;min-height:60px}
 </style>
 </head>
 <body class="booting">
 <div id="splash" aria-hidden="true"><svg class="swoosh" viewBox="0 0 400 300" fill="none" aria-hidden="true"><path d="M10 250C90 250 110 70 200 70S300 230 390 40" stroke="#fff" stroke-width="46" stroke-linecap="round"/></svg><div class="ai"><img src="img/logo-mark.png" alt=""></div><b>덴티체크</b><small id="splashSub">수술 후 회복 관리 앱</small><div class="ld"><svg class="ring" viewBox="0 0 34 34"><circle class="tr" cx="17" cy="17" r="14"/><circle class="hd" cx="17" cy="17" r="14"/></svg><small id="splashMsg">준비하고 있어요</small></div></div>
 <div id="intro" role="dialog" aria-modal="true" aria-label="덴티체크 소개"></div>
+<div id="join" role="dialog" aria-modal="true" aria-label="등록"></div><div id="scan" role="dialog" aria-modal="true" aria-label="QR 찍기"></div>
 <div class="bg" aria-hidden="true"></div>
 <header class="top">
   <div class="bar glass">
@@ -861,6 +877,8 @@ const IC = {
   chev:'<path d="M6 9l6 6 6-6"/>',
   left:'<path d="M15 6l-6 6 6 6"/>',
   right:'<path d="M9 6l6 6-6 6"/>',
+  scan:'<path d="M4 8.5V6a2 2 0 0 1 2-2h2.500M15.500 4H18a2 2 0 0 1 2 2v2.500M20 15.500V18a2 2 0 0 1-2 2h-2.500M8.500 20H6a2 2 0 0 1-2-2v-2.500"/><path d="M8.500 8.500h3v3h-3zM13.500 13.500h2v2h-2zM8.500 15.500h2M15.500 8.500v2"/>',
+  image:'<rect x="4" y="5" width="16" height="14" rx="2.500"/><path d="M4.500 16.500l4.500-4.500 4 4 2.500-2.500 4 4"/><circle cx="15.500" cy="9.500" r="1.200"/>',
   download:'<path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/>',
   qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',
   refresh:'<path d="M19.5 11.5a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4.5H15"/>',
@@ -1072,10 +1090,10 @@ async function loadLinked(){
   S.loading=false;
   if(!patient){ S.loadError='병원 정보를 불러오지 못했어요. 인터넷 연결을 확인하시거나, 병원에서 받은 링크를 다시 눌러 주세요.'; render(); return; }
   S.patient=patient; S.clinic=clinic||{}; if(S.clinic.clinicName) LS.set('denticheck.patient.clinic.'+S.code,S.clinic);
-  if(patient&&patient.easy){ const ek='denticheck.patient.easyApplied.'+S.code+'.'+S.pid; if(!LS.get(ek,false)){ LS.set(ek,true); setEasy(true); const it=$('#intro'); if(it&&it.classList.contains('on')){ it.classList.remove('on'); it.innerHTML=''; } setTimeout(()=>speak('병원에서 어르신 모드로 맞춰 두었어요. 큰 버튼을 눌러 주세요.',true),600); } }
+  if(patient&&patient.easy){ const ek='denticheck.patient.easyApplied.'+S.code+'.'+S.pid; if(!LS.get(ek,false)){ LS.set(ek,true); setEasy(true); const it=$('#intro'); if(it&&it.classList.contains('on')){ it.classList.remove('on'); it.innerHTML=''; } if(!J) setTimeout(()=>speak('병원에서 어르신 모드로 맞춰 두었어요. 큰 버튼을 눌러 주세요.',true),600); } }
   S.msgs=LS.get(msgKey(),[])||[]; S.hist=LS.get(histKey(),[])||[];
   render();
-  if(S.tab==='recover') speak(stepSpeech());
+  if(S.tab==='recover'&&!J) speak(stepSpeech());
   loadMsgs(); loadHist(); syncReminders();
 }
 async function loadClinicOnly(){
@@ -1148,8 +1166,8 @@ async function copyText(t,label){
   toast((label||'내용')+'을(를) 복사했어요');
 }
 function openConnect(){
-  $('#overlay').innerHTML='<div class="sheet"><div class="grab"></div><div class="eyebrow">병원 정보 연결</div><h1>병원코드와 고유번호로 연결하기</h1>'+
-    '<p class="sub">병원에서 받은 안내문에 적힌 두 가지를 넣어 주세요. 연결되면 내 회복 안내와 임플란트 카드를 볼 수 있어요.</p>'+
+  $('#overlay').innerHTML='<div class="sheet"><div class="grab"></div><div class="eyebrow">병원 정보 연결</div><h1>병원과 연결하기</h1><button class="btn dark block scanbtn" style="margin:14px 0 18px" data-act="scanOpen">'+ic('scan')+'<span>병원 QR 찍기<small>병원에서 받은 QR로 바로 연결해요</small></span></button>'+
+    '<p class="sub">QR이 없으면 안내문에 적힌 두 가지를 넣어 주세요. 연결되면 내 회복 안내와 임플란트 카드를 볼 수 있어요.</p>'+
     '<label class="field"><span>병원코드</span><input class="input" id="cnCode" value="'+esc(S.code)+'" placeholder="예: A1234" autocapitalize="characters" autocomplete="off"></label>'+
     '<label class="field"><span>내 고유번호</span><input class="input" id="cnPid" placeholder="영문과 숫자 16자리 이상" autocapitalize="none" autocomplete="off" spellcheck="false"></label>'+
     '<div class="btns3"><button class="btn dark" data-act="connectGo">연결하기</button><button class="btn" data-act="closeOverlay">닫기</button></div></div>';
@@ -1498,7 +1516,7 @@ async function loadHist(){
   const local=LS.get(histKey(),[])||[];
   let server=[];
   try{ const r=await fetchT(apiBase()+'/history/'+encodeURIComponent(S.pid)+'.json',null,9000); if(r.ok) server=Object.values(await r.json()||{}); }catch(e){}
-  const m={}; local.concat(server).forEach(h=>{ if(h&&h.id) m[h.id]=Object.assign(m[h.id]||{},h); });
+  const m={}; local.concat(server).forEach(h=>{ if(h&&h.id&&h.id[0]!=='_') m[h.id]=Object.assign(m[h.id]||{},h); });
   S.hist=Object.values(m).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
   if(S.tab==='log') render();
 }
@@ -1754,7 +1772,7 @@ async function flushPending(){
 }
 /* 입력 중이거나 창이 열려 있으면 화면을 다시 그리지 않음 */
 function canRedraw(){ const a=document.activeElement;
-  return !S.sending&&!S.loading&&!$('#overlay').classList.contains('on')&&!$('#timer').classList.contains('on')&&!$('#show').classList.contains('on')&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&(isEasy()?S.ezView!=='ask'&&S.ezView!=='guide':!(S.tab==='recover'&&!S.done&&(S.step>1||S.r.confirm))); }
+  return !S.sending&&!S.loading&&!$('#overlay').classList.contains('on')&&!$('#timer').classList.contains('on')&&!J&&!SC&&!$('#show').classList.contains('on')&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&(isEasy()?S.ezView!=='ask'&&S.ezView!=='guide':!(S.tab==='recover'&&!S.done&&(S.step>1||S.r.confirm))); }
 function redraw(){ const y=window.scrollY; render(); window.scrollTo(0,y); }
 /* 병원이 고친 내 정보(검진일, 카드, 병원 정보)를 조용히 다시 받음 */
 let _infoAt=Date.now(), _dayAt=ymd(today0());
@@ -1906,8 +1924,8 @@ function openIntro(){
       '<li><span class="ii">'+ic('cal')+'</span><span><b>날짜에 맞춘 안내</b><small>수술 후 며칠째인지에 따라 오늘 지킬 것을 알려 드려요</small></span></li>'+
       '<li><span class="ii">'+ic('send')+'</span><span><b>병원으로 바로 전달</b><small>붓기, 통증, 사진을 보내면 의료진이 확인하고 필요하면 연락드려요</small></span></li>'+
       '<li><span class="ii">'+ic('shield')+'</span><span><b>내 임플란트 카드</b><small>어떤 임플란트를 심었는지 폰에 보관하고 다른 병원에도 보여 줄 수 있어요</small></span></li>'+
-    '</ul></div><div class="go"><p class="pick">어떤 화면이 편하세요?</p><button class="btn dark block ezpick" data-act="introGo" data-ez="1">'+ic('user')+'<span><b>큰 글씨 쉬운 화면</b><small>큰 버튼 · 질문 하나씩 · 소리로 읽어 줘요</small></span></button>'+
-      '<button class="btn block" style="margin-top:10px" data-act="introGo" data-ez="0">보통 화면으로 시작하기</button><p>이 앱은 진단이나 처방을 하지 않아요</p></div></div>';
+    '</ul></div><div class="go">'+(S.mode==='linked'?'<p class="pick">어떤 화면이 편하세요?</p><button class="btn dark block ezpick" data-act="introGo" data-ez="1">'+ic('user')+'<span><b>큰 글씨 쉬운 화면</b><small>큰 버튼 · 질문 하나씩 · 소리로 읽어 줘요</small></span></button>'+
+      '<button class="btn block" style="margin-top:10px" data-act="introGo" data-ez="0">보통 화면으로 시작하기</button>':'<button class="btn dark block scanbtn" data-act="scanOpen">'+ic('scan')+'<span>병원 QR 찍기<small>병원에서 받은 QR로 바로 등록해요</small></span></button><p class="pick" style="margin:16px 0 8px">QR이 없으면 화면만 골라 시작하세요</p><div class="two"><button class="btn" data-act="introGo" data-ez="1">큰 글씨 화면</button><button class="btn" data-act="introGo" data-ez="0">보통 화면</button></div>')+'<p>이 앱은 진단이나 처방을 하지 않아요</p></div></div>';
   $('#intro').classList.add('on'); speak('덴티체크입니다. 큰 글씨 쉬운 화면, 또는 보통 화면을 골라 주세요.');
 }
 /* 화면 전환: 같은 화면이 다시 그려질 때는 가만히, 다른 화면으로 넘어갈 때만 부드럽게 */
@@ -2334,21 +2352,123 @@ function renderHome(){
   return h+disclaimer();
 }
 
+/* ---------- QR로 등록 (병원 창구에서 찍는 환자 QR) ---------- */
+const UA=navigator.userAgent, IN_APP=!!window.DentiApp, IS_AND=/Android/i.test(UA), IS_IOS=/iPhone|iPad|iPod/i.test(UA);
+const IN_WV=!IN_APP&&/KAKAOTALK|NAVER\(inapp|Line\/|Instagram|; wv\)/i.test(UA);
+const STANDALONE=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+const APK='../download/denticheck.apk';
+let J=null; /* {c,pid,step} */
+function qrParse(t){
+  try{ const u=new URL(String(t).trim()); if(u.host!==location.host||!/^\/denticheck\/(patient|start)(\/|$)/.test(u.pathname)) return null;
+    const c=(u.searchParams.get('c')||'').trim().toUpperCase(), pid=(u.searchParams.get('pid')||'').trim();
+    return CODE_RE.test(c)?{c,pid:/^[A-Za-z0-9_-]{16,}$/.test(pid)?pid:''}:null; }catch(e){ return null; }
+}
+/* 아이폰은 '홈 화면에 추가'한 앱이 사파리와 저장 공간을 따로 쓰므로, 아이콘 주소에 연결 정보를 남긴다 */
+function iosKeepLink(){ if(!IS_IOS||S.mode!=='linked') return; const m=document.querySelector('link[rel=manifest]'); if(m) m.remove(); if(!STANDALONE&&!J) try{ history.replaceState(null,'',myLink()); }catch(e){} }
+function appIntent(){ const u=new URL(location.pathname,location.href), q='?c='+encodeURIComponent(J.c)+'&pid='+encodeURIComponent(J.pid)+'&j=2';
+  return 'intent://'+u.host+u.pathname+q+'#Intent;scheme=https;package=app.denticheck.patient;S.browser_fallback_url='+encodeURIComponent(u.href+q)+';end'; }
+function chromeIntent(){ return /KAKAOTALK/i.test(UA)?'kakaotalk://web/openExternal?url='+encodeURIComponent(location.href):'intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end'; }
+function joinShow(){
+  const el=$('#join'); if(!J){ el.classList.remove('on'); el.innerHTML=''; return; }
+  const p=S.patient||{}, cn=(S.clinic&&S.clinic.clinicName)||'', st=J.step;
+  const top=im=>'<div class="jtop"><img src="'+(im||'img/mascot.png')+'" alt="">'+(cn?'<p>'+esc(cn)+'</p>':'')+'</div>';
+  let h='', b='';
+  if(st==='ext'){ h=top()+'<h1>크롬에서 열어 주세요</h1><p class="lead">지금은 다른 앱 안에서 열렸어요. 크롬에서 열어야 등록이 그대로 남아요.</p>';
+    b='<a class="btn dark block" href="'+esc(chromeIntent())+'">크롬에서 열기</a><button class="btn block" data-act="joinStay">여기서 계속하기</button>'; }
+  else if(st==='load'){ h='<div class="jwait"><div class="spin"></div><p>병원 정보를 불러오고 있어요</p></div>'; }
+  else if(st==='err'){ h=top()+'<h1>정보를 불러오지 못했어요</h1><p class="lead">인터넷이 연결되어 있는지 확인해 주세요. 계속 안 되면 병원 직원에게 QR을 새로 받아 주세요.</p>';
+    b='<button class="btn dark block" data-act="joinRetry">'+ic('refresh')+'다시 불러오기</button><button class="btn block" data-act="scanOpen">'+ic('scan')+'QR 다시 찍기</button>'; }
+  else if(st==='ask'){ h=top()+'<h1>'+esc(p.name||'')+'님<br>맞으세요?</h1><p class="lead">맞으면 이 휴대폰에 등록돼요. 보호자 휴대폰이어도 괜찮아요.</p><p class="fine">[네, 맞아요]를 누르면 등록한 시각이 병원에 전달돼요.</p>';
+    b='<button class="btn dark block" data-act="joinYes">'+ic('check')+'네, 맞아요</button><button class="btn block" data-act="joinNo">아니에요</button>'; }
+  else if(st==='no'){ h=top()+'<h1>병원 직원에게<br>말씀해 주세요</h1><p class="lead">다른 분의 QR이에요. 이 휴대폰에는 등록하지 않았어요.</p>';
+    b='<button class="btn dark block" data-act="scanOpen">'+ic('scan')+'내 QR 찍기</button><button class="btn block" data-act="joinClose">닫기</button>'; }
+  else if(st==='done'){
+    h=top()+'<h1>등록됐어요</h1>';
+    if(IS_AND&&!IN_APP&&!STANDALONE){ h+='<p class="lead">앱을 설치하면 병원 메시지와 약 시간을 휴대폰 알림으로 받을 수 있어요.</p>';
+      b='<a class="btn dark block" href="'+APK+'" download data-act="joinApk">'+ic('download')+'앱 설치하기</a><a class="btn block" href="'+esc(appIntent())+'">앱이 이미 있어요</a><button class="btn block" data-act="joinStart">앱 없이 바로 쓰기</button>'; }
+    else if(IS_IOS&&!STANDALONE){ h+='<p class="lead">홈 화면에 아이콘을 만들어 두면 다음에 찾기 쉬워요.</p><ol class="jsteps"><li>화면 아래의 <b>공유</b> 버튼을 누르세요.</li><li><b>홈 화면에 추가</b>를 누르세요.</li><li>오른쪽 위 <b>추가</b>를 누르세요.</li></ol>';
+      b='<button class="btn dark block" data-act="joinStart">바로 시작하기</button>'; }
+    else { h+='<p class="lead">다음부터는 앱만 열면 바로 쓸 수 있어요.</p>'; b='<button class="btn dark block" data-act="joinStart">시작하기</button>'; } }
+  else if(st==='inst'){ h='<h1>앱을 설치하는 중이에요</h1><ol class="jsteps"><li>내려받기가 끝나면 <b>열기</b>를 누르세요.</li><li>"출처를 알 수 없는 앱" 안내가 나오면 <b>설정</b>을 누르고 <b>이 출처 허용</b>을 켠 뒤 뒤로 가세요.</li><li><b>설치</b>를 누르세요.</li><li>설치가 끝나면 이 화면으로 돌아와 아래 버튼을 누르세요. 등록이 앱으로 이어져요.</li></ol><p class="fine">앱을 먼저 열었다면 앱 첫 화면의 [병원 QR 찍기]로 같은 QR을 한 번 더 찍으면 돼요.</p>';
+    b='<a class="btn dark block" href="'+esc(appIntent())+'">설치했어요, 앱 열기</a><a class="btn block" href="'+APK+'" download>'+ic('download')+'다시 내려받기</a><button class="btn block" data-act="joinStart">앱 없이 바로 쓰기</button>'; }
+  el.innerHTML='<div class="jw"><div class="jb">'+h+'</div>'+(b?'<div class="jact">'+b+'</div>':'')+'</div>'; el.classList.add('on'); el.scrollTop=0;
+}
+function joinFrom(c,pid,sure){
+  if(!J||J.pid!==pid) J={c,pid,sure:!!sure,step:'load'};
+  J.step=IN_WV&&IS_AND&&!J.stay?'ext':'load';
+  Object.assign(S,{mode:'linked',code:c,pid:pid,patient:null,clinic:null,done:null,step:1,ezView:'home',msgs:[],hist:[]}); joinShow();
+}
+async function joinLoad(){ if(!J) return; J.step='load'; joinShow(); await loadLinked(); if(!J) return; J.step=!S.patient?'err':J.sure?'done':'ask'; if(J.step==='done') joinSave(); joinShow(); }
+function joinSave(){
+  const old=LS.get('denticheck.patient.link',null);
+  if(old&&old.pid&&old.pid!==S.pid){ S.consent=null; localStorage.removeItem('denticheck.patient.consent'); localStorage.removeItem('denticheck.patient.lastSent'); } /* 다른 분으로 바뀌면 동의를 다시 받는다 */
+  LS.set('denticheck.patient.link',{c:S.code,pid:S.pid}); LS.set('denticheck.ezme.'+S.pid,true);
+  try{ history.replaceState(null,'',IS_IOS?myLink():location.pathname); }catch(e){}
+  const rec={id:'_join',day:Math.max(0,curDay()||0),at:new Date().toISOString(),via:IN_APP?'app':'web'}; /* 병원 화면에 '등록 완료'로 보임. 이미 있으면 서버가 거절 */
+  fetchT(apiBase()+'/history/'+encodeURIComponent(S.pid)+'/_join'+(IN_APP?'App':'')+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(IN_APP?Object.assign(rec,{id:'_joinApp'}):rec)}).catch(()=>{});
+}
+/* ---------- 앱 안에서 QR 찍기 ---------- */
+let SC=null;
+function loadJsQR(){ return window.jsQR?Promise.resolve():new Promise((r,x)=>{ const s=document.createElement('script'); s.src='vendor/jsQR.js'; s.onload=r; s.onerror=x; document.head.appendChild(s); }); }
+async function qrRead(src,w,h){
+  const k=Math.min(1,(src.videoWidth?720:1400)/Math.max(w,h)), cv=qrRead.c||(qrRead.c=document.createElement('canvas')); cv.width=Math.round(w*k); cv.height=Math.round(h*k);
+  const x=cv.getContext('2d',{willReadFrequently:true}); x.drawImage(src,0,0,cv.width,cv.height);
+  await loadJsQR(); const d=x.getImageData(0,0,cv.width,cv.height), r=jsQR(d.data,d.width,d.height,{inversionAttempts:src.videoWidth?'dontInvert':'attemptBoth'}); return r&&r.data;
+}
+async function scanOpen(){
+  scanStop(); const el=$('#scan'), my=SC={};
+  el.innerHTML='<video playsinline muted></video><div class="sframe" aria-hidden="true"></div><div class="stxt"><h1>병원에서 받은 QR을<br>네모 안에 맞춰 주세요</h1><p id="scMsg" role="status">카메라를 켜고 있어요</p></div><div class="sact"><label class="btn block">'+ic('image')+'사진에서 고르기<input type="file" accept="image/*" id="scFile"></label><button class="btn block" data-act="scanClose">닫기</button></div>';
+  el.classList.add('on');
+  try{
+    if(!navigator.mediaDevices) throw 0;
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+    if(SC!==my){ s.getTracks().forEach(t=>t.stop()); return; }
+    my.s=s; const v=el.querySelector('video'); v.srcObject=s; await v.play(); scanSay('비추면 저절로 찍혀요'); await loadJsQR();
+    while(SC===my){ if(v.videoWidth&&!document.hidden){ const t=await qrRead(v,v.videoWidth,v.videoHeight); if(t&&SC===my&&scanGot(t)) return; } await new Promise(r=>setTimeout(r,160)); }
+  }catch(e){ if(SC===my) scanSay('카메라를 켤 수 없어요. 휴대폰 설정에서 카메라를 허용하거나, 휴대폰의 기본 카메라 앱으로 QR을 비춰 주세요.'); }
+}
+function scanSay(t){ const m=$('#scMsg'); if(m&&m.textContent!==t) m.textContent=t; }
+function scanStop(){ if(SC&&SC.s) SC.s.getTracks().forEach(t=>t.stop()); SC=null; }
+function scanClose(){ scanStop(); const e=$('#scan'); e.classList.remove('on'); e.innerHTML=''; }
+function scanGot(t){
+  const q=qrParse(t);
+  if(!q){ scanSay(/^\s*\{"t":"DC1"/.test(t)?'임플란트 카드의 QR이에요. 병원에서 받은 등록 QR을 찍어 주세요.':'덴티체크 등록 QR이 아니에요. 병원에서 받은 QR을 찍어 주세요.'); return false; }
+  if(!q.pid){ scanSay('병원 안내용 QR이에요. 창구에서 내 이름이 적힌 QR을 받아 찍어 주세요.'); return false; }
+  if(navigator.vibrate) try{ navigator.vibrate(60); }catch(e){}
+  scanClose(); closeOverlay(); $('#intro').classList.remove('on'); $('#intro').innerHTML=''; J=null; joinFrom(q.c,q.pid); joinLoad(); return true;
+}
+document.addEventListener('change',e=>{ if(e.target.id!=='scFile'||!e.target.files[0]) return; const f=e.target.files[0]; e.target.value=''; scanSay('사진을 보고 있어요');
+  createImageBitmap(f).then(b=>qrRead(b,b.width,b.height)).then(t=>{ if(!t) scanSay('사진에서 QR을 찾지 못했어요. QR이 크게 나온 사진을 골라 주세요.'); else scanGot(t); }).catch(()=>scanSay('이 사진은 열 수 없어요.')); });
+Object.assign(ACT,{
+  scanOpen(){ scanOpen(); }, scanClose(){ scanClose(); },
+  joinStay(){ J.stay=true; joinLoad(); }, joinRetry(){ joinLoad(); },
+  joinYes(){ joinSave(); J.step='done'; joinShow(); },
+  joinNo(){ const pid=S.pid; ['denticheck.card.'+S.code+'.'+pid,'denticheck.patient.easyApplied.'+S.code+'.'+pid].forEach(k=>localStorage.removeItem(k)); voiceStop();
+    if(window.DentiApp) try{ DentiApp.setReminders('[]'); DentiApp.setIdentity('','',''); }catch(e){}
+    J.step='no'; S.patient=null; S.clinic=null; joinShow(); },
+  joinClose(){ location.replace(location.pathname); },
+  joinApk(){ setTimeout(()=>{ J.step='inst'; joinShow(); },400); },
+  joinStart(){ J=null; joinShow(); iosKeepLink(); render(); window.scrollTo(0,0); if(!S.consent&&S.easy==null) openIntro(); }
+});
+
 /* ---------- 시작 ---------- */
 (function init(){
   const L=linkFromUrl();
-  if(L.c&&L.pid){ S.mode='linked'; S.code=L.c; S.pid=L.pid; LS.set('denticheck.patient.link',{c:L.c,pid:L.pid}); }
+  const _j=new URLSearchParams(location.search).get('j'), _saved=LS.get('denticheck.patient.link',null);
+  if(_j&&CODE_RE.test(L.c)&&L.pid.length>=16){ if(_j==='1'&&_saved&&_saved.pid===L.pid&&!IN_APP&&!IS_AND){ try{ history.replaceState(null,'',location.pathname); }catch(e){} S.mode='linked'; S.code=L.c; S.pid=L.pid; } else joinFrom(L.c,L.pid,_j==='2'||!!(_saved&&_saved.pid===L.pid)); }
+  else if(L.c&&L.pid){ S.mode='linked'; S.code=L.c; S.pid=L.pid; LS.set('denticheck.patient.link',{c:L.c,pid:L.pid}); }
   else if(L.c){ S.mode='direct'; S.code=L.c; }
   else{ const sv=LS.get('denticheck.patient.link',null); if(sv&&sv.c&&sv.pid&&CODE_RE.test(sv.c)){ S.mode='linked'; S.code=sv.c; S.pid=sv.pid; } }
   const tq=new URLSearchParams(location.search).get('tab'); if(['home','recover','log','msg','card','clinic','settings'].includes(tq)){ S.tab=tq; if(!['home','recover'].includes(tq)) S.ezView='tab'; }
   if(S.code&&!S.clinic){ const cc=LS.get('denticheck.card.'+S.code+'.'+S.pid,null); S.clinic=(cc&&cc.clinic&&cc.clinic.clinicName?cc.clinic:null)||LS.get('denticheck.patient.clinic.'+S.code,null); }
   render();
-  if(S.mode==='linked') loadLinked(); else loadClinicOnly();
+  if(J){ if(J.step==='ext'){ if(/KAKAOTALK/i.test(UA)) setTimeout(()=>{ location.href=chromeIntent(); },300); } else joinLoad(); } else if(S.mode==='linked'){ iosKeepLink(); loadLinked(); } else loadClinicOnly();
+  if(new URLSearchParams(location.search).get('scan')&&!J) setTimeout(scanOpen,1500);
   let _tk=0; setInterval(()=>{ if(document.hidden) return; _tk++; if($('#bubs')||_tk%4===0) loadMsgs(); if(_tk%4===0) flushPending(); if(_tk%60===0) refreshInfo(); },5000); /* 메시지 화면은 5초, 나머지는 20초마다 */
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ loadMsgs(); if($('#bubs')) markClinicRead(); flushPending(); refreshInfo(); } });
   window.dcTab=t=>{ if(['home','recover','log','msg','card','clinic','settings'].includes(t)){ if(isEasy()&&S.done) ACT.restart(); S.tab=t; S.ezView=['home','recover'].includes(t)?'home':'tab'; render(); window.scrollTo(0,0); if(t==='msg') loadMsgs(); } };
   const _first=!LS.get('denticheck.patient.booted',false); LS.set('denticheck.patient.booted',true);
-  if(!S.consent&&S.easy==null) openIntro();
+  if(!J&&!S.consent&&S.easy==null) openIntro();
   const _sp=$('#splash'), _t0=Date.now(), _min=_first?2400:1100;
   const _done=()=>{ document.body.classList.remove('booting'); const m=document.querySelector('meta[name=theme-color]'); if(m) m.content='#F2F3FA';
     if(_sp){ _sp.classList.add('out'); setTimeout(()=>_sp.remove(),900); } requestAnimationFrame(moveTabInd); };
@@ -2360,7 +2480,7 @@ function renderHome(){
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612241440';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612241530';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>
