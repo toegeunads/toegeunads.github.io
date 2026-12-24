@@ -2373,6 +2373,7 @@ const UA=navigator.userAgent, IN_APP=!!window.DentiApp, IS_AND=/Android/i.test(U
 const IN_WV=!IN_APP&&/KAKAOTALK|NAVER\(inapp|Line\/|Instagram|; wv\)/i.test(UA);
 const STANDALONE=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 const APK='../download/denticheck.apk';
+const IOS_APP=''; /* 앱스토어(또는 TestFlight) 주소. 넣으면 아이폰 등록 화면에 [앱 설치하기]가 나온다. denticheck/start/ 에도 같은 값을 넣는다 */
 let J=null; /* {c,pid,step} */
 function qrParse(t){
   try{ const u=new URL(String(t).trim()); if(u.host!==location.host||!/^\/denticheck\/(patient|start)(\/|$)/.test(u.pathname)) return null;
@@ -2402,6 +2403,8 @@ function joinShow(){
     h=top()+'<h1>등록됐어요</h1>';
     if(IS_AND&&!IN_APP&&!STANDALONE){ h+='<p class="lead">앱을 설치하면 병원 메시지와 약 시간을 휴대폰 알림으로 받을 수 있어요.</p>';
       b='<a class="btn dark block" href="'+APK+'" download data-act="joinApk">'+ic('download')+'앱 설치하기</a><a class="btn block" href="'+esc(appIntent())+'">앱이 있으면 앱에서 열기</a><button class="btn block" data-act="joinStart">앱 없이 바로 쓰기</button>'; }
+    else if(IS_IOS&&!STANDALONE&&!IN_APP&&IOS_APP){ h+='<p class="lead">앱을 설치하면 병원 메시지와 약 시간을 휴대폰 알림으로 받을 수 있어요. 설치한 뒤 이 화면으로 돌아와 [앱에서 열기]를 누르세요.</p>';
+      b='<a class="btn dark block" href="'+esc(IOS_APP)+'">'+ic('download')+'앱 설치하기</a><a class="btn block" href="denticheck://join?c='+encodeURIComponent(J.c)+'&pid='+encodeURIComponent(J.pid)+'">설치했어요, 앱에서 열기</a><button class="btn block" data-act="joinStart">앱 없이 바로 쓰기</button>'; }
     else if(IS_IOS&&!STANDALONE&&!IN_APP){ h+='<p class="lead">홈 화면에 아이콘을 만들어 두면 다음에 찾기 쉬워요.</p><ol class="jsteps"><li>화면 아래의 <b>공유</b> 버튼을 누르세요.</li><li><b>홈 화면에 추가</b>를 누르세요.</li><li>오른쪽 위 <b>추가</b>를 누르세요.</li></ol>';
       b='<button class="btn dark block" data-act="joinStart">바로 시작하기</button>'; }
     else { h+='<p class="lead">다음부터는 앱만 열면 바로 쓸 수 있어요.</p>'; b='<button class="btn dark block" data-act="joinStart">시작하기</button>'; } }
