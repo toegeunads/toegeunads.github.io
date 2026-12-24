@@ -15,9 +15,9 @@ P
 ); [ -n "$x" ] && adb shell input tap $x $y && echo "누름 $1" || echo "못 찾음 $1"; }
 adb root; sleep 40; adb wait-for-device
 for i in $(seq 1 60); do adb shell service check package | grep -q ": found" && adb shell service check notification | grep -q ": found" && [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 20; adb logcat -c
-for i in 1 2 3 4; do adb install -r denticheck/android/out/test.apk && break; sleep 10; done; adb shell settings put global window_animation_scale 1
+for i in 1 2 3 4; do adb install -r denticheck/android/out/test.apk && break; sleep 10; done; adb reverse tcp:80 tcp:80; adb shell settings put global window_animation_scale 1
 adb shell pm grant $PK android.permission.POST_NOTIFICATIONS
-adb shell "am start -W -a android.intent.action.VIEW -d 'http://10.0.2.2/denticheck/patient/?c=A1234&pid=$PID' $PK/.MainActivity"; sleep 25; shot 01_open
+adb shell "am start -W -a android.intent.action.VIEW -d 'http://localhost/denticheck/patient/?c=A1234&pid=$PID' $PK/.MainActivity"; sleep 25; shot 01_open
 adb shell dumpsys activity services $PK | grep -q "isForeground=true" && echo "통과 실시간 연결 서비스" || echo "실패 실시간 연결 서비스"
 send c0 "앱을 보는 중에 온 메시지입니다"; shot 03_in_app 2.5
 adb shell input keyevent HOME; sleep 2
@@ -37,8 +37,8 @@ adb shell am stack list >/dev/null; adb shell input keyevent APP_SWITCH; sleep 2
 adb shell cmd statusbar expand-notifications; sleep 2; tap '목록에서 지운'; sleep 8; grep -o 'text="[^"]*지운[^"]*"' /tmp/u.xml | head -3; shot 09_open_from_notif 4
 [ "$(adb shell dumpsys notification --noredact | sed -n '/Notification List/,/^  mArchive/p' | grep -c '목록에서 지운')" = 0 ] && echo "통과 열면 알림이 사라짐" || echo "실패 열면 알림이 사라짐"
 adb shell pm revoke $PK android.permission.POST_NOTIFICATIONS; sleep 2; adb shell am start -W -n $PK/.MainActivity; sleep 14; adb shell input tap 540 1900; sleep 3; shot 10_denied
-adb shell pm clear $PK; adb shell am start -W -n $PK/.MainActivity; sleep 14; shot 11_first; tap '병원 QR 찍기'; sleep 4; shot 12_camperm; tap 'While using|앱 사용 중|앱을 사용'; sleep 6; shot 13_scan
+adb shell pm clear $PK; adb shell am start -W -n $PK/.MainActivity; sleep 14; shot 11_first; tap '병원코드로 연결하기'; sleep 2; tap '병원 QR 찍기'; sleep 4; shot 12_camperm; tap 'While using|앱 사용 중|앱을 사용'; sleep 6; shot 13_scan
 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -q "비추면 저절로" && echo "통과 앱에서 카메라 켜짐" || echo "실패 앱에서 카메라 켜짐"
-adb shell "am start -W -a android.intent.action.VIEW -d 'http://10.0.2.2/denticheck/patient/?c=A1234&pid=$PID&j=2' $PK/.MainActivity"; sleep 9; shot 14_join; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -q "등록됐어요" && echo "통과 QR 링크로 앱에 등록" || echo "실패 QR 링크로 앱에 등록"; tap '시작하기'; shot 15_after 3
+adb shell "am start -W -a android.intent.action.VIEW -d 'http://localhost/denticheck/patient/?c=A1234&pid=$PID&j=2' $PK/.MainActivity"; sleep 9; shot 14_join; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -q "등록됐어요" && echo "통과 QR 링크로 앱에 등록" || echo "실패 QR 링크로 앱에 등록"; tap '시작하기'; shot 15_after 3
 adb logcat -d | grep -A14 "FATAL EXCEPTION" | grep -B1 -A12 "Process: $PK" > $O/crash.txt; [ -s $O/crash.txt ] && echo "실패 앱 오류" || echo "통과 앱 오류 없음"
 adb logcat -d | grep -i "denticheck\|chromium\|ActivityTaskManager" | cut -c1-400 > $O/log.txt

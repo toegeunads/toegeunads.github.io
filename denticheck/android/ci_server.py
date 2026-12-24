@@ -34,7 +34,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                 except OSError: print('stream closed',flush=True); return
             return s.out(json.dumps(node(p)).encode())
         if u.endswith('/patient/') or u.endswith('/patient/index.html'):
-            h=open(ROOT+'/denticheck/patient/index.html',encoding='utf-8').read().replace('https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app','http://10.0.2.2').replace('<head>','<head><script>if(!localStorage.x){localStorage.x=1;localStorage.setItem("denticheck.patient.consent",JSON.stringify({agreed:true,v:2,at:"2026-12-01T00:00:00Z"}));localStorage.setItem("denticheck.patient.easy","false")}</script>',1)
+            h=open(ROOT+'/denticheck/patient/index.html',encoding='utf-8').read().replace('https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app','http://localhost').replace('<head>','<head><script>if(!localStorage.x){localStorage.x=1;localStorage.setItem("denticheck.patient.consent",JSON.stringify({agreed:true,v:2,at:"2026-12-01T00:00:00Z"}));localStorage.setItem("denticheck.patient.easy","false")}</script>',1)
             return s.out(h.encode(),'text/html; charset=utf-8')
         super().do_GET()
     def do_PUT(s):

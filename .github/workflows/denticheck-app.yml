@@ -21,7 +21,7 @@ jobs:
           ./build.sh && cp out/aligned.apk ../../ciout/unsigned.apk
           # 시험용: 가짜 서버로만 연결
           cp -r . /tmp/a && cd /tmp/a
-          sed -i 's#"https://" + HOST#"http://" + HOST#; s#HOST = "toegeunads.github.io"#HOST = "10.0.2.2"#; s#"https".equals#"http".equals#g; s#https://denticheak[a-z0-9.-]*#http://10.0.2.2#' src/app/denticheck/patient/*.java
+          sed -i 's#"https://" + HOST#"http://" + HOST#; s#HOST = "toegeunads.github.io"#HOST = "localhost"#; s#"https".equals#"http".equals#g; s#https://denticheak[a-z0-9.-]*#http://localhost#' src/app/denticheck/patient/*.java
           sed -i 's/usesCleartextTraffic="false"/usesCleartextTraffic="true"/' AndroidManifest.xml
           ./build.sh && cp out/denticheck.apk $GITHUB_WORKSPACE/denticheck/android/out/test.apk
       - name: 에뮬레이터 켜기 준비
