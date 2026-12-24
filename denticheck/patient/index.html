@@ -1626,7 +1626,7 @@ function guardianSms(g){
 /* ---------- 병원 탭 ---------- */
 function renderClinic(){
   const c=S.clinic||{};
-  if(!S.code) return '<div class="glass panel" style="margin-top:20px"><h2 class="mt0">병원 정보가 아직 없어요</h2><p class="sub">병원에서 받은 링크로 열거나, 병원코드와 고유번호로 연결하면 병원 위치·진료 시간·내 일정을 볼 수 있어요.</p><button class="btn dark block" style="margin-top:14px" data-act="connectOpen">병원코드로 연결하기</button></div>'+disclaimer();
+  if(!S.code) return '<div class="glass panel" style="margin-top:20px"><h2 class="mt0">병원 정보가 아직 없어요</h2><p class="sub">병원에서 받은 링크로 열거나, 병원코드와 고유번호로 연결하면 병원 위치·진료 시간·내 일정을 볼 수 있어요.</p><button class="btn dark block" style="margin-top:14px" data-act="connectOpen">'+ic('scan')+'병원과 연결하기</button></div>'+disclaimer();
   let h='<div class="card-top"><h1>'+esc(c.clinicName||'우리 병원')+'</h1></div>';
   h+='<div class="glass panel"><div class="cinfo">'+
     (c.address?'<div class="ci">'+ic('pin')+'<div><small>주소</small><b>'+esc(c.address)+'</b></div></div>':'')+
@@ -1665,7 +1665,7 @@ function guardianPanel(){
       '<label class="field"><span>보호자 휴대폰</span><input class="input" id="gPhone" value="'+esc(g?g.phone:'')+'" inputmode="tel" placeholder="010-0000-0000"></label><button class="btn block" data-act="gSave">보호자 저장 (이 폰에만 저장돼요)</button>')+'</div>';
 }
 function lockedPanel(name){
-  return '<div class="glass panel" style="margin-top:20px"><h2 class="mt0">'+esc(name)+'은(는) 병원 링크로 볼 수 있어요</h2><p class="sub">병원에서 문자나 카카오톡으로 받은 링크를 눌러 열거나, 병원코드와 고유번호로 연결해 주세요.</p><button class="btn dark block" style="margin-top:14px" data-act="connectOpen">병원코드로 연결하기</button></div>'+disclaimer();
+  return '<div class="glass panel" style="margin-top:20px"><h2 class="mt0">'+esc(name)+'은(는) 병원 링크로 볼 수 있어요</h2><p class="sub">병원에서 문자나 카카오톡으로 받은 링크를 눌러 열거나, 병원코드와 고유번호로 연결해 주세요.</p><button class="btn dark block" style="margin-top:14px" data-act="connectOpen">'+ic('scan')+'병원과 연결하기</button></div>'+disclaimer();
 }
 
 /* ---------- 개인정보 동의 ---------- */
@@ -2237,7 +2237,7 @@ function renderSettings(){
   if(linkedOk()) h+=remindPanel();
   else h+='<div class="glass panel"><h2 class="mt0">휴대폰 알림</h2><p class="sub" style="font-size:.86rem">병원 링크로 연결하면 약 시간, 병원 방문일, 정기검진, 양치 알림을 받을 수 있어요.</p></div>';
   if(linkedOk()) h+=guardianPanel();
-  h+=(S.mode==='linked'&&S.pid)?idPanel('병원 연결 정보'):'<div class="glass panel"><h2 class="mt0">병원 연결</h2><p class="sub" style="font-size:.86rem">병원에서 받은 링크가 있으면 눌러 주시고, 없으면 병원코드와 고유번호로 연결할 수 있어요.</p><button class="btn dark block" style="margin-top:12px" data-act="connectOpen">병원코드로 연결하기</button></div>';
+  h+=(S.mode==='linked'&&S.pid)?idPanel('병원 연결 정보'):'<div class="glass panel"><h2 class="mt0">병원 연결</h2><p class="sub" style="font-size:.86rem">병원에서 받은 링크가 있으면 눌러 주시고, 없으면 병원코드와 고유번호로 연결할 수 있어요.</p><button class="btn dark block" style="margin-top:12px" data-act="connectOpen">'+ic('scan')+'병원과 연결하기</button></div>';
   h+='<div class="glass panel"><h2 class="mt0">기타</h2><div class="btns3"><button class="btn block" data-act="consentOpen">개인정보 동의 다시 보기</button><button class="btn block" data-act="introAgain">처음 소개 화면 다시 보기</button></div>'+
     '<p class="sub center" style="margin-top:14px;font-size:.8rem">덴티체크 환자 앱 · 화면 버전 2026.12.21</p></div>'+
     '<button class="btn block rose lo-btn" data-act="logoutOpen">'+ic('lock')+'로그아웃</button>';
@@ -2349,7 +2349,7 @@ function renderHome(){
   /* 병원 */
   if(c.clinicName) h+='<div class="glass panel clinicmini"><div><small>내 병원</small><b>'+esc(c.clinicName)+'</b>'+(c.clinicPhone?'<span>'+esc(c.clinicPhone)+'</span>':'')+'</div><div class="row" style="gap:8px">'+
     (c.clinicPhone?'<a class="btn sm" href="'+telHref(c.clinicPhone)+'">'+ic('phone')+'전화</a>':'')+'<button class="btn sm dark" data-act="tab" data-tab="clinic">'+ic('house')+'병원 정보</button></div></div>';
-  if(!linked) h+='<div class="glass panel"><h2 class="mt0">병원과 연결하기</h2><p class="sub" style="font-size:.88rem">병원에서 받은 링크를 누르면 내 일정, 임플란트 카드, 병원 메시지를 여기서 볼 수 있어요.</p><button class="btn dark block" style="margin-top:12px" data-act="connectOpen">병원코드로 연결하기</button></div>';
+  if(!linked) h+='<div class="glass panel"><h2 class="mt0">병원과 연결하기</h2><p class="sub" style="font-size:.88rem">병원에서 받은 QR을 찍거나 링크를 누르면 내 일정, 임플란트 카드, 병원 메시지를 여기서 볼 수 있어요.</p><button class="btn dark block" style="margin-top:12px" data-act="connectOpen">'+ic('scan')+'병원과 연결하기</button></div>';
   return h+disclaimer();
 }
 
