@@ -179,6 +179,20 @@ async def main():
         # 8. 병원에서 정보 수정 → 열려 있는 환자 앱
         await c.evaluate(f"Store.patch('patients','{pid}',{{nextCheckup:'2027-06-30'}})"); await c.wait_for_timeout(300)
         await a.evaluate("window.__t=Date.now;Date.now=()=>__t()+120000;document.dispatchEvent(new Event('visibilitychange'))"); ok('앱으로 돌아오면 바뀐 검진일 반영',await until(a,"S.patient.nextCheckup==='2027-06-30'",6000))
+        # 10. QR 등록: 병원 화면의 QR을 실제로 읽어 새 휴대폰에서 등록
+        await c.evaluate(f"go('register');openLinkModal('{pid2}')"); await c.wait_for_timeout(500); await layout(c,'병원 등록 QR 창'); await shot(c,'clinic_qr')
+        png=re.sub('^data:image/png;base64,','',await c.evaluate("document.querySelector('.joinbox img').src")); import base64; buf=base64.b64decode(png)
+        n=await page(b,'patient',360,740); await n.goto(base+'patient/'); await n.wait_for_timeout(3300); await layout(n,'처음 연 앱'); await shot(n,'join_intro')
+        await n.click('#intro [data-act=scanOpen]'); await n.wait_for_timeout(1500); ok('카메라를 못 쓰면 다른 방법 안내',await until(n,"document.querySelector('#scMsg').innerText.includes('기본 카메라')")); await layout(n,'QR 찍기 화면'); await shot(n,'join_scan')
+        await n.set_input_files('#scFile',{'name':'q.png','mimeType':'image/png','buffer':buf}); ok('QR을 읽어 이름 확인',await until(n,"document.querySelector('#join').innerText.includes('라마바님')")); await layout(n,'등록 확인'); await shot(n,'join_ask')
+        ok('확인 전에는 등록하지 않음',await n.evaluate("!LS.get('denticheck.patient.link',null)") and not get(['denticheck','clinics',CODE,'history',pid2,'_join']))
+        await n.click('[data-act=joinYes]'); ok('병원 창에 등록 완료 표시 (6초 안)',await until(c,"document.querySelector('#joinSt').innerText.includes('등록 완료')",6500)); await shot(c,'clinic_joined')
+        await n.click('[data-act=joinStart]'); await n.wait_for_timeout(600); ok('등록 뒤 어르신 화면으로 시작, 본인 확인 생략',await n.evaluate("isEasy()&&!document.querySelector('#join').classList.contains('on')&&!ezQs().some(q=>q.k==='confirm')")); await n.reload(); await n.wait_for_timeout(2500); ok('다시 열어도 등록 유지',await n.evaluate("S.patient&&S.patient.name==='라마바'"))
+        ok('등록 표시가 회복 기록에 섞이지 않음',await n.evaluate("!S.hist.some(h=>h.id[0]==='_')"))
+        m=await page(b,'patient',360,740); await m.goto(L1+'&j=1'); await m.wait_for_selector('[data-act=joinNo]'); await m.click('[data-act=joinNo]'); await m.click('[data-act=joinClose]'); await m.wait_for_timeout(2500); ok('아니에요를 누르면 연결이 남지 않음',await m.evaluate("S.mode==='direct'&&!Object.keys(localStorage).some(k=>k.startsWith('denticheck.card.'))"))
+        await c.click('[data-act=closeModal]'); ok('환자 명단에 휴대폰 등록됨',await until(c,"document.querySelector('#track').innerText.includes('휴대폰 등록됨')")); await c.evaluate("window.print=()=>{window._pr=1}"); await c.click('[data-act=printLeaflet]'); ok('리플렛 인쇄',await until(c,"window._pr===1&&document.querySelectorAll('.leaf').length===2"))
+        src=await c.evaluate("document.querySelector('.lp .q').src"); ok('리플렛 QR 주소',await n.evaluate("async s=>{const i=new Image();i.src=s;await i.decode();return qrRead(i,i.width,i.height)}",src)==base+'start/?c='+CODE)
+        await m.goto(base+'start/?c='+CODE); ok('안내 페이지에 병원 이름',await until(m,"document.querySelector('#cn').textContent==='점검용 예시치과'")); await m.wait_for_timeout(300); await layout(m,'안내 페이지'); await shot(m,'start')
         # 9. 나머지 화면 배치
         for t in ['home','recover','log','card','clinic','settings']:
             await a.evaluate("t=>{S.done=null;S.tab=t;render()}",t); await a.wait_for_timeout(500); await layout(a,'환자 '+t)
