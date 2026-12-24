@@ -639,6 +639,10 @@ html.easy .ezbar .btn{max-width:340px;min-height:62px;box-shadow:inset 0 0 0 2px
 .ezsum button{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 0;border:0;border-top:1px solid var(--hair);background:none;text-align:left;color:var(--ink)}.ezsum button:first-child{border-top:0}
 .ezsum button span{flex:none}.ezsum button b{flex:1;font-size:1rem}.ezsum button svg.i{flex:none;width:1.1rem;color:#7A86A3}
 .ezask .ezend{padding:18px 6px 8px}.ezask .ezend.urgent p{font-size:1.15rem;color:#3D1420}
+.bkh{margin:14px 0 8px;font-weight:700;font-size:.95rem;color:var(--ink2)}.bkg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.bkg.one{grid-template-columns:1fr;margin-top:14px}
+.bkt{min-height:50px;border:1.5px solid #C9D3E6;border-radius:14px;background:#fff;color:var(--ink);font-size:1.05rem;font-weight:700;font-variant-numeric:tabular-nums;padding:0 4px}.bkt[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.bkn{display:flex;gap:8px;align-items:flex-start;margin:6px 0 0;padding:14px;border-radius:14px;background:#FFF4DF;color:#7A4300;font-weight:700}.bkn svg{flex:none;width:1.3em;height:1.3em}
+html.big .bkg,html.easy .bkg{grid-template-columns:repeat(3,1fr)}html.big .bkg.one,html.easy .bkg.one{grid-template-columns:1fr}html.easy .bkt{min-height:60px;font-size:1.15rem}
 /* QR 등록 */
 #join,#scan{position:fixed;inset:0;z-index:72;display:none;overflow:auto;background:#F4F6FC}#join.on{display:block}#scan{z-index:74;background:#0B1020;color:#fff}#scan.on{display:flex;flex-direction:column}
 #join .jw{min-height:100%;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 24px) 22px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;gap:22px}
@@ -972,6 +976,7 @@ function ttsSpeak(clean,force,me){
   speechSynthesis.speak(u); _spkT=setTimeout(end,4000+clean.length*300);
 }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden&&_spk) hush(); });
+document.addEventListener('change',e=>{ if(e.target.id==='bkDate') bkRender(); });
 
 /* ---------- 경과일 · 안내 내용 ---------- */
 function curDay(){
@@ -1517,10 +1522,29 @@ function openBooking(kind){
   const title=kind==='checkup'?'정기검진 예약 요청':'내원 예약 요청';
   $('#overlay').innerHTML='<div class="sheet"><div class="grab"></div><div class="eyebrow">병원에 요청해요 · 병원에서 확인 후 확정해요</div><h1>'+title+'</h1>'+
     '<label class="field"><span>원하는 날짜</span><input class="input" type="date" id="bkDate" value="'+def+'" min="'+ymd(today0())+'"></label>'+
-    '<div class="field"><span>원하는 시간</span><div class="opts c3" id="bkPart">'+[['오전','오전'],['오후','오후'],['상관없음','언제든 괜찮아요']].map(([v,l],i)=>'<button class="opt" data-act="bkPart" data-v="'+v+'" aria-pressed="'+(i===2?'true':'false')+'"><span class="ck">'+ic('check')+'</span><span>'+l+'</span></button>').join('')+'</div></div>'+
-    '<label class="field"><span>하고 싶은 말 (선택)</span><textarea class="input" id="bkMemo" maxlength="300" placeholder="예: 평일 오후만 가능해요"></textarea></label>'+
+    '<div class="field"><span>원하는 시간</span><div id="bkTimes"></div></div>'+
+    '<label class="field"><span>하고 싶은 말 (선택)</span><textarea class="input" id="bkMemo" maxlength="300" placeholder="예: 11시도 괜찮아요"></textarea></label>'+
     '<div class="btns3"><button class="btn dark" data-act="bookSend" data-k="'+kind+'">요청 보내기</button><button class="btn" data-act="closeOverlay">닫기</button></div></div>';
-  $('#overlay').classList.add('on'); speak(title+'. 원하는 날짜와 시간을 골라 주세요.');
+  S.bkT=''; bkRender(); $('#overlay').classList.add('on'); speak(title+'. 원하는 날짜와 시간을 골라 주세요.');
+}
+/* 병원이 적어 둔 진료 시간에서 그날의 시간을 읽는다. 못 읽으면 9시~18시 30분을 보여 준다 */
+function clinicDay(d){
+  const D=parseDate(d), wd=D?D.getDay():1, L=String((S.clinic&&S.clinic.hours)||'').split(/\n|\/|,/), out={from:540,to:1110,off:false,known:false,lunch:null}, W='일월화수목금토';
+  const span=t=>{ const m=t.match(/(\d{1,2})\s*[:시]\s*(\d{2})?\s*분?\s*[~\-–]\s*(\d{1,2})\s*[:시]\s*(\d{2})?/); if(!m) return null; let a=+m[1]*60+(+m[2]||0), b=+m[3]*60+(+m[4]||0); if(b<=a) b+=720; return b>a&&b<=1440?[a,b]:null; };
+  const on=t=>{ if(/점심/.test(t)) return false; if(/매일/.test(t)) return true; const r=t.match(/([월화수목금토일])\s*(?:요일)?\s*[~\-–]\s*([월화수목금토일])/); if(r){ let a=W.indexOf(r[1]), b=W.indexOf(r[2]), x=wd; if(b<a) b+=7; if(x<a) x+=7; return x<=b; }
+    if(/평일/.test(t)) return wd>=1&&wd<=5; if(/주말/.test(t)) return wd===0||wd===6; return new RegExp(W[wd]+'(요일|\\s|·|:|$)').test(t.replace(/공휴일|휴일/g,'')); };
+  L.forEach(t=>{ const s=span(t); if(/점심/.test(t)){ if(s) out.lunch=s; return; } if(!on(t)) return; if(/휴진|휴무|쉽니다|쉬는/.test(t)&&!s){ out.off=true; return; } if(s){ out.off=false; out.known=true; out.from=s[0]; out.to=s[1]; } });
+  return out;
+}
+function bkLabel(m){ const h=Math.floor(m/60), x=m%60; return (h<12?'오전 ':'오후 ')+(h>12?h-12:h)+':'+String(x).padStart(2,'0'); }
+function bkRender(){
+  const el=$('#bkTimes'), d=$('#bkDate').value; if(!el) return; const c=clinicDay(d), now=new Date(), min=d===ymd(today0())?now.getHours()*60+now.getMinutes()+30:0, T=[];
+  for(let m=Math.ceil(c.from/30)*30;m+30<=c.to;m+=30) if(m>=min&&!(c.lunch&&m>=c.lunch[0]&&m<c.lunch[1])) T.push(m);
+  if(S.bkT!==''&&S.bkT!=='any'&&!T.includes(+S.bkT)) S.bkT='';
+  const chip=(v,l)=>'<button class="bkt" data-act="bkTime" data-v="'+v+'" aria-pressed="'+(String(S.bkT)===String(v)?'true':'false')+'">'+l+'</button>';
+  const grp=(n,L)=>L.length?'<p class="bkh">'+n+'</p><div class="bkg">'+L.map(m=>chip(m,bkLabel(m).slice(3))).join('')+'</div>':'';
+  el.innerHTML=(c.off?'<p class="bkn">'+ic('info')+'<span>병원이 쉬는 날이에요. 다른 날짜를 골라 주세요.</span></p>':!T.length?'<p class="bkn">'+ic('info')+'<span>오늘은 고를 수 있는 시간이 지났어요. 다른 날짜를 골라 주세요.</span></p>':grp('오전',T.filter(m=>m<720))+grp('오후',T.filter(m=>m>=720))+'<div class="bkg one">'+chip('any','시간은 언제든 괜찮아요')+'</div>')+
+    '<p class="sub" style="font-size:.85rem;margin-top:10px">'+(c.known?'병원 진료 시간에 맞춘 목록이에요. ':'')+'병원에서 확인한 뒤 시간이 바뀔 수 있어요.</p>';
 }
 
 /* ---------- 내 기록 (회복 그래프 · 사진 비교) ---------- */
@@ -1822,9 +1846,11 @@ const ACT = {
     S.sendingMsg=true; t.disabled=true; const ok=await sendPatientMsg(v); S.sendingMsg=false; t.disabled=false;
     if(ok){ S.msgDraft=''; ta.value=''; const b=$('#bubs'); if(b){ b.innerHTML=bubblesHtml(); b.lastElementChild&&b.lastElementChild.scrollIntoView({block:'nearest'}); } toast('병원에 보냈어요'); speak('병원에 보냈어요'); } },
   bookOpen(t){ if(!linkedOk()){ openConnect(); return; } openBooking(t.dataset.k); },
-  bkPart(t){ document.querySelectorAll('[data-act=bkPart]').forEach(b=>b.setAttribute('aria-pressed',b===t?'true':'false')); speak(t.dataset.v); },
-  async bookSend(t){ const d=$('#bkDate').value, part=(document.querySelector('[data-act=bkPart][aria-pressed=true]')||{dataset:{v:'상관없음'}}).dataset.v, memo=$('#bkMemo').value.trim();
+  bkTime(t){ S.bkT=t.dataset.v; document.querySelectorAll('.bkt').forEach(b=>b.setAttribute('aria-pressed',b===t?'true':'false')); speak(S.bkT==='any'?'시간은 언제든 괜찮아요':bkLabel(+S.bkT).replace(':00','시').replace(/:(\d+)$/,'시 $1분')); },
+  async bookSend(t){ const d=$('#bkDate').value, memo=$('#bkMemo').value.trim();
     if(!parseDate(d)){ toast('원하는 날짜를 골라 주세요'); return; }
+    if(!S.bkT){ toast('원하는 시간을 골라 주세요'); speak('원하는 시간을 골라 주세요'); $('#bkTimes').scrollIntoView({block:'center',behavior:'smooth'}); return; }
+    const part=S.bkT==='any'?'시간 상관없음':bkLabel(+S.bkT);
     const kind=t.dataset.k==='checkup'?'정기검진':'내원', want=fmtShort(d)+' '+part;
     t.disabled=true; const ok=await sendPatientMsg(kind+' 예약을 요청합니다. 희망: '+want+(memo?'\n'+memo:''),{type:'booking',want:want.slice(0,200)}); t.disabled=false;
     if(ok){ closeOverlay(); S.tab='msg'; render(); window.scrollTo(0,0); toast('예약 요청을 보냈어요. 병원에서 확인 후 연락드려요'); speak('예약 요청을 보냈어요. 병원에서 확인 후 연락드려요.'); } },
@@ -2499,7 +2525,7 @@ Object.assign(ACT,{
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612241720';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612241740';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>

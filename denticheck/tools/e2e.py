@@ -93,7 +93,7 @@ async def main():
     H=type('H',(http.server.SimpleHTTPRequestHandler,),{'log_message':lambda *a:None})
     s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=ROOT)); threading.Thread(target=s.serve_forever,daemon=True).start()
     base=f'http://localhost:{s.server_port}/denticheck/'
-    put(['denticheck','clinics',CODE,'config'],{'code':CODE,'clinicName':'점검용 예시치과','clinicPhone':'033-000-0000','createdAt':'2026-12-01T00:00:00Z'}); put(['denticheck','billing',CODE],{'active':True})
+    put(['denticheck','clinics',CODE,'config'],{'code':CODE,'clinicName':'점검용 예시치과','clinicPhone':'033-000-0000','createdAt':'2026-12-01T00:00:00Z','hours':'평일 09:30 ~ 18:30\n점심 13:00 ~ 14:00\n토요일 09:30 ~ 14:00\n일요일·공휴일 휴진'}); put(['denticheck','billing',CODE],{'active':True})
     async with async_playwright() as pw:
         exe='/usr/bin/google-chrome'; b=await pw.chromium.launch(args=['--no-sandbox'],**({'executable_path':exe} if os.path.exists(exe) else {}))
         # 1. 병원 로그인, 환자 등록
@@ -121,11 +121,14 @@ async def main():
         # 3. 긴급 기록
         await report(a,'냄새가 나요','4',('infection',)); ok('환자에게 전화 안내',await until(a,"document.querySelector('#app').innerText.includes('바로 전화')")); await shot(a,'patient_urgent')
         ok('병원에 긴급 알림 띠',await until(c,"document.querySelector('#alertbar').classList.contains('on')")); await shot(c,'clinic_alert')
+        ok('안 연 기록은 새 기록으로 표시',await c.evaluate("document.querySelectorAll('.item.fresh').length===2")); await shot(c,'clinic_fresh')
         await c.click('[data-act=goMonitorAlert]'); await c.click('.item'); ok('환자가 쓴 말이 기록지에 보임',await until(c,"document.querySelector('#insp').innerText.includes('냄새가 나요')"))
         ok('알림 띠가 사라짐',not await c.evaluate("document.querySelector('#alertbar').classList.contains('on')")); await layout(c,'병원 기록지'); await shot(c,'clinic_sheet')
         await c.fill('#cmemo','쓰는 중인 메모'); await c.wait_for_timeout(5000); ok('자동 조회 중에도 쓰던 메모 유지',await c.input_value('#cmemo')=='쓰는 중인 메모')
         same=await c.evaluate("new Promise(r=>{const e=document.querySelector('.item');setTimeout(()=>r(e.isConnected),9000)})"); ok('자동 조회가 명단을 다시 그려 클릭을 끊지 않음',same)
+        ok('연 기록은 새 기록 표시가 사라지고 서버에 남음',await c.evaluate("reportList().filter(isFresh).length===1") and any(x.get('openedAt') for x in get(['denticheck','clinics',CODE,'reports']).values())); await shot(c,'clinic_opened')
         await c.click('[data-act=saveMemo]'); await c.click('[data-act=status][data-s=called]'); await c.wait_for_timeout(500)
+        await shot(c,'clinic_done')
         ok('처리 상태와 메모 저장',any(r.get('status')=='called' and r.get('clinicMemo')=='쓰는 중인 메모' for r in get(['denticheck','clinics',CODE,'reports']).values()))
         # 4. 메시지 왕복
         await a.evaluate("ACT.restart();dcTab('home')"); await c.evaluate(f"sendMsg('{pid}','배너 확인용',true)"); ok('앱을 보는 중 새 메시지 배너',await until(a,"document.querySelector('#dcb').classList.contains('on')",22000)); await layout(a,'메시지 배너'); await shot(a,'patient_banner'); await a.click('#dcb'); await a.wait_for_timeout(400); ok('배너를 누르면 메시지가 열림',await a.evaluate("!!document.querySelector('#bubs')"))
@@ -136,8 +139,13 @@ async def main():
         ok('환자 화면의 병원 확인 표시 (8초 안)',await until(a,"document.querySelector('#bubs').innerText.includes('병원 확인')",8000))
         ok('병원 화면의 읽음 표시 (8초 안)',await until(c,"document.querySelector('#mbody').innerText.includes('· 읽음')",8000)); await layout(a,'환자 메시지'); await layout(c,'병원 메시지'); await shot(a,'patient_msg'); await shot(c,'clinic_msg')
         # 5. 예약
-        await a.click('[data-act=bookOpen]'); await a.wait_for_timeout(500); await layout(a,'예약 창'); await a.click('[data-act=bookSend]'); ok('예약 요청이 평생 관리에 표시',await until(c,"bookingsOpen().length===1",13500))
-        await c.evaluate("go('care')"); await shot(c,'clinic_care'); await c.click('[data-act=bookDone]')
+        await a.click('[data-act=bookOpen]'); await a.wait_for_timeout(500); await layout(a,'예약 창')
+        T="[...document.querySelectorAll('.bkg:not(.one) .bkt')].map(b=>+b.dataset.v)"
+        async def day(n): return await a.evaluate("n=>{const d=today0();do d.setDate(d.getDate()+1);while(d.getDay()!==n);const e=document.querySelector('#bkDate');e.value=ymd(d);e.dispatchEvent(new Event('change',{bubbles:true}));return "+T+"}",n)
+        wed=await day(3); ok('평일 예약 시간이 진료 시간과 맞음',wed[0]==570 and wed[-1]==1080 and 780 not in wed and 810 not in wed and 840 in wed,wed); sat=await day(6); ok('토요일은 오후 2시 전까지만',sat[-1]==750,sat)
+        ok('쉬는 날은 시간을 고를 수 없음',await day(0)==[] and '쉬는 날' in await a.inner_text('#bkTimes')); await day(3); await a.click('[data-act=bookSend]'); ok('시간을 안 고르면 보내지 않음',await a.evaluate("!!document.querySelector('#bkTimes')"))
+        await a.click('.bkt[data-v="870"]'); await shot(a,'booking'); await a.click('[data-act=bookSend]'); ok('예약 요청이 평생 관리에 표시',await until(c,"bookingsOpen().length===1",13500))
+        ok('병원에 희망 시간이 보임','오후 2:30' in await c.evaluate("bookingsOpen()[0].want")); await c.evaluate("go('care')"); await shot(c,'clinic_care'); await c.click('[data-act=bookDone]')
         ok('환자 화면의 예약 처리됨 표시 (8초 안)',await until(a,"document.querySelector('#bubs').innerText.includes('예약 처리됨')",8000))
         # 6. 인터넷 끊김
         OFF['patient']=True; await report(a,'끊긴 상태에서 보낸 기록','3'); ok('끊김 안내',await until(a,"S.done&&S.done.state==='fail'")); await shot(a,'patient_offline')

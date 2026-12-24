@@ -133,7 +133,10 @@ label.f>span i{font-style:normal;color:var(--rose)}
 .item .meta{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .tm{margin-left:auto;font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
 .item .l2{display:flex;gap:7px;margin-top:4px;align-items:center;font-size:13.5px;color:var(--ink2);min-width:0}
-.item.done .nm,.item.done .l2{color:var(--sub);font-weight:400}
+.item.fresh{background:#E8F0FF;box-shadow:inset 5px 0 0 var(--blue)}.item.fresh:hover{background:#DDE8FF}.item.fresh .nm{font-size:16px}.item.fresh .tm{font-weight:700;color:var(--blue-ink)}
+.item.done{background:#F4F6F9}.item.done:hover{background:#ECEFF4}.item.done .l1>svg{width:15px;height:15px;flex:none;color:#0B7A52}.item.done .badge{opacity:.55}
+.item.done .nm,.item.done .l2{color:var(--sub);font-weight:400}.item.on{background:#fff;outline:2px solid var(--blue);outline-offset:-2px}
+.grp.g-new{color:#fff;background:var(--blue)}.grp.g-crit{color:#fff;background:var(--rose)}
 .item .new{font-size:12px;font-weight:700;color:#fff;border-radius:4px;padding:0 6px;background:var(--blue)}
 .item .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .empty{padding:44px 20px;text-align:center;color:var(--sub)}
@@ -613,7 +616,7 @@ const ic=(n,st)=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"'+(st?' s
 
 /* ---------- 상수 ---------- */
 const PROC={normal:'일반 식립',gbr:'뼈이식(GBR)',sinus:'상악동 거상술',nerve:'하악 신경 근접'};
-const STATUS={new:'미확인',called:'통화·안내 완료',visit:'우선 내원 예약',closed:'종결'};
+const STATUS={new:'처리 전',called:'통화·안내 완료',visit:'우선 내원 예약',closed:'종결'};
 const LEVEL={critical:'긴급',caution:'주의',normal:'정상'};
 const BLEED={stopped:'멈춤',little:'침에 소량 섞임',heavy:'거즈 압박에도 지속'};
 const SWELL={better:'호전 중',swollen:'붓기·멍 (예상 범위)',worse:'점점 악화'};
@@ -903,7 +906,7 @@ function renderKpis(){
   const seg=$('#seg');if(!seg)return;const L=reportList(),N=L.filter(r=>r.status==='new');
   const ppl=v=>new Set(N.filter(r=>triage(r).level===v).map(r=>r.pid||r.phone||r.id)).size,cu=ppl('critical'),wu=ppl('caution');
   $('#monH').innerHTML=cu?'먼저 전화할 환자가 <em>'+cu+'명</em> 있습니다':wu?'긴급은 없고, 주의로 볼 환자가 '+wu+'명 있습니다':N.length?'급한 기록은 없습니다. 확인할 기록이 '+N.length+'건 남았습니다':'새로 확인할 기록이 없습니다';
-  const F=[['all','전체',L.length],['new','미확인',N.length],['critical','긴급',L.filter(r=>triage(r).level==='critical').length],['caution','주의',L.filter(r=>triage(r).level==='caution').length],['normal','정상',L.filter(r=>triage(r).level==='normal').length],['closed','종결',L.filter(r=>r.status==='closed').length]];
+  const F=[['all','전체',L.length],['fresh','새 기록',L.filter(isFresh).length],['new','처리 전',N.length],['critical','긴급',L.filter(r=>triage(r).level==='critical').length],['caution','주의',L.filter(r=>triage(r).level==='caution').length],['normal','정상',L.filter(r=>triage(r).level==='normal').length],['closed','종결',L.filter(r=>r.status==='closed').length]];
   setHTML(seg,F.map(([k,l,n])=>'<button class="'+(ST.filter===k?'on':'')+'" data-act="filter" data-f="'+k+'">'+l+' '+n+'</button>').join(''));
 }
 function filtered(){
@@ -911,19 +914,25 @@ function filtered(){
   return reportList().filter(r=>{const lv=triage(r).level;
     if(['critical','caution','normal'].includes(ST.filter)&&lv!==ST.filter)return false;
     if(ST.filter==='new'&&r.status!=='new')return false;
+    if(ST.filter==='fresh'&&!isFresh(r))return false;
     if(ST.filter==='closed'&&r.status!=='closed')return false;
     if(q&&!((r.name||'')+(r.phone||'').replace(/-/g,'')+(r.site||'')).toLowerCase().includes(q))return false;
     return true;});
 }
+function isFresh(r){return r.status==='new'&&!r.openedAt;}
+function ago(at){const m=Math.floor((Date.now()-new Date(at))/60000);return m<1?'방금':m<60?m+'분 전':fmtTime(at);}
+/* 기록을 처음 연 시각을 서버에 남겨, 다른 PC에서도 새 기록과 구분되게 한다 */
+function markOpened(id){const r=ST.reports[id];if(!r||r.openedAt)return;r.openedAt=new Date().toISOString();Store.patch('reports',id,{openedAt:r.openedAt}).catch(()=>{delete r.openedAt;});}
 function renderList(){
   const el=$('#list');if(!el)return;const L=filtered();
   if(!L.length){setHTML(el,'<div class="empty">'+ic('inbox')+'<div>'+(reportList().length?'조건에 맞는 접수가 없습니다':'아직 접수된 회복 기록이 없습니다')+'</div><div class="small" style="margin-top:6px">환자 등록 후 개인 링크를 보내면 이곳에 실시간으로 들어옵니다.</div></div>');return;}
-  /* 확인 전 기록을 긴급, 주의, 정상 순으로 먼저 보여 주고, 처리한 기록은 아래에 모은다 */
-  const G=[['확인 전, 긴급',[]],['확인 전, 주의',[]],['확인 전, 정상',[]],['확인한 기록',[]]];
-  L.forEach(r=>{const lv=triage(r).level;G[r.status!=='new'?3:lv==='critical'?0:lv==='caution'?1:2][1].push(r);});
-  setHTML(el,G.filter(g=>g[1].length).map(g=>'<div class="grp"><span>'+g[0]+'</span><span>'+g[1].length+'</span></div>'+g[1].map(r=>{const t=triage(r),why=t.crit.concat(t.warn),n=why.length;
-    return '<button class="item'+(ST.sel===r.id?' on':'')+(r.status==='new'?' unread':' done')+'" data-act="sel" data-id="'+esc(r.id)+'"><div class="l1"><span class="nm">'+esc(r.name||'(이름 없음)')+'</span><span class="meta">'+esc(r.site||'-')+' '+esc((r.day||0)+'일째')+'</span>'+(ST.unreadNew.has(r.id)?'<span class="new">새 기록</span>':'')+'<span class="tm">'+esc(fmtTime(r.createdAt))+'</span></div>'+
-      '<div class="l2"><span class="badge '+t.level+'">'+LEVEL[t.level]+'</span><span class="ell">'+esc(r.status!=='new'?(STATUS[r.status]||''):n?why[0].split(' (')[0]+(n>1?' 외 '+(n-1)+'건':''):'위험 신호 없음')+'</span></div></button>';}).join('')).join(''));
+  /* 열어 보지 않은 새 기록, 열었지만 처리 전, 처리한 기록을 나눈다. 처리 안 한 긴급은 언제나 맨 위 */
+  const G=[['긴급, 처리 전',[],'g-crit'],['새로 온 기록',[],'g-new'],['열어 봄, 처리 전',[],''],['처리한 기록',[],'g-done']],rank={critical:0,caution:1,normal:2};
+  L.forEach(r=>G[r.status!=='new'?3:triage(r).level==='critical'?0:isFresh(r)?1:2][1].push(r));
+  G.slice(0,3).forEach((g,k)=>g[1].sort((a,b)=>(k?0:(isFresh(b)?1:0)-(isFresh(a)?1:0))||rank[triage(a).level]-rank[triage(b).level]||String(b.createdAt).localeCompare(String(a.createdAt))));
+  setHTML(el,G.filter(g=>g[1].length).map(g=>'<div class="grp '+g[2]+'"><span>'+g[0]+'</span><span>'+g[1].length+'</span></div>'+g[1].map(r=>{const t=triage(r),why=t.crit.concat(t.warn),n=why.length,f=isFresh(r),done=r.status!=='new';
+    return '<button class="item'+(ST.sel===r.id?' on':'')+(f?' fresh':done?' done':'')+'" data-act="sel" data-id="'+esc(r.id)+'"><div class="l1">'+(f?'<span class="new">새 기록</span>':done?ic('check'):'')+'<span class="nm">'+esc(r.name||'(이름 없음)')+'</span><span class="meta">'+esc(r.site||'-')+' '+esc((r.day||0)+'일째')+'</span><span class="tm">'+esc(f?ago(r.createdAt):fmtTime(r.createdAt))+'</span></div>'+
+      '<div class="l2"><span class="badge '+t.level+'">'+LEVEL[t.level]+'</span><span class="ell">'+esc(done?(STATUS[r.status]||''):n?why[0].split(' (')[0]+(n>1?' 외 '+(n-1)+'건':''):'위험 신호 없음')+'</span></div></button>';}).join('')).join(''));
 }
 function renderInsp(){
   const el=$('#insp');if(!el)return;const r=ST.sel&&ST.reports[ST.sel];
@@ -949,7 +958,7 @@ function renderInsp(){
   if(p){const hist=reportList().filter(x=>x.pid===p.pid).map(x=>({day:x.day,pain:+x.pain,at:x.createdAt}));
     if(hist.length>1) h+='<div class="sec"><h4>통증 점수 변화 (기록 '+hist.length+'번)</h4>'+painChart(hist)+'</div>';}
   if(r.rules&&r.rules.length) h+='<div class="sec"><h4>오늘 지킨 것</h4><div>'+r.rules.map(esc).join('<br>')+'</div></div>';
-  h+='</div><aside><div class="sec"><h4>처리 상태</h4><div class="stat-btns">'+Object.entries(STATUS).map(([k,l])=>'<button class="btn'+(r.status===k?' on':'')+'" data-act="status" data-s="'+k+'">'+l+'</button>').join('')+'</div>'+(r.updatedAt?'<div class="muted small" style="margin-top:6px">'+esc(fmtTime(r.updatedAt))+'에 바꿈</div>':'')+'</div>';
+  h+='</div><aside><div class="sec"><h4>처리 상태</h4><div class="stat-btns">'+Object.entries(STATUS).map(([k,l])=>'<button class="btn'+(r.status===k?' on':'')+'" data-act="status" data-s="'+k+'">'+l+'</button>').join('')+'</div>'+(r.openedAt?'<div class="muted small" style="margin-top:6px">'+esc(fmtTime(r.openedAt))+'에 처음 열어 봄</div>':'')+(r.updatedAt?'<div class="muted small" style="margin-top:2px">'+esc(fmtTime(r.updatedAt))+'에 바꿈</div>':'')+'</div>';
   h+='<div class="sec"><h4>내부 메모 (환자에게 보이지 않음)</h4><textarea class="input" id="cmemo" placeholder="예: 14:20 통화, 내일 오전 내원 예약">'+esc(r.clinicMemo||'')+'</textarea><button class="btn sm" style="margin-top:6px" data-act="saveMemo">메모 저장</button></div>';
   if(p){const g=p.guardian;h+='<div class="sec"><h4>연락</h4><button class="btn" style="width:100%" data-act="careMsg" data-pid="'+esc(p.pid)+'">'+ic('chat')+'앱으로 메시지 보내기'+(unreadOf(p.pid)?' ('+unreadOf(p.pid)+')':'')+'</button>'+(g&&g.phone?'<a class="btn" style="width:100%;margin-top:6px" href="'+telHref(g.phone)+'">'+ic('phone')+'보호자 '+esc(g.name||'')+(g.relation?' ('+esc(g.relation)+')':'')+'</a>':'')+'</div>';}
   h+='<div class="sec"><h4>문자 문구 (누르면 복사)</h4><div class="tpls">'+TPLS.map((x,i)=>'<button class="tpl" data-act="tpl" data-i="'+i+'"><b>'+esc(x.t)+'</b><span>'+esc(x.s)+'</span></button>').join('')+'</div></div>';
@@ -1516,7 +1525,7 @@ const ACT={
   testSound(){const s=ST.sound;ST.sound=true;chime('critical');ST.sound=s;},
   notifyPerm(){if(!('Notification' in window))return toast('이 브라우저는 바탕화면 알림을 지원하지 않습니다');Notification.requestPermission().then(p=>toast(p==='granted'?'바탕화면 알림 허용됨':'알림이 허용되지 않았습니다'));},
   filter(t){ST.filter=t.dataset.f;renderKpis();renderList();},
-  sel(t){ST.sel=t.dataset.id;ST.unreadNew.delete(ST.sel);hideAlert();ST.delArm=null;document.title=(ST.unreadNew.size?'('+ST.unreadNew.size+') ':'')+'덴티체크 병원 관리 OS';renderList();renderInsp();},
+  sel(t){ST.sel=t.dataset.id;markOpened(ST.sel);ST.unreadNew.delete(ST.sel);hideAlert();ST.delArm=null;document.title=(ST.unreadNew.size?'('+ST.unreadNew.size+') ':'')+'덴티체크 병원 관리 OS';renderList();renderInsp();},
   status(t){setStatus(t.dataset.s);},
   async saveMemo(){const r=ST.reports[ST.sel];if(!r)return;const f={clinicMemo:$('#cmemo').value,updatedAt:new Date().toISOString()};try{await Store.patch('reports',r.id,f);Object.assign(r,f);toast('메모 저장');renderInsp();}catch(e){toast('저장 실패');}},
   tpl(t){const r=ST.reports[ST.sel];const x=TPLS[+t.dataset.i];copy(x.f(r),'문자 템플릿 "'+x.t+'"');},
@@ -1627,7 +1636,7 @@ $('#dlg').addEventListener('input',e=>{if(e.target.classList.contains('code-in')
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612241615';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612241740';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>
