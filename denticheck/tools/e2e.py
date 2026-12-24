@@ -152,18 +152,30 @@ async def main():
         await e.set_viewport_size({'width':360,'height':740})
         await e.click('[data-act=ezStart]')
         for i in range(20):
-            await e.wait_for_timeout(1150); k=await e.evaluate("(ezQs()[S.ezI]||{}).k")
+            await e.wait_for_timeout(700); k=await e.evaluate("(ezQs()[S.ezI]||{}).k")
             if i in(1,4): await layout(e,'어르신 질문 '+k)
             if k=='send': break
             if k=='consent': await e.click('[data-act=ezConsent][data-v="1"]')
             elif k=='confirm': await e.click('[data-act=ezYN][data-v="1"]')
             elif k.startswith('sign_'): await e.click('[data-act=ezYN][data-v="0"]')
             else: await e.click('[data-act=ezPick] >> nth=0')
+            await until(e,f"(ezQs()[S.ezI]||{{}}).k!=='{k}'",6000)
         await layout(e,'어르신 보내기 확인'); await e.click('[data-act=ezSend]'); ok('어르신 화면에서 전송',await until(e,"S.done&&S.done.state==='ok'")); await shot(e,'easy_done')
         ok('병원에 도착',await until(c,"reportList().some(r=>r.name==='라마바')"))
         await e.click('[data-act=ezHomeDone]'); await c.evaluate(f"sendMsg('{pid2}','검진 안내입니다',true)")
-        ok('어르신 홈에 새 메시지 표시 (22초 안)',await until(e,"document.querySelector('#app').innerText.includes('새 메시지 1개')",22000))
+        ok('어르신 홈에 새 메시지 표시 (22초 안)',await until(e,"document.querySelector('#app').innerText.replace(/\\s+/g,' ').includes('새 메시지 1개')",22000))
         await e.evaluate("dcTab('msg')"); await e.wait_for_timeout(500); ok('메시지 알림을 누르면 메시지가 열림',await e.evaluate("!!document.querySelector('#bubs')&&document.querySelector('#bubs').innerText.includes('검진 안내')")); await layout(e,'어르신 메시지'); await shot(e,'easy_msg')
+        await e.evaluate("ACT.ezHome();ACT.ezStart()"); await e.wait_for_timeout(500); ok('두 번째부터 본인 확인 생략',await e.evaluate("ezQs()[0].k==='bleeding'&&!ezQs().some(q=>q.k==='day')"))
+        await e.evaluate("ezGo(ezQs().findIndex(q=>q.k==='sign_emergency'))"); await e.click('[data-act=ezYN][data-v="1"]'); await e.wait_for_timeout(500)
+        ok('응급이면 119 버튼이 화면 안에 보임',await e.evaluate("(()=>{const r=document.querySelector('a[href=\"tel:119\"]').getBoundingClientRect(),b=document.querySelector('.ezbar').getBoundingClientRect();return r.top>0&&r.bottom<=b.top})()")); await shot(e,'easy_119'); await e.click('[data-act=ezUndo]'); ok('잘못 눌렀어요로 되돌리기',await until(e,"!!document.querySelector('[data-act=ezYN]')"))
+        for w,h in ((320,640),(360,740),(412,915)):
+            await e.set_viewport_size({'width':w,'height':h})
+            for k in ('bleeding','pain','sign_infection','med','send'):
+                await e.evaluate("k=>{S.r.bleeding='stopped';S.r.swelling='better';S.r.pain=1;S.r.med='yes';ezGo(ezQs().findIndex(q=>q.k===k))}",k); await e.wait_for_timeout(750)
+                g=await e.evaluate("(()=>{window.scrollTo(0,9e9);const a=[...document.querySelectorAll('.ezans button,.ezsum button')].pop().getBoundingClientRect(),b=document.querySelector('.ezbar').getBoundingClientRect();window.scrollTo(0,0);return b.top-a.bottom})()"); 
+                if g<0 or (w,k)==(412,'send'): ok(f'어르신 {k} {w}px 답 버튼이 아래 줄에 가리지 않음',g>=0,g)
+            await layout(e,f'어르신 질문 {w}px')
+        await e.set_viewport_size({'width':360,'height':740}); await e.evaluate("ACT.ezHome()")
         # 8. 병원에서 정보 수정 → 열려 있는 환자 앱
         await c.evaluate(f"Store.patch('patients','{pid}',{{nextCheckup:'2027-06-30'}})"); await c.wait_for_timeout(300)
         await a.evaluate("window.__t=Date.now;Date.now=()=>__t()+120000;document.dispatchEvent(new Event('visibilitychange'))"); ok('앱으로 돌아오면 바뀐 검진일 반영',await until(a,"S.patient.nextCheckup==='2027-06-30'",6000))
