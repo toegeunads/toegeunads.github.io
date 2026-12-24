@@ -971,7 +971,7 @@ function guideHtml(g){
 }
 function guideSpeech(){
   const d=curDay(), g=GUIDE[dayGroup(d)];
-  let t=dayLabel(d)+'. '+g.t+'. '+g.items.map((it,i)=>(i+1)+'. '+it[0]+'. '+(it[1]==='__SUTURE__'?suture():it[1])).join(' ');
+  let t=dayLabel(d)+'. '+g.t+'. '+g.items.map((it,i)=>(i+1)+'. '+it[0]+'. '+(it[1]==='__SUTURE__'?'병원에서 알려 드린 날짜에 오세요.':it[1])).join(' ');
   if(noseCare()) t+=' '+GUIDE.nose.t+'. '+GUIDE.nose.items.map(it=>it[0]+'. ').join(' ');
   return t;
 }
@@ -1643,7 +1643,7 @@ function stepSpeech(){
   if(S.done) return S.done.state==='fail'?'아직 보내지 못했어요. 다시 보내기를 눌러 주세요.':(S.done.level==='urgent'?'병원에 바로 전화해 주세요.':'병원에 잘 전달되었어요.');
   if(S.mode==='direct'&&!S.setupDone){ const q=SETUP_Q[S.setup.q]; return q.t+' '+(q.s||'')+' '+q.o.map(o=>o[1]).join(', '); }
   if(S.step===1) return guideSpeech()+' 확인하셨으면 다음을 눌러 주세요.';
-  if(S.step===2) return '지금 상태를 골라 주세요. 피는 어떤가요? 붓기와 아픈 정도는 어떤가요? 지금 얼마나 아픈지 1에서 5 중에 골라 주세요.';
+  if(S.step===2) return '지금 상태를 골라 주세요. 피는 어떤가요? 붓기와 아픈 정도는 어떤가요? 지금 얼마나 아픈지 일에서 오 중에 골라 주세요.';
   if(S.step===3) return '해당하는 것이 있으면 예, 없으면 아니요를 눌러 주세요. '+signQs().map(q=>q[1]).join(' ');
   if(S.step===4) return '마지막 단계예요. 병원에서 받은 약을 드시고 있나요? 오늘 지킨 것을 눌러 주시고, 병원으로 보내기를 눌러 주세요.';
   return '';
@@ -1782,7 +1782,7 @@ const ACT = {
   setupSkip(){ S.setup.heard=[]; ACT.setupNext(); },
   setupNext(){ S.setupDone=true; S.step=1; S.setup.q=SETUP_Q.length-1; render(); window.scrollTo(0,0); speak(stepSpeech()); },
   pick(t){ const k=t.dataset.k; let v=t.dataset.v; if(k==='pain') v=Number(v); S.r[k]=v;
-    const label=k==='pain'?v+'점, '+PAIN[v]:(OPT[k].find(o=>o[0]===v)||[])[1]; render(); speak(label); },
+    const label=k==='pain'?v+' · '+PAIN[v]:(OPT[k].find(o=>o[0]===v)||[])[1]; render(); speak(label); },
   sign(t){ const k=t.dataset.k, v=t.dataset.v==='yes'; S.r.signs[k]=v; render();
     if(k==='emergency'&&v){ speak('지금 바로 119에 전화하세요. 앱에서 기다리지 마세요.',true); window.scrollTo(0,0); } else speak(v?'예':'아니요'); },
   rule(t){ const v=t.dataset.v; S.r.rules=S.r.rules.includes(v)?S.r.rules.filter(x=>x!==v):S.r.rules.concat(v); render(); speak(v); },
@@ -2206,7 +2206,7 @@ function logoutStart(){
   box.innerHTML='<div class="lo-count"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" class="t"/><circle cx="40" cy="40" r="34" class="p" pathLength="1"/></svg><b id="loN">7</b></div>'+
     '<p class="sub center" id="loMsg">7초 뒤에 로그아웃돼요. 멈추려면 취소를 누르세요.</p><div class="btns3"><button class="btn block rose" data-act="logoutNow">'+ic('lock')+'바로 로그아웃</button><button class="btn dark block" data-act="logoutCancel">'+ic('x')+'취소하기</button></div>';
   const ring=box.querySelector('.p'); requestAnimationFrame(()=>{ ring.style.transition='stroke-dashoffset 7s linear'; ring.style.strokeDashoffset='1'; });
-  speak('7초 뒤에 로그아웃돼요. 멈추려면 취소를 누르세요.',true);
+  speak('칠 초 뒤에 로그아웃돼요. 멈추려면 취소를 누르세요.',true);
   LO=setInterval(()=>{ n--; const e=$('#loN'); if(!e){ clearInterval(LO); LO=null; return; }
     e.textContent=String(Math.max(n,0)); if(navigator.vibrate) try{ navigator.vibrate(30); }catch(_){}
     if(n<=0){ clearInterval(LO); LO=null; doLogout(); } },1000);
@@ -2309,7 +2309,7 @@ function renderHome(){
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612241345';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612241420';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>
