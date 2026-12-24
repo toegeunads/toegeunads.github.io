@@ -8,6 +8,12 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
 
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
     <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
@@ -55,5 +61,10 @@
         <!-- 병원 답장 확인 (약 15분마다, 인터넷 연결 시) -->
         <service android:name=".MsgJob" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- 회복 기간 동안 병원 메시지를 바로 받기 -->
+        <service android:name=".LiveService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps a connection to receive messages from the dental clinic during recovery" />
+        </service>
     </application>
 </manifest>

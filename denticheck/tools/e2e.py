@@ -128,6 +128,7 @@ async def main():
         await c.click('[data-act=saveMemo]'); await c.click('[data-act=status][data-s=called]'); await c.wait_for_timeout(500)
         ok('처리 상태와 메모 저장',any(r.get('status')=='called' and r.get('clinicMemo')=='쓰는 중인 메모' for r in get(['denticheck','clinics',CODE,'reports']).values()))
         # 4. 메시지 왕복
+        await a.evaluate("ACT.restart();dcTab('home')"); await c.evaluate(f"sendMsg('{pid}','배너 확인용',true)"); ok('앱을 보는 중 새 메시지 배너',await until(a,"document.querySelector('#dcb').classList.contains('on')",22000)); await layout(a,'메시지 배너'); await shot(a,'patient_banner'); await a.click('#dcb'); await a.wait_for_timeout(400); ok('배너를 누르면 메시지가 열림',await a.evaluate("!!document.querySelector('#bubs')"))
         await a.evaluate("dcTab('msg')"); await a.fill('#msgText','밥 먹어도 되나요?'); await a.click('[data-act=msgSend]'); ok('환자 메시지 전송',await until(a,"document.querySelector('#bubs').innerText.includes('밥 먹어도')"))
         ok('병원에 안 읽은 메시지 표시 (13초 안)',await until(c,f"unreadOf('{pid}')===1",13500))
         await c.evaluate(f"ST.msgSel='{pid}';go('messages')"); await c.fill('#mtext','내일부터 드셔도 됩니다'); await c.click('[data-act=msgSend]')
