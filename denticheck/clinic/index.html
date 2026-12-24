@@ -372,6 +372,7 @@ body.booting .modal,body.booting .dlg{animation-play-state:paused!important}
 
 .joinbox{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px;align-items:center;margin-top:12px}.joinbox>div{min-width:0}.joinbox img{width:230px;height:230px;border:1px solid var(--line);image-rendering:pixelated}.joinbox ol{margin:0;padding-left:1.25em;font-size:15px;line-height:1.6}.joinbox li+li{margin-top:6px}
 .joinst{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:14px}.joinst .ok{display:flex;align-items:center;gap:6px;font-size:16px;color:#0B7A52}
+.staffh ol{margin:6px 0 0;padding-left:1.25em;font-size:14px;line-height:1.55}.staffh li+li{margin-top:4px}.staffh .g2{align-items:start}
 .joinmore{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.joinmore summary{cursor:pointer;font-weight:700;color:var(--ink2)}
 </style>
 </head>
@@ -1079,11 +1080,16 @@ function joinLink(p){return patientLink(p)+'&j=1';}
 function startLink(c){const u=new URL('../start/',location.href);return u.href.split('?')[0]+(c&&c.code?'?c='+encodeURIComponent(c.code):'');}
 function qrImg(text,ecl){const cv=document.createElement('canvas');QR.draw(cv,text,8,{border:4,ecl:ecl||'M'});return cv.toDataURL('image/png');}
 function joinTxt(p){return p.joinedAt?'<b class="ok">'+ic('check')+'휴대폰 등록 완료</b><span class="muted small">'+esc(fmtFull(p.joinedAt))+(p.joinedVia==='app'?' (앱)':' (웹)')+'</span>':'<span class="muted">아직 등록 전입니다. 환자가 QR을 찍고 이름을 확인하면 여기에 표시됩니다.</span>';}
+/* 직원이 환자 휴대폰을 받아 대신 등록할 때 보는 순서. 어르신 화면 환자는 펼쳐서 보여 준다 */
+function staffHelp(p){
+  return '<details class="joinmore staffh"'+(p.easy?' open':'')+'><summary>직원이 도와드리는 순서</summary><p class="small">환자분께 휴대폰을 잠시 받아도 되는지 여쭤본 뒤 진행해 주세요.'+(p.easy?' 이 환자는 큰 글씨 화면으로 바로 열립니다.':'')+'</p><div class="grid g2"><div><b>안드로이드 (갤럭시 등)</b><ol><li>카메라로 QR을 비추고 주소를 누릅니다.</li><li>이름을 확인하고 <b>네, 맞아요</b>를 누릅니다.</li><li><b>앱 설치하기</b>를 누르고 받은 파일을 엽니다. "출처를 알 수 없는 앱"이 나오면 <b>이 출처 허용</b>을 켭니다.</li><li>설치가 끝나면 원래 화면으로 돌아와 <b>설치했어요, 앱 열기</b>를 누릅니다.</li><li><b>시작하기</b>를 누르고 알림은 <b>허용</b>합니다.</li></ol></div><div><b>아이폰</b><ol><li>카메라로 QR을 비추고 주소를 누릅니다.</li><li>이름을 확인하고 <b>네, 맞아요</b>를 누릅니다.</li><li><b>공유</b> 버튼을 누르고 <b>홈 화면에 추가</b>를 누릅니다.</li></ol><p class="small" style="margin-top:12px">카메라가 QR을 못 읽으면 덴티체크 앱의 <b>병원 QR 찍기</b>를 쓰거나, 안내문을 문자로 보내 링크를 눌러 드리세요.</p></div></div></details>';
+}
 function openLinkModal(pid){
   const p=ST.patients[pid];if(!p)return;
   openModal('<h2>'+esc(p.name)+' 님 등록 QR</h2><p class="muted">환자 휴대폰의 기본 카메라로 비추면 바로 등록됩니다. 번호를 입력할 필요가 없습니다.</p>'+
     '<div class="joinbox"><img src="'+qrImg(joinLink(p))+'" alt="환자 등록 QR"><div><ol><li>환자 휴대폰에서 <b>카메라</b>를 켜고 QR을 비춥니다.</li><li>화면에 뜨는 <b>주소</b>를 누릅니다.</li><li>이름을 확인하고 <b>네, 맞아요</b>를 누릅니다.</li></ol><div class="joinst" id="joinSt" data-pid="'+esc(pid)+'">'+joinTxt(p)+'</div></div></div>'+
     '<div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn dark" data-act="printJoin" data-pid="'+esc(pid)+'">'+ic('printer')+'QR 안내지 인쇄</button><button class="btn" data-act="copyGuide">'+ic('copy')+'문자용 안내문 복사</button><button class="btn" data-act="copyLink" data-pid="'+esc(pid)+'">'+ic('link')+'링크만 복사</button><span class="sp"></span><button class="btn" data-act="closeModal">닫기</button></div>'+
+    staffHelp(p)+
     '<details class="joinmore"><summary>안내문 내용과 고유번호 보기</summary><p class="small" style="word-break:break-all">병원코드 <b>'+esc(CFG.code)+'</b>, 고유번호 <b>'+esc(p.pid)+'</b></p><textarea class="input" id="guideTxt" style="min-height:200px">'+esc(guideText(p))+'</textarea></details>');
   joinPoll();
 }
@@ -1621,7 +1627,7 @@ $('#dlg').addEventListener('input',e=>{if(e.target.classList.contains('code-in')
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612241530';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612241615';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>
