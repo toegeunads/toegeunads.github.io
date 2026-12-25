@@ -1,0 +1,63 @@
+restarting adbd as root
+Performing Streamed Install
+Success
+80
+Starting: Intent { act=android.intent.action.VIEW dat=http://localhost/... cmp=app.denticheck.patient/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.denticheck.patient/.MainActivity
+TotalTime: 1990
+WaitTime: 1995
+Complete
+통과 실시간 연결 서비스
+통과 앱 밖에서 메시지 알림 214ms
+통과 두 번째 메시지 95ms
+누름 ^답장|답장
+누름 답장
+통과 알림에서 답장
+통과 답장하면 읽음 처리
+통과 약 알림 43ms
+누름 30분 뒤
+통과 30분 뒤 다시
+Now forced in to deep idle mode
+통과 절전 상태에서 메시지 알림 41ms
+Light state: OVERRIDE, deep state: IDLE
+통과 앱을 밀어서 닫은 뒤 메시지 알림 62ms
+누름 목록에서 지운
+text="앱을 목록에서 지운 뒤 온 메시지"
+통과 열면 알림이 사라짐
+Starting: Intent { cmp=app.denticheck.patient/.MainActivity }
+Status: ok
+LaunchState: WARM
+Activity: app.denticheck.patient/.MainActivity
+TotalTime: 1170
+WaitTime: 1206
+Complete
+Success
+Starting: Intent { cmp=app.denticheck.patient/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.denticheck.patient/.MainActivity
+TotalTime: 911
+WaitTime: 914
+Complete
+Starting: Intent { act=android.intent.action.VIEW dat=http://localhost/... cmp=app.denticheck.patient/.MainActivity }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: app.denticheck.patient/.MainActivity
+TotalTime: 0
+WaitTime: 5
+Complete
+누름 While using|앱 사용 중|앱을 사용
+통과 앱에서 카메라 켜짐
+Starting: Intent { act=android.intent.action.VIEW dat=http://localhost/... cmp=app.denticheck.patient/.MainActivity }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: app.denticheck.patient/.MainActivity
+TotalTime: 0
+WaitTime: 3
+Complete
+통과 QR 링크로 앱에 등록
+통과 앱 오류 없음

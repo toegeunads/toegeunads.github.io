@@ -1,0 +1,18 @@
+stream open
+PUT testpatient00000001/c0 {"id": "c0", "from": "clinic", "text": "앱을 보는 중에 온 메시지입니다", "type": "text", "at": "2026-12-25T14:07:21.000Z"}
+PUT testpatient00000001/c1 {"id": "c1", "from": "clinic", "text": "안녕하세요, 예시치과입니다. 오늘 붓기는 좀 어떠세요?", "type": "text", "at": "2026-12-25T14:07:27.000Z"}
+PUT testpatient00000001/c2 {"id": "c2", "from": "clinic", "text": "내일부터는 부드러운 밥을 드셔도 괜찮습니다.", "type": "text", "at": "2026-12-25T14:07:31.000Z"}
+PUT testpatient00000001/mmy32eyqm91a162 {"id": "mmy32eyqm91a162", "from": "patient", "text": "아_소무ㅏㄴ", "at": "2026-12-25T14:07:45.503Z", "type": "text"}
+PUT testpatient00000001/c0/readAt "2026-12-25T14:07:45.506Z"
+PUT testpatient00000001/c1/readAt "2026-12-25T14:07:45.516Z"
+PUT testpatient00000001/c2/readAt "2026-12-25T14:07:45.520Z"
+PUT testpatient00000001/c3 {"id": "c3", "from": "clinic", "text": "절전 중에 보낸 메시지입니다", "type": "text", "at": "2026-12-25T14:08:07.000Z"}
+PUT testpatient00000001/c4 {"id": "c4", "from": "clinic", "text": "앱을 목록에서 지운 뒤 온 메시지", "type": "text", "at": "2026-12-25T14:08:19.000Z"}
+PUT testpatient00000001/c0/readAt "2026-12-25T14:08:23.657Z"
+PUT testpatient00000001/c3/readAt "2026-12-25T14:08:24.722Z"
+PUT testpatient00000001/c4/readAt "2026-12-25T14:08:24.722Z"
+stream open
+stream closed
+stream closed
+PUT testpatient00000001/_joinApp {"id": "_joinApp", "day": 2, "at": "2026-12-25T14:09:39.603Z", "via": "app"}
+stream open
