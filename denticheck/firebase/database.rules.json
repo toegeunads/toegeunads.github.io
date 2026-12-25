@@ -182,6 +182,9 @@
                 "pain": {
                   ".validate": "newData.isNumber()"
                 },
+                "level": {
+                  ".validate": "newData.isString() && newData.val().length <= 20"
+                },
                 "$other": {
                   ".validate": false
                 }

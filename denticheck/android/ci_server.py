@@ -1,5 +1,5 @@
 """앱 알림 시험용 가짜 서버(에뮬레이터 전용): 앱 화면 파일 + 메시지 저장소 + 실시간 스트림. 실제 서버에는 접속하지 않음"""
-import http.server,json,os,threading,time
+import http.server,json,os,sys,threading,time
 from urllib.parse import urlparse,unquote
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..')); PID='testpatient00000001'
 day=time.strftime('%Y-%m-%d',time.localtime(time.time()-2*86400))
@@ -35,6 +35,7 @@ class H(http.server.SimpleHTTPRequestHandler):
             return s.out(json.dumps(node(p)).encode())
         if u.endswith('/patient/') or u.endswith('/patient/index.html'):
             h=open(ROOT+'/denticheck/patient/index.html',encoding='utf-8').read().replace('https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app','http://localhost').replace('<head>','<head><script>if(!localStorage.x){localStorage.x=1;localStorage.setItem("denticheck.patient.consent",JSON.stringify({agreed:true,v:2,at:"2026-12-01T00:00:00Z"}));localStorage.setItem("denticheck.patient.easy","false")}</script>',1)
+            sys.path.insert(0,ROOT+'/denticheck/tools'); import csp; h=csp.apply(h,db='http://localhost',auth=False)
             return s.out(h.encode(),'text/html; charset=utf-8')
         super().do_GET()
     def do_PUT(s):

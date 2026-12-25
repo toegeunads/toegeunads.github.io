@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xN3R3lcHp30mTuHWtgvf7W0ES5S9dY1ZqaJw5OnYoUw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>임플란트 수술 후 주의사항, 날짜별 회복 가이드 | 덴티체크</title>
 <meta name="description" content="임플란트 수술한 날부터 일주일 뒤까지 찜질, 식사, 실밥, 병원에 전화해야 할 때를 날짜별로 정리했습니다. A4 한 장으로 인쇄할 수 있습니다.">
@@ -18,7 +19,7 @@
 <header class="nav"><div class="wrap"><a class="brand" href="../"><img src="../../patient/img/logo-mark.png" alt="">덴티체크</a><nav aria-label="사이트 메뉴"><a href="../">소개</a><a href="../guide/" aria-current="page">회복 가이드</a><a href="../clinics/">병원용 안내</a><a href="../faq/">자주 묻는 질문</a></nav><a class="btn pri" href="../../patient/">환자 앱 열기</a></div></header>
 <nav class="tabs" aria-label="사이트 메뉴"><a href="../">소개</a><a href="../guide/" aria-current="page">회복 가이드</a><a href="../clinics/">병원용 안내</a><a href="../faq/">자주 묻는 질문</a></nav>
 <main>
-<section class="head"><svg viewBox="0 0 1440 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-120 420C480 420 700 120 1560 30" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="120" stroke-linecap="round"/></svg><div class="wrap"><h1>임플란트 수술 뒤,<br>오늘은 무엇을 지킬까요</h1><p>수술한 날부터 일주일 뒤까지 날짜별로 지킬 것을 모았습니다. 담당 병원에서 들은 안내가 이 글과 다르면 병원 안내를 따라 주세요.</p><div class="cta"><button class="btn wht" type="button" onclick="print()">한 장으로 인쇄하기</button><a class="btn gls" href="../../patient/">앱에서 매일 확인하기</a></div></div></section>
+<section class="head"><svg viewBox="0 0 1440 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-120 420C480 420 700 120 1560 30" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="120" stroke-linecap="round"/></svg><div class="wrap"><h1>임플란트 수술 뒤,<br>오늘은 무엇을 지킬까요</h1><p>수술한 날부터 일주일 뒤까지 날짜별로 지킬 것을 모았습니다. 담당 병원에서 들은 안내가 이 글과 다르면 병원 안내를 따라 주세요.</p><div class="cta"><button class="btn wht" type="button" id="pr">한 장으로 인쇄하기</button><a class="btn gls" href="../../patient/">앱에서 매일 확인하기</a></div></div></section>
 <section class="part guide" style="padding-top:0"><div class="wrap">
 <div class="sheet-h"><b>임플란트 수술 뒤 회복 안내</b><span>병원 전화 ____________________</span></div>
 <p class="sheet-n">담당 병원 안내가 이 글과 다르면 병원 안내를 따라 주세요.</p>
@@ -31,5 +32,6 @@
 </main>
 <footer><div class="wrap"><p><b>당신의 미소의 영원한 동반자, 덴티체크</b>덴티체크는 진단이나 처방을 하지 않습니다.</p><nav aria-label="바로가기"><a href="../../download/">앱 내려받기</a><a href="../../clinic/">병원 관리 OS</a><a href="https://pf.kakao.com/_QILDX/chat" target="_blank" rel="noopener">병원 도입 문의</a></nav></div></footer>
 
+<script>document.getElementById('pr').addEventListener('click',function(){print()})</script>
 </body>
 </html>

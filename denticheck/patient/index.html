@@ -2,7 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p+ObhJdvw/HADX3RlITFoMcPL0JmOUXGvO1Im9rgAAk=' 'sha256-cYK7qs17y87rO+uWOuNcCi8cB8/klV60f3wYwZrScXQ=' 'sha256-rSdKQYT1z3nhNYm0PVcf+hIpvktSh0slv/mOha/Esrk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<script>if(top!==self){document.documentElement.style.display='none';try{top.location=self.location.href}catch(e){}}</script>
 <meta name="theme-color" content="#3170FA">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1079,6 +1082,16 @@ function linkFromUrl(){
   const p=new URLSearchParams(location.search);
   return {c:(p.get('c')||'').trim().toUpperCase(), pid:(p.get('pid')||'').trim(), db:SERVER};
 }
+/* 병원이 QR을 새로 발급해 이 연결을 끊었을 때: 이 휴대폰에 남은 환자 정보를 지운다 */
+function revoked(){
+  const pid=S.pid; Object.keys(localStorage).filter(k=>k.includes(pid)).forEach(k=>localStorage.removeItem(k));
+  ['denticheck.patient.link','denticheck.patient.pending','denticheck.patient.lastSent'].forEach(k=>localStorage.removeItem(k));
+  if(window.DentiApp) try{ DentiApp.setReminders('[]'); DentiApp.setIdentity('','',''); }catch(e){}
+  try{ history.replaceState(null,'',location.pathname); }catch(e){}
+  Object.assign(S,{mode:'direct',pid:'',patient:null,msgs:[],hist:[],loading:false,loadError:'',tab:'home',ezView:'home'}); J=null; joinShow(); render();
+  openSheet2('이 연결은 더 이상 쓸 수 없어요','병원에서 QR을 새로 발급했어요. 병원에서 받은 새 QR을 찍어 주세요.');
+}
+function openSheet2(t,x){ $('#overlay').innerHTML='<div class="sheet" role="dialog" aria-modal="true"><h1>'+esc(t)+'</h1><p class="sub" style="margin:10px 0 18px;font-size:1.05rem">'+esc(x)+'</p><button class="btn dark block scanbtn" data-act="scanOpen">'+ic('scan')+'<span>새 QR 찍기</span></button><button class="btn block" style="margin-top:10px" data-act="closeOverlay">닫기</button></div>'; $('#overlay').classList.add('on'); }
 async function loadLinked(){
   S.loading=true; S.loadError=''; render();
   const base=S.db?S.db+'/denticheck/clinics/'+encodeURIComponent(S.code):'';
@@ -1089,6 +1102,7 @@ async function loadLinked(){
       const [pr,cr]=await Promise.all([fetchT(base+'/patients/'+encodeURIComponent(S.pid)+'.json'),fetchT(base+'/config.json')]);
       if(pr.ok) patient=await pr.json();
       if(cr.ok) clinic=await cr.json();
+      if(patient&&patient.revoked){ revoked(); return; }
       if(patient) fromNet=true;
     }else{
       const map=LS.get('denticheck.'+S.code+'.patients',{})||{};
@@ -2503,7 +2517,7 @@ Object.assign(ACT,{
   const L=linkFromUrl();
   const _j=new URLSearchParams(location.search).get('j'), _saved=LS.get('denticheck.patient.link',null);
   if(_j&&CODE_RE.test(L.c)&&L.pid.length>=16){ if(_j==='1'&&_saved&&_saved.pid===L.pid&&!IN_APP&&!IS_AND){ try{ history.replaceState(null,'',location.pathname); }catch(e){} S.mode='linked'; S.code=L.c; S.pid=L.pid; } else joinFrom(L.c,L.pid,_j==='2'||!!(_saved&&_saved.pid===L.pid)); }
-  else if(L.c&&L.pid){ S.mode='linked'; S.code=L.c; S.pid=L.pid; LS.set('denticheck.patient.link',{c:L.c,pid:L.pid}); }
+  else if(L.c&&L.pid){ S.mode='linked'; S.code=L.c; S.pid=L.pid; if(LS.set('denticheck.patient.link',{c:L.c,pid:L.pid})&&!IS_IOS&&new URLSearchParams(location.search).get('pid')) try{ history.replaceState(null,'',location.pathname); }catch(e){} } /* 고유번호가 주소창과 방문 기록에 남지 않게 */
   else if(L.c){ S.mode='direct'; S.code=L.c; }
   else{ const sv=LS.get('denticheck.patient.link',null); if(sv&&sv.c&&sv.pid&&CODE_RE.test(sv.c)){ S.mode='linked'; S.code=sv.c; S.pid=sv.pid; } }
   const tq=new URLSearchParams(location.search).get('tab'); if(['home','recover','log','msg','card','clinic','settings'].includes(tq)){ S.tab=tq; if(!['home','recover'].includes(tq)) S.ezView='tab'; }
@@ -2527,7 +2541,7 @@ Object.assign(ACT,{
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612241810';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612252330';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>

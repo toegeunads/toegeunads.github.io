@@ -2,7 +2,7 @@
 실제 서버(Firebase)에는 접속하지 않고, 보안 규칙을 흉내 낸 가짜 서버를 메모리에 둔다.
 실행: python denticheck/tools/e2e.py [스크린샷 폴더]   (필요: pip install playwright, playwright install chromium)
 """
-import asyncio,json,os,re,sys,threading,functools,http.server
+import asyncio,base64,json,os,re,sys,threading,functools,http.server
 from urllib.parse import urlparse,unquote,parse_qs
 from playwright.async_api import async_playwright
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'))
@@ -30,24 +30,33 @@ def prune(v):
     return v
 def allowed(m,p,new,clinic):
     """database.rules.json 과 같은 판단"""
-    if clinic: return p[:1]==['denticheck']
+    if clinic:
+        if p[:2]==['denticheck','owners']:
+            d=get(p) or {}; new=new or {}
+            return m=='PUT' and (not d or d.get('uid')==new.get('uid') or ('uid' not in d and d.get('reset') and d['reset']==new.get('key')))
+        return p[:1]==['denticheck'] and (get(['denticheck','owners',CODE]) or {'uid':clinic}).get('uid')==clinic
     c=p[:3]; r=p[3:]
     if p[:2]!=['denticheck','clinics'] or not r: return False
     if m=='GET': return r==['config'] or (r[0] in('patients',) and len(r)==2) or (r[0] in('messages','history') and len(r)>=2 and len(r[1])>=16)
     if m!='PUT' or get(p) is not None or new is None: return False
-    has=lambda pid:get(c+['patients',pid]) is not None
-    if r[0]=='reports' and len(r)==2: return all(k in new for k in('id','code','createdAt')) and new['id']==r[1] and new['code']==p[2]
+    has=lambda pid:get(c+['patients',pid]) is not None and not get(c+['patients',pid]).get('revoked')
+    if r[0]=='reports' and len(r)==2: return all(k in new for k in('id','code','createdAt')) and new['id']==r[1] and new['code']==p[2] and (not new.get('pid') or has(new['pid']))
     if r[0]=='messages' and len(r)==3: return new.get('from')=='patient' and has(r[1]) and new.get('id')==r[2] and 0<len(new.get('text',''))<=1000 and set(new)<={'id','from','text','at','type','want','handled','readAt'}
     if r[0]=='messages' and len(r)==4 and r[3]=='readAt': return (get(p[:-1]) or {}).get('from')=='clinic'
     if r[0]=='history' and len(r)==3: return has(r[1]) and all(k in new for k in('id','day','at'))
     return False
+def tok(uid): return 'h.'+base64.urlsafe_b64encode(json.dumps({'user_id':uid}).encode()).decode().rstrip('=')+'.s'
+def jwt_uid(qs):
+    if 'auth' not in qs: return None
+    b=qs['auth'][0].split('.')[1]; return json.loads(base64.urlsafe_b64decode(b+'='*(-len(b)%4)))['user_id']
+USERS={MAIL:('u1','test-only')} # 가짜 로그인 서버
 async def db_route(who,route):
     q=route.request; u=urlparse(q.url); m=q.method
     if OFF.get(who): return await route.abort()
     await asyncio.sleep(.04)
     p=[unquote(x) for x in u.path[:-5].strip('/').split('/')]; qs=parse_qs(u.query)
     body=prune(json.loads(q.post_data)) if q.post_data else None
-    if not allowed(m,p,body,'auth' in qs):
+    if not allowed(m,p,body,jwt_uid(qs)):
         DENIED.append((who,m,'/'.join(p[2:]))); return await route.fulfill(status=401,json={'error':'Permission denied'})
     if m=='GET':
         v=get(p)
@@ -59,17 +68,27 @@ async def db_route(who,route):
     elif m=='DELETE': put(p,None)
     await route.fulfill(content_type='application/json',body=json.dumps(body))
 async def auth_route(route):
-    await route.fulfill(json={'email':MAIL,'idToken':'t','refreshToken':'r','expiresIn':'3600','id_token':'t','refresh_token':'r','expires_in':'3600'})
+    q=route.request; u=q.url; d=json.loads(q.post_data) if q.post_data and q.post_data[0]=='{' else {}; m=d.get('email'); bad=lambda t:route.fulfill(status=400,json={'error':{'message':t}})
+    if 'signInWithPassword' in u:
+        if m not in USERS or USERS[m][1]!=d['password']: return await bad('INVALID_LOGIN_CREDENTIALS')
+    elif 'signUp' in u:
+        if m in USERS: return await bad('EMAIL_EXISTS')
+        USERS[m]=('u'+str(len(DENIED)+len(USERS)+7),d['password'])
+    t=tok(USERS.get(m or MAIL,USERS.get(MAIL,('gone',)))[0]); await route.fulfill(json={'email':MAIL,'idToken':t,'refreshToken':'r','expiresIn':'3600','id_token':t,'refresh_token':'r','expires_in':'3600'})
 ERR=[]
 async def page(b,who,w,h,**kw):
     c=await b.new_context(viewport={'width':w,'height':h},service_workers='block',locale='ko-KR',timezone_id='Asia/Seoul',**kw)
     await c.route('**/*firebasedatabase.app/**',functools.partial(db_route,who)); await c.route('**/*googleapis.com/**',auth_route)
-    p=await c.new_page(); p.on('pageerror',lambda e:ERR.append(who+': '+str(e))); p.on('requestfailed',lambda r:None)
+    p=await c.new_page(); p.on('console',lambda m:ERR.append(who+' CSP: '+m.text[:200]) if 'Content Security' in m.text else None); p.on('pageerror',lambda e:ERR.append(who+': '+str(e))); p.on('requestfailed',lambda r:None)
     p.on('response',lambda r:ERR.append(f'{who}: {r.status} {r.url}') if r.status>=400 and 'firebasedatabase' not in r.url else None)
     return p
 async def until(p,js,ms=9000):
-    try: await p.wait_for_function(js,timeout=ms); return True
-    except Exception: return False
+    for _ in range(int(ms/100)): # wait_for_function 은 eval 을 써서 CSP에 막힘
+        try:
+            if await p.evaluate(js): return True
+        except Exception: pass
+        await asyncio.sleep(.1)
+    return False
 N=[0]
 async def shot(p,name):
     N[0]+=1
@@ -209,6 +228,31 @@ async def main():
         await c.click('[data-act=closeModal]'); ok('환자 명단에 휴대폰 등록됨',await until(c,"document.querySelector('#track').innerText.includes('휴대폰 등록됨')")); await c.evaluate("window.print=()=>{window._pr=1}"); await c.click('[data-act=printLeaflet]'); ok('리플렛 인쇄',await until(c,"window._pr===1&&document.querySelectorAll('.leaf').length===2"))
         src=await c.evaluate("document.querySelector('.lp .q').src"); ok('리플렛 QR 주소',await n.evaluate("async s=>{const i=new Image();i.src=s;await i.decode();return qrRead(i,i.width,i.height)}",src)==base+'start/?c='+CODE)
         await m.goto(base+'start/?c='+CODE); ok('안내 페이지에 병원 이름',await until(m,"document.querySelector('#cn').textContent==='점검용 예시치과'")); await m.wait_for_timeout(300); await layout(m,'안내 페이지'); await shot(m,'start')
+        # 11. 보안
+        ok('병원 계정이 주인으로 등록됨',(get(['denticheck','owners',CODE]) or {}).get('uid')=='u1')
+        await c.evaluate("window._x=0"); evil='"><img src=x onerror="window._x=1"><script>window._x=1</script>'
+        put(['denticheck','clinics',CODE,'reports','r"><img src=x onerror=window._x=1>'],{'id':'r"><img src=x onerror=window._x=1>','code':CODE,'pid':pid2,'name':evil,'phone':evil,'site':evil,'procedure':evil,'jaw':evil,'day':evil,'bleeding':evil,'swelling':evil,'pain':evil,'med':evil,'memo':evil,'signs':{'numb':True,evil:True},'rules':[evil],'heard':[evil],'photo':'x" onerror="window._x=1','status':'new','createdAt':evil,'patientLevel':evil,'source':evil})
+        put(['denticheck','clinics',CODE,'messages',pid2,'evil'],{'id':'evil','from':'patient','text':evil,'at':evil,'type':'booking','want':evil})
+        for pg in ('monitor','messages','register','cards','care','stats','settings'):
+            await c.evaluate(f"sync(true).then(()=>go('{pg}'))"); await c.wait_for_timeout(500)
+            await c.evaluate("(()=>{const r=Object.values(ST.reports).find(x=>String(x.name).includes('onerror'));if(r&&ST.page==='monitor'){ST.sel=r.id;renderList();renderInsp();}const m=document.querySelector('[data-act=msgSel],[data-act=openMsg]');if(m)m.click()})()"); await c.wait_for_timeout(400)
+        ok('나쁜 코드를 넣은 기록과 메시지가 실행되지 않음',await c.evaluate("window._x===0&&!document.querySelector('img[onerror],[onerror]')")); ERR[:]=[e for e in ERR if '/clinic/x' not in e]
+        await c.evaluate("(()=>{const s=document.createElement('script');s.textContent='window._x=2';document.body.appendChild(s);const d=document.createElement('div');d.innerHTML='<img src=\"data:,\" onerror=\"window._x=3\">';document.body.appendChild(d);setTimeout(()=>{s.remove();d.remove()},200)})()"); await c.wait_for_timeout(400); ok('혹시 끼어든 코드도 브라우저가 막음',await c.evaluate("window._x===0")); ERR[:]=[e for e in ERR if 'CSP' not in e]
+        k=['denticheck','clinics',CODE]; get(k+['reports']).pop('r"><img src=x onerror=window._x=1>'); get(k+['messages',pid2]).pop('evil'); await c.evaluate("sync(true)")
+        # 화면 잠금
+        await c.evaluate("go('monitor')"); await c.click('[data-act=lock]'); await c.wait_for_timeout(300); await shot(c,'clinic_lock'); ok('잠그면 환자 이름이 안 보임','라마바' not in await c.inner_text('body') and await c.is_visible('#lockPw')); await c.reload(); await c.wait_for_timeout(2600); ok('새로고침해도 잠겨 있음',await c.is_visible('#lockPw') and not await c.is_visible('.shell'))
+        await c.fill('#lockPw','wrong'); await c.keyboard.press('Enter'); ok('틀린 비밀번호로는 안 풀림',await until(c,"document.querySelector('#lockMsg').innerText.includes('맞지 않습니다')")); await c.fill('#lockPw','test-only'); await c.keyboard.press('Enter'); ok('맞는 비밀번호로 풀림',await until(c,"!document.body.classList.contains('locked')&&ST.conn==='ok'"))
+        await c.evaluate("LS.set('denticheck.idle',5);_act=Date.now()-6*60000"); await c.wait_for_timeout(5600); ok('자리를 비우면 저절로 잠김',await c.is_visible('#lockPw')); await c.fill('#lockPw','test-only'); await c.keyboard.press('Enter'); await until(c,"!document.body.classList.contains('locked')")
+        # QR 새로 발급
+        nm=len(get(k+['messages',pid2]) or {}); await c.evaluate(f"go('register');openLinkModal('{pid2}')"); await c.evaluate("document.querySelectorAll('.joinmore').forEach(d=>d.open=true)"); await layout(c,'QR 창 (모두 펼침)'); await c.click('[data-act=rekey]'); await c.click('[data-act=rekey]'); ok('QR 새로 발급',await until(c,f"!ST.patients['{pid2}']&&Object.values(ST.patients).some(p=>p.name==='라마바')"))
+        np=await c.evaluate("Object.values(ST.patients).find(p=>p.name==='라마바').pid"); ok('메시지와 기록은 새 번호로 이어짐',len(get(k+['messages',np]) or {})==nm and not get(k+['messages',pid2]) and get(k+['patients',pid2])=={'pid':pid2,'revoked':True} and not any(r.get('pid')==pid2 for r in get(k+['reports']).values())); await shot(c,'clinic_rekey'); await c.click('[data-act=closeModal]')
+        await n.reload(); ok('예전 QR로 연결한 휴대폰은 끊기고 정보가 지워짐',await until(n,"S.mode==='direct'&&document.querySelector('#overlay').innerText.includes('더 이상 쓸 수 없어요')&&!Object.values(localStorage).some(v=>v.includes('라마바'))")); await layout(n,'연결 끊김 안내'); await shot(n,'revoked')
+        # 비밀번호 초기화
+        for w,m in (('short1','10자'),('onlyletters','영문과 숫자'),('a1234xxkkpp9','병원코드'),('qwer98zmkpl','쉬운')): ok('약한 비밀번호 거절: '+m,await c.evaluate("([w])=>pwWeak(w,'A1234')",[w])!='' )
+        USERS.pop(MAIL); put(['denticheck','owners',CODE],{'reset':'K7PM-3XQT-9WRD','exp':9e12}); t=await page(b,'clinic',1366,768); await t.goto(base+'clinic/'); await t.wait_for_timeout(2600); await t.evaluate("setupTab('reset')"); await t.wait_for_timeout(300); await shot(t,'clinic_reset')
+        await t.fill('#rCode',CODE); await t.fill('#rKey','AAAA-BBBB-CCCC'); await t.fill('#rPw','kiwi7river9x'); await t.fill('#rPw2','kiwi7river9x'); await t.click('[data-act=resetGo]'); ok('초기화 번호가 틀리면 자료를 못 봄',await until(t,"document.querySelector('#toast').innerText.includes('초기화 번호가 맞지')") and await t.evaluate("!CFG&&!Object.keys(ST.patients).length"))
+        await t.fill('#rKey','K7PM-3XQT-9WRD'); await t.click('[data-act=resetGo]'); ok('맞는 번호로 이어서 사용',await until(t,"ST.conn==='ok'&&Object.values(ST.patients).some(p=>p.name==='라마바')")); await t.close(); USERS[MAIL]=(get(['denticheck','owners',CODE])['uid'],'test-only')
+        await c.evaluate("LS.set('denticheck.lock',false)"); await c.reload(); await c.wait_for_timeout(2500); ERR[:]=[e for e in ERR if '400 ' not in e]; DENIED.clear()
         # 9. 나머지 화면 배치
         for t in ['home','recover','log','card','clinic','settings']:
             await a.evaluate("t=>{S.done=null;S.tab=t;render()}",t); await a.wait_for_timeout(500); await layout(a,'환자 '+t)

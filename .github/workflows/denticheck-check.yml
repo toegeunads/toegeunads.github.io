@@ -21,6 +21,8 @@ jobs:
           curl -fsS --retry 3 --retry-delay 10 "https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app/denticheck/clinics/A1234/config.json" > /dev/null && echo "서버 응답 정상"
           code=$(curl -s -o /dev/null -w "%{http_code}" "https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app/denticheck/clinics.json?shallow=true")
           test "$code" = 401 && echo "로그인 없이 병원 목록을 볼 수 없음 (정상)"
+      - name: 화면 보안 규칙(CSP)이 최신인지
+        run: python3 denticheck/tools/csp.py --check
       - name: 환자 앱과 병원 화면 송수신
         run: |
           sudo apt-get install -y fonts-noto-cjk > /dev/null
