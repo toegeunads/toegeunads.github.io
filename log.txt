@@ -1,0 +1,8 @@
+Timestamp                       Thread     Type        Activity             PID    TTL  
+2026-12-25 13:58:31.429562+0000 0xc7ad     Fault       0x4999e              15957  14   DentiCheck: (WebKit) [com.apple.WebKit:Process] WebContent process (0x1130c40c0) took 1.338996 seconds to launch
+2026-12-25 13:58:31.570002+0000 0xc7ad     Fault       0x4999f              15957  14   DentiCheck: (WebKit) [com.apple.WebKit:Process] GPU process (0x11310c1e0) took 1.425606 seconds to launch
+2026-12-25 13:58:31.732290+0000 0xc7ad     Fault       0x49ab1              15957  14   DentiCheck: (WebKit) [com.apple.WebKit:Process] Networking process (0x113134100) took 1.554160 seconds to launch
+2026-12-25 14:00:30.295584+0000 0xe7aa     Fault       0x4ed4e              18888  14   DentiCheck: (WebKit) [com.apple.WebKit:Process] WebContent process (0x1130b40c0) took 1.457937 seconds to launch
+2026-12-25 14:00:30.463459+0000 0xe7aa     Fault       0x4ed4f              18888  14   DentiCheck: (WebKit) [com.apple.WebKit:Process] GPU process (0x1131081e0) took 1.538195 seconds to launch
+2026-12-25 14:00:30.769115+0000 0xe7aa     Fault       0x4edb1              18888  14   DentiCheck: (WebKit) [com.apple.WebKit:Process] Networking process (0x113140100) took 1.762437 seconds to launch
+2026-12-25 14:02:01.392779+0000 0x10a6b    Fault       0x5409d              22323  14   DentiCheck: (WebKit) [com.apple.WebKit:Process] Networking process (0x10f134100) took 1.171955 seconds to launch

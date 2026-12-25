@@ -1,0 +1,22 @@
+통과 실제 기기용 빌드
+	 Executed 2 tests, with 1 failure (0 unexpected) in 227.675 (227.677) seconds
+	 Executed 2 tests, with 1 failure (0 unexpected) in 227.675 (227.678) seconds
+	 Executed 2 tests, with 1 failure (0 unexpected) in 227.675 (227.680) seconds
+/Users/runner/work/toegeunads.github.io/toegeunads.github.io/denticheck/ios/UITests/UITests.swift:87: error: -[UITests.UITests testAll] : Failed to tap Button (First Match): No matches found for first query match sequence: `Descendants matching type Button` -> `Elements matching predicate 'label CONTAINS "설정"'`, given input App element pid: 18888
+통과 사진첩에 저장
+통과 알림에서 답장
+통과 등록 완료 화면
+통과 등록 확인 화면
+통과 병원에 등록 표시
+통과 실제 사이트 열기
+통과 앱 첫 화면
+통과 약 시간 알림
+통과 환자 이름이 보임
+통과 알림을 누르면 메시지가 열림
+통과 앱 밖에서 메시지 알림
+통과 음성을 누르면 멈추기로 바뀜
+통과 읽음 표시가 병원에 전달
+통과 앱을 다시 켜도 등록 유지
+통과 한 번 더 누르면 멈춤
+통과 앱에 QR 찍기 버튼
+통과 QR 화면 (가상 폰에는 카메라가 없음)

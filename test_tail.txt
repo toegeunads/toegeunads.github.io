@@ -1,0 +1,60 @@
+    t =   203.51s         Checking existence of `"허용" Button`
+    t =   204.07s Checking existence of `"허용" Button`
+    t =   204.11s Tap "허용" Button
+    t =   204.11s     Wait for com.apple.springboard to idle
+    t =   204.12s     Find the "허용" Button
+    t =   204.16s     Check for interrupting elements affecting "허용" Button
+    t =   204.22s     Synthesize event
+    t =   204.53s     Wait for com.apple.springboard to idle
+    t =   204.81s Waiting 8.0s for Any (First Match) to exist
+    t =   205.89s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   205.89s         Checking existence of `Any (First Match)`
+DCRESULT 통과 사진첩에 저장
+    t =   205.98s Tap Button (First Match)
+    t =   205.98s     Wait for app.denticheck.patient to idle
+    t =   205.98s     Find the Button (First Match)
+    t =   207.17s         Find the Button (First Match) (retry 1)
+    t =   208.30s         Find the Button (First Match) (retry 2)
+    t =   208.60s Requesting snapshot of accessibility hierarchy for app with pid 18888
+/Users/runner/work/toegeunads.github.io/toegeunads.github.io/denticheck/ios/UITests/UITests.swift:87: error: -[UITests.UITests testAll] : Failed to tap Button (First Match): No matches found for first query match sequence: `Descendants matching type Button` -> `Elements matching predicate 'label CONTAINS "설정"'`, given input App element pid: 18888
+    t =   211.10s Tear Down
+Test Case '-[UITests.UITests testAll]' failed (212.253 seconds).
+Test Case '-[UITests.UITests testLive]' started.
+    t =     0.00s Start Test at 2026-12-25 14:01:53.054
+    t =     0.11s Set Up
+    t =     0.12s Open app.denticheck.patient
+    t =     0.12s     Launch app.denticheck.patient
+    t =     0.12s         Terminate app.denticheck.patient:18888
+    t =     4.44s         Setting up automation session
+    t =     6.95s         Wait for app.denticheck.patient to idle
+    t =     8.60s Waiting 40.0s for Any (First Match) to exist
+    t =     9.64s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     9.65s         Checking existence of `Any (First Match)`
+    t =     9.86s         Capturing element debug description
+    t =    10.67s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    10.67s         Checking existence of `Any (First Match)`
+    t =    10.72s         Capturing element debug description
+    t =    11.61s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    11.62s         Checking existence of `Any (First Match)`
+DCRESULT 통과 실제 사이트 열기
+    t =    15.15s Tear Down
+Test Case '-[UITests.UITests testLive]' passed (15.422 seconds).
+Test Suite 'UITests' failed at 2026-12-25 14:02:08.476.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 227.675 (227.677) seconds
+Test Suite 'UITests.xctest' failed at 2026-12-25 14:02:08.477.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 227.675 (227.678) seconds
+Test Suite 'All tests' failed at 2026-12-25 14:02:08.477.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 227.675 (227.680) seconds
+2026-12-25 14:02:49.472 xcodebuild[6136:25429] [MT] IDETestOperationsObserverDebug: 442.157 elapsed -- Testing started completed.
+2026-12-25 14:02:49.473 xcodebuild[6136:25429] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 14:02:49.473 xcodebuild[6136:25429] [MT] IDETestOperationsObserverDebug: 442.157 sec, +442.157 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd2/Logs/Test/Test-DentiCheck-2026.12.25_13-54-32-+0000.xcresult
+
+Failing tests:
+	UITests.testAll()
+
+** TEST FAILED **
+
+Testing started

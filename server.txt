@@ -1,0 +1,6 @@
+PUT testpatient00000001/_joinApp {"id": "_joinApp", "day": 2, "at": "2026-12-25T13:59:33.675Z", "via": "app"}
+PUT testpatient00000001/i1 {"id": "i1", "from": "clinic", "text": "아이폰 메시지 시험입니다", "type": "text", "at": "2026-12-25T13:59:45.725Z"}
+PUT testpatient00000001/i1/readAt "2026-12-25T13:59:49.225Z"
+PUT testpatient00000001/i2 {"id": "i2", "from": "clinic", "text": "답장 시험이에요", "type": "text", "at": "2026-12-25T13:59:55.294Z"}
+PUT testpatient00000001/mmy325aibirpqde {"id": "mmy325aibirpqde", "at": "2026-12-25T14:00:14.212Z", "type": "text", "from": "patient", "text": "OK thanks"}
+PUT testpatient00000001/i2/readAt "2026-12-25T14:00:14.774Z"
