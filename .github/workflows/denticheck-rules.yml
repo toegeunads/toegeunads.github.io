@@ -1,0 +1,20 @@
+name: 덴티체크 보안 규칙 점검
+on:
+  push:
+    paths: ['denticheck/firebase/**', 'denticheck/tools/rules_test.py', '.github/workflows/denticheck-rules.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: 공식 에뮬레이터로 규칙 시험
+        run: |
+          mkdir -p /tmp/fb && cp denticheck/firebase/database.rules.json /tmp/fb/ && cd /tmp/fb
+          echo '{"database":{"rules":"database.rules.json"},"emulators":{"database":{"port":9000},"ui":{"enabled":false}}}' > firebase.json
+          npx --yes firebase-tools@14 emulators:exec --only database --project demo-dc "python3 $GITHUB_WORKSPACE/denticheck/tools/rules_test.py"
