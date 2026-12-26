@@ -81,5 +81,6 @@ details[open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}detai
 .legal .faq>div>*+*{margin-top:14px}.legal ul{padding-left:1.15em}.legal li+li{margin-top:7px}.legal li::marker{color:#9AA5C4}.legal .faq a{color:var(--deep)}.legal .faq b{color:var(--ink)}
 .legal .tw{overflow-x:auto;background:#fff;border-radius:20px;padding:6px 22px}.legal table{width:100%;min-width:620px;border-collapse:collapse;font-size:.92rem;line-height:1.65}
 .legal th,.legal td{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-top:1px solid var(--line)}.legal thead th{border:0;color:var(--sub);font-weight:400;white-space:nowrap}.legal tbody th{color:var(--ink);min-width:130px}.legal small{font-weight:400;color:var(--sub);font-size:.8em;white-space:nowrap}
-.legal .who{background:#fff;border-radius:20px;padding:24px 26px}.legal .who b{font-size:1.2rem}
+.legal .mini{padding:22px 0;align-items:baseline}.legal .mini h2{font-size:.86rem;letter-spacing:-.02em;color:var(--sub)}.legal .mini p{font-size:.82rem;color:var(--sub)}
 @media (max-width:700px){.legal table{min-width:0}.legal thead{display:none}.legal table,.legal tbody,.legal tr,.legal th,.legal td{display:block;padding:0;border:0}.legal tr{padding:18px 0;border-top:1px solid var(--line)}.legal tr:first-child{border:0}.legal td{margin-top:10px}.legal td::before{content:attr(data-l);display:block;color:var(--sub);font-size:.86rem}}
+@media (max-width:900px){.legal .mini{gap:4px}}
