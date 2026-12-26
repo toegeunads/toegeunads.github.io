@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p+ObhJdvw/HADX3RlITFoMcPL0JmOUXGvO1Im9rgAAk=' 'sha256-QamVBNkG1v0sPqPOR5Ar4uWvIf06agcUp0QXnNEMCHQ=' 'sha256-1W7rUv16LoWVKlcDSN2SuRZG80h2IV6PsCSRn7XTqkI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p+ObhJdvw/HADX3RlITFoMcPL0JmOUXGvO1Im9rgAAk=' 'sha256-7A8U9epQS+Mjbi7qf17jFtVQbqU92Y+JY0mOQGlhcGs=' 'sha256-k18OpyytyRab7G9WdjliR8ZJ6dzO7w8FvVEB0UDebNY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=1280">
 <meta name="referrer" content="no-referrer">
 <script>if(top!==self){document.documentElement.style.display='none';try{top.location=self.location.href}catch(e){}}</script>
@@ -559,7 +559,7 @@ const QR = (function(){
 
 /* ---------- 유틸 ---------- */
 const $=s=>document.querySelector(s);
-const BUILD='202612270200';
+const BUILD='202612270300';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){toast('브라우저 저장 공간이 부족합니다');return false;}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function rnd(n,alpha){const a=alpha||'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=new Uint32Array(n);crypto.getRandomValues(b);let s='';for(let i=0;i<n;i++)s+=a[b[i]%a.length];return s;}
@@ -1002,7 +1002,7 @@ function sysListFor(maker){const a=AC_get();return (SYS_DEFAULT[maker]||[]).conc
 function pageRegister(){
   if(!ST.form) ST.form=blankForm();const F=ST.form;
   const fld=(k,l,req,attr)=>'<label class="f"><span>'+l+(req?' <i>*</i>':'')+'</span><input '+(attr&&attr.indexOf('class=')>=0?'':'class="input" ')+'data-ff="'+k+'" value="'+esc(F[k])+'" '+(attr||'')+'></label>';
-  return datalists()+'<div class="page-h"><div><h2>환자 등록</h2><p>저장하면 환자가 휴대폰으로 찍어 등록하는 QR과 임플란트 카드가 함께 만들어집니다.</p></div><div class="row">'+(F.editPid?'<span class="badge caution"><i class="dot amber"></i>수정 중: '+esc(F.name)+'</span><button class="btn sm" data-act="newForm">새 환자로 전환</button>':'')+'<button class="btn" data-act="printLeaflet">'+ic('printer')+'홍보 리플렛 인쇄</button></div></div>'+
+  return datalists()+'<div class="page-h"><div><h2>환자 등록</h2><p>저장하면 환자가 휴대폰으로 찍어 등록하는 QR과 임플란트 카드가 함께 만들어집니다.<br>교정, 충치, 기타 치료(발치, 잇몸)는 추후 업데이트 예정입니다.</p></div><div class="row">'+(F.editPid?'<span class="badge caution"><i class="dot amber"></i>수정 중: '+esc(F.name)+'</span><button class="btn sm" data-act="newForm">새 환자로 전환</button>':'')+'<button class="btn" data-act="printLeaflet">'+ic('printer')+'홍보 리플렛 인쇄</button></div></div>'+
   '<div class="reg"><div class="glass card"><h3>환자 정보</h3><div class="grid g4">'+
     fld('name','환자명',1,'placeholder="홍길동"')+fld('phone','휴대폰',1,'placeholder="010-0000-0000" inputmode="tel"')+fld('birthYear','출생연도',0,'placeholder="1960" inputmode="numeric" maxlength="4"')+
     '<label class="f"><span>담당의</span><input class="input" data-ff="doctor" value="'+esc(F.doctor)+'" placeholder="담당 원장"></label>'+
@@ -1679,7 +1679,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#lightbox').clas
 
 /* 화면 오류를 운영팀 관제로 알린다 (오류 문구와 버전만, 한 번 켤 때 최대 3건) */
 let _en=0;function hqErr(m){ try{ m=String(m||'').slice(0,280); const code=(CFG&&CFG.code); if(!m||!code||_en>=3||/Script error|ResizeObserver|Load failed|Failed to fetch|NetworkError|AbortError|aborted/i.test(m)||!/^https:/.test(location.protocol)) return; _en++;
-  fetch(SERVER+'/denticheck/hq/err/'+'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({at:{'.sv':'timestamp'},app:'clinic',msg:m,code,b:'202612270200',ua:navigator.userAgent.slice(0,150)})}).catch(()=>{}); }catch(e){} }
+  fetch(SERVER+'/denticheck/hq/err/'+'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({at:{'.sv':'timestamp'},app:'clinic',msg:m,code,b:'202612270300',ua:navigator.userAgent.slice(0,150)})}).catch(()=>{}); }catch(e){} }
 window.addEventListener('error',e=>hqErr(e.message+' @'+(e.lineno||''))); window.addEventListener('unhandledrejection',e=>hqErr(e.reason&&(e.reason.message||e.reason)));
 
 /* ---------- 시작 ---------- */
@@ -1728,7 +1728,7 @@ $('#dlg').addEventListener('input',e=>{if(e.target.classList.contains('code-in')
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612270200';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612270300';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>
