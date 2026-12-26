@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p+ObhJdvw/HADX3RlITFoMcPL0JmOUXGvO1Im9rgAAk=' 'sha256-2dr3bQlVTjGJGo1+JgIjDpzpvL2adshJ/+97x5o0Mlw=' 'sha256-wc9rN6sExK/hLDmjwkT6UXwwZVFmvDPlfByCGXZskQw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p+ObhJdvw/HADX3RlITFoMcPL0JmOUXGvO1Im9rgAAk=' 'sha256-QamVBNkG1v0sPqPOR5Ar4uWvIf06agcUp0QXnNEMCHQ=' 'sha256-1W7rUv16LoWVKlcDSN2SuRZG80h2IV6PsCSRn7XTqkI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=1280">
 <meta name="referrer" content="no-referrer">
 <script>if(top!==self){document.documentElement.style.display='none';try{top.location=self.location.href}catch(e){}}</script>
@@ -559,7 +559,7 @@ const QR = (function(){
 
 /* ---------- 유틸 ---------- */
 const $=s=>document.querySelector(s);
-const BUILD='202612270100';
+const BUILD='202612270200';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){toast('브라우저 저장 공간이 부족합니다');return false;}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function rnd(n,alpha){const a=alpha||'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=new Uint32Array(n);crypto.getRandomValues(b);let s='';for(let i=0;i<n;i++)s+=a[b[i]%a.length];return s;}
@@ -1679,7 +1679,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#lightbox').clas
 
 /* 화면 오류를 운영팀 관제로 알린다 (오류 문구와 버전만, 한 번 켤 때 최대 3건) */
 let _en=0;function hqErr(m){ try{ m=String(m||'').slice(0,280); const code=(CFG&&CFG.code); if(!m||!code||_en>=3||/Script error|ResizeObserver|Load failed|Failed to fetch|NetworkError|AbortError|aborted/i.test(m)||!/^https:/.test(location.protocol)) return; _en++;
-  fetch(SERVER+'/denticheck/hq/err/'+'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({at:{'.sv':'timestamp'},app:'clinic',msg:m,code,b:'202612270100',ua:navigator.userAgent.slice(0,150)})}).catch(()=>{}); }catch(e){} }
+  fetch(SERVER+'/denticheck/hq/err/'+'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({at:{'.sv':'timestamp'},app:'clinic',msg:m,code,b:'202612270200',ua:navigator.userAgent.slice(0,150)})}).catch(()=>{}); }catch(e){} }
 window.addEventListener('error',e=>hqErr(e.message+' @'+(e.lineno||''))); window.addEventListener('unhandledrejection',e=>hqErr(e.reason&&(e.reason.message||e.reason)));
 
 /* ---------- 시작 ---------- */
@@ -1692,12 +1692,18 @@ const HQ={last:'',at:0,seen:LS.get('denticheck.noticeSeen',''),
     return {b:BUILD,p:Object.values(ST.patients).filter(p=>!p.sample).length,n:N.length,c:C.length,co:C[0]||'',m,r:R.map(r=>String(r.createdAt)).sort().pop()||'',t:R.filter(r=>ymd(new Date(r.createdAt))===t).length};},
   async beat(){if(!CFG||ST.ended||ST.known===null)return;const s=this.sum(),k=JSON.stringify(s);if(Date.now()-this.at<(k===this.last?45000:5000))return;this.at=Date.now();this.last=k;
     try{await fetchT(this.url('live/'+CFG.code,'?auth='+encodeURIComponent(await Auth.token())),{method:'PUT',headers:JH,body:JSON.stringify(Object.assign(s,{at:{'.sv':'timestamp'}}))});}catch(e){}},
+  /* 최근 14일의 날짜별 건수와 처음 열어 볼 때까지 걸린 분(합계, 가장 긴 것). 바뀐 날만 보낸다 */
+  dayBusy:false,daySent:{},
+  days(){const D={},from=Date.now()-14*864e5;Object.values(ST.reports).forEach(r=>{const t=+new Date(r&&r.createdAt);if(!r||r.sample||!(t>from))return;const k=ymd(new Date(t)).replace(/-/g,''),d=D[k]=D[k]||{n:0,c:0,o:0,w:0,x:0};d.n++;if(triage(r).level==='critical')d.c++;
+    if(r.openedAt){const m=Math.max(0,Math.round((+new Date(r.openedAt)-t)/60000))||0;d.o++;d.w+=m;d.x=Math.max(d.x,m);}});return D;},
+  async day(){if(!CFG||ST.ended||ST.known===null||this.dayBusy)return;const D=this.days(),U={};for(const k in D)if(this.daySent[k]!==JSON.stringify(D[k]))U[k]=D[k];if(!Object.keys(U).length)return;this.dayBusy=true;
+    try{const q=await fetchT(this.url('day/'+CFG.code,'?auth='+encodeURIComponent(await Auth.token())),{method:'PATCH',headers:JH,body:JSON.stringify(U)});if(q.ok)for(const k in U)this.daySent[k]=JSON.stringify(U[k]);}catch(e){}finally{this.dayBusy=false;}},
   async notice(){if(!CFG||ST.ended)return;try{const r=await fetchT(this.url('control/notice/clinic','?auth='+encodeURIComponent(await Auth.token())));if(!r.ok)return;const n=await r.json();let el=$('#hqNote');
     if(!n||n.id===this.seen||(n.until&&n.until<Date.now())){if(el)el.remove();return;}
     if(!el){el=document.createElement('div');el.id='hqNote';const c=$('#content');c.parentNode.insertBefore(el,c);}
     el.className=n.level==='warn'?'warn':'';el.dataset.id=n.id;setHTML(el,'<b>덴티체크 안내</b><span>'+esc(n.text)+'</span><button class="btn sm" data-act="noticeOk">확인</button>');}catch(e){}}
 };
-setInterval(()=>HQ.beat(),5000);setInterval(()=>HQ.notice(),60000);
+setInterval(()=>HQ.beat(),5000);setInterval(()=>HQ.day(),30000);setTimeout(()=>HQ.day(),9000);setInterval(()=>HQ.notice(),60000);
 function start(){
   setTimeout(()=>HQ.notice(),2500);
   if(LS.get('denticheck.lock',false))lockNow();
@@ -1722,7 +1728,7 @@ $('#dlg').addEventListener('input',e=>{if(e.target.classList.contains('code-in')
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612270100';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612270200';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>

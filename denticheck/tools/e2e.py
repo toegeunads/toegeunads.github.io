@@ -235,6 +235,7 @@ async def main():
             if lv().get('p')==2: break
             await asyncio.sleep(.1)
         v=lv(); ok('관제에 건수만 보냄',set(v)<={'at','b','p','n','c','co','m','r','t'} and v.get('p')==2 and v.get('t',0)>=1,v)
+        await c.evaluate("HQ.day()"); dd=get(['denticheck','hq','day',CODE]) or {}; ok('날짜별 건수만 보냄',dd and all(set(x)=={'n','c','o','w','x'} for x in dd.values()) and sum(x['n'] for x in dd.values())>=1,dd)
         put(['denticheck','hq','control','notice'],{'clinic':{'id':'k1','text':'병원 공지 시험','level':'warn','at':1},'patient':{'id':'k2','text':'환자 공지 시험','level':'info','at':1}}); await c.evaluate("HQ.notice()"); await n.evaluate("hqNotice()"); await c.wait_for_timeout(500)
         ok('병원 화면에 공지',await c.is_visible('#hqNote') and '병원 공지 시험' in await c.inner_text('#hqNote')); await layout(c,'병원 공지'); await shot(c,'clinic_notice'); await c.click('[data-act=noticeOk]'); await c.evaluate("HQ.notice()"); await c.wait_for_timeout(300); ok('확인한 병원 공지는 다시 안 뜸',not await c.is_visible('#hqNote'))
         ok('환자 앱에 공지','환자 공지 시험' in await n.inner_text('#hqn')); await layout(n,'환자 공지'); await shot(n,'patient_notice'); await n.click('#hqn button'); ok('환자 공지 닫기',not await n.is_visible('#hqn')); get(['denticheck','hq','control']).pop('notice')
