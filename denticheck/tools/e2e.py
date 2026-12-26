@@ -35,6 +35,7 @@ def allowed(m,p,new,clinic):
             d=get(p) or {}; new=new or {}
             return m=='PUT' and (not d or d.get('uid')==new.get('uid') or ('uid' not in d and d.get('reset') and d['reset']==new.get('key')))
         return p[:1]==['denticheck'] and (get(['denticheck','owners',CODE]) or {'uid':clinic}).get('uid')==clinic
+    if m=='GET' and p in (['denticheck','hq','control','signup'],['denticheck','hq','control','notice','patient']): return True
     c=p[:3]; r=p[3:]
     if p[:2]!=['denticheck','clinics'] or not r: return False
     if m=='GET': return r==['config'] or (r[0] in('patients',) and len(r)==2) or (r[0] in('messages','history') and len(r)>=2 and len(r[1])>=16)
@@ -228,6 +229,15 @@ async def main():
         await c.click('[data-act=closeModal]'); ok('환자 명단에 휴대폰 등록됨',await until(c,"document.querySelector('#track').innerText.includes('휴대폰 등록됨')")); await c.evaluate("window.print=()=>{window._pr=1}"); await c.click('[data-act=printLeaflet]'); ok('리플렛 인쇄',await until(c,"window._pr===1&&document.querySelectorAll('.leaf').length===2"))
         src=await c.evaluate("document.querySelector('.lp .q').src"); ok('리플렛 QR 주소',await n.evaluate("async s=>{const i=new Image();i.src=s;await i.decode();return qrRead(i,i.width,i.height)}",src)==base+'start/?c='+CODE)
         await m.goto(base+'start/?c='+CODE); ok('안내 페이지에 병원 이름',await until(m,"document.querySelector('#cn').textContent==='점검용 예시치과'")); await m.wait_for_timeout(300); await layout(m,'안내 페이지'); await shot(m,'start')
+        # 관제로 보내는 상태와 공지
+        lv=lambda:get(['denticheck','hq','live',CODE]) or {}
+        for _ in range(80):
+            if lv().get('p')==2: break
+            await asyncio.sleep(.1)
+        v=lv(); ok('관제에 건수만 보냄',set(v)<={'at','b','p','n','c','co','m','r','t'} and v.get('p')==2 and v.get('t',0)>=1,v)
+        put(['denticheck','hq','control','notice'],{'clinic':{'id':'k1','text':'병원 공지 시험','level':'warn','at':1},'patient':{'id':'k2','text':'환자 공지 시험','level':'info','at':1}}); await c.evaluate("HQ.notice()"); await n.evaluate("hqNotice()"); await c.wait_for_timeout(500)
+        ok('병원 화면에 공지',await c.is_visible('#hqNote') and '병원 공지 시험' in await c.inner_text('#hqNote')); await layout(c,'병원 공지'); await shot(c,'clinic_notice'); await c.click('[data-act=noticeOk]'); await c.evaluate("HQ.notice()"); await c.wait_for_timeout(300); ok('확인한 병원 공지는 다시 안 뜸',not await c.is_visible('#hqNote'))
+        ok('환자 앱에 공지','환자 공지 시험' in await n.inner_text('#hqn')); await layout(n,'환자 공지'); await shot(n,'patient_notice'); await n.click('#hqn button'); ok('환자 공지 닫기',not await n.is_visible('#hqn')); get(['denticheck','hq','control']).pop('notice')
         # 11. 보안
         ok('병원 계정이 주인으로 등록됨',(get(['denticheck','owners',CODE]) or {}).get('uid')=='u1')
         await c.evaluate("window._x=0"); evil='"><img src=x onerror="window._x=1"><script>window._x=1</script>'
