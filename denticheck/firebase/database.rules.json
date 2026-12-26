@@ -95,6 +95,14 @@
               "pid": {
                 ".validate": "newData.isString() && newData.val().length <= 64"
               },
+              "care": {
+                ".validate": "newData.isString() && newData.val().matches(/^(ortho|filling|root|crown|extract|gum)$/)"
+              },
+              "ans": {
+                "$k": {
+                  ".validate": "$k.length <= 12 && (newData.isBoolean() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 24) || (newData.isString() && newData.val().length <= 12))"
+                }
+              },
               "$other": {
                 ".validate": "!newData.isString() || newData.val().length <= 500"
               },

@@ -1726,6 +1726,8 @@ else{if(CFG&&CFG.code)LS.set('denticheck.lastCode',CFG.code);CFG=null;LS.del('de
 $('#dlg').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const pane=e.target.closest('.pane');if(!pane)return;const b=pane.querySelector('.btn.block');if(b){e.preventDefault();b.click();}});
 $('#dlg').addEventListener('input',e=>{if(e.target.classList.contains('code-in'))e.target.value=e.target.value.toUpperCase();});
 </script>
+<script src="../care/care.js"></script>
+<script src="../care/clinic-care.js"></script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
 (function(){var B='202612270200';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}

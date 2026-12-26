@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-TKxW3KRapb1YTw1bZE0whRt59hH2b+0uS5SuRcnoWOc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>덴티체크 치료별 관리 개발판</title>
+<meta name="claude:search" content="덴티체크의 교정, 충치, 발치, 잇몸 치료 관리 기능을 시험하는 개발판. 병원 화면과 환자 휴대폰을 나란히 띄우고, 환자를 고르거나 날짜를 넘기며 상태 보내기와 병원 확인을 직접 해 볼 수 있다. 모든 자료는 연습용 예시다.">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;font:16px/1.5 'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;color:#151A2D;background:#DDE5F2;word-break:keep-all}
+header{background:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;border-bottom:1px solid #C9D3E4}h1{font-size:19px;margin:0;letter-spacing:-.03em}header p{margin:0;color:#5A6480;font-size:14px;flex:1 1 300px}
+button,select{font:inherit;min-height:44px;border:1px solid #BAC6DA;border-radius:8px;background:#fff;color:inherit;padding:0 14px;cursor:pointer}button:hover{background:#F1F5FB}:focus-visible{outline:3px solid #2F6BEE;outline-offset:2px}select{max-width:100%}
+#tabs{display:none}#tabs [aria-pressed=true]{background:#151A2D;color:#fff;border-color:#151A2D}
+main{display:grid;grid-template-columns:minmax(0,1fr) 394px;gap:18px;padding:18px 20px;height:calc(100dvh - var(--h,70px))}
+#cw{position:relative;overflow:hidden;border-radius:10px;background:#fff;box-shadow:0 0 0 1px #C9D3E4}#cf{border:0;transform-origin:0 0;position:absolute;left:0;top:0}
+#pw{display:flex;flex-direction:column;min-height:0;gap:8px}#pw label{font-size:14px;font-weight:700}#pw select{display:block;width:100%;margin-top:4px;font-weight:400}#pf{border:9px solid #151A2D;border-radius:30px;background:#fff;width:100%;flex:1;min-height:0}
+@media(max-width:1060px){#tabs{display:flex;gap:6px}main{grid-template-columns:minmax(0,1fr);padding:10px}body[data-v=p] #cw,body[data-v=c] #pw{display:none}#pf{border-width:0;border-radius:10px}}
+</style>
+</head>
+<body data-v="p">
+<header><h1>치료별 관리 개발판</h1><p>실제 서버와 연결되지 않은 연습용입니다. 병원, 환자, 기록은 모두 예시입니다.</p><div id="tabs"><button type="button" data-t="p" aria-pressed="true">환자 휴대폰</button><button type="button" data-t="c" aria-pressed="false">병원 화면</button></div>
+<span id="day"></span><button type="button" id="d1">하루 뒤로</button><button type="button" id="d7">일주일 뒤로</button><button type="button" id="rs">처음 상태로</button></header>
+<main><div id="cw"><iframe id="cf" title="병원 화면"></iframe></div><div id="pw"><label for="who">휴대폰을 볼 환자<select id="who"></select></label><iframe id="pf" title="환자 휴대폰"></iframe></div></main>
+<script src="seed.js"></script>
+<script>
+{
+const $=s=>document.getElementById(s),K='dc.lab.1',fresh=()=>({shift:0,pid:LABSEED.first,store:{},db:LABSEED.make()});let s=null;try{s=JSON.parse(localStorage.getItem(K));}catch(e){}if(!s||!s.db)s=fresh();
+let t;window.LAB=Object.assign(s,{CODE:'A1234',save(){clearTimeout(t);t=setTimeout(()=>{try{localStorage.setItem(K,JSON.stringify({shift:LAB.shift,pid:LAB.pid,store:LAB.store,db:LAB.db}));}catch(e){}},300);},changed(){clearTimeout(LAB.c);LAB.c=setTimeout(list,200);}});
+const P=()=>Object.values(LAB.db.denticheck.clinics.A1234.patients||{}).filter(p=>!p.revoked);
+function list(){const w=$('who'),h=P().map(p=>{const o=document.createElement('option');o.value=p.pid;const d=Math.round((new Date().setHours(0,0,0,0)+LAB.shift*864e5-new Date(p.surgeryDate+'T00:00:00'))/864e5);o.textContent=p.name+', '+(p.care?LABSEED.names[p.care.type]:'임플란트')+' '+d+'일째'+(p.easy?' (큰 글씨)':'');return o;});w.replaceChildren(...h);if(!P().some(p=>p.pid===LAB.pid)&&P()[0]){LAB.pid=P()[0].pid;phone();}w.value=LAB.pid;$('day').textContent=LAB.shift?LAB.shift+'일 뒤 화면':'오늘 화면';}
+const phone=()=>{$('pf').src='patient.html';}, clinic=()=>{$('cf').src='clinic.html';};
+function fit(){const h=document.querySelector('header').offsetHeight;document.documentElement.style.setProperty('--h',h+'px');const w=$('cw').clientWidth,H=$('cw').clientHeight;if(!w)return;const k=Math.min(1,w/1240);Object.assign($('cf').style,{width:w/k+'px',height:H/k+'px',transform:'scale('+k+')'});}
+const move=n=>{LAB.shift+=n;LAB.save();list();phone();clinic();};$('d1').onclick=()=>move(1);$('d7').onclick=()=>move(7);
+$('rs').onclick=()=>{Object.assign(LAB,fresh());LAB.save();list();phone();clinic();};$('who').onchange=e=>{LAB.pid=e.target.value;LAB.save();phone();};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.body.dataset.v=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));fit();});
+addEventListener('resize',fit);list();fit();phone();clinic();
+}
+</script>
+</body>
+</html>

@@ -30,6 +30,7 @@ yes('환자가 자기 카드 읽기',req('GET',c+'patients/'+P)); yes('병원 �
 yes('회복 기록 보내기',W('r1')); no('보낸 기록 덮어쓰기',W('r1',pain=5)); no('보낸 기록 다시 읽기',req('GET',c+'reports/r1')); no('보낸 기록 지우기',req('DELETE',c+'reports/r1'))
 yes('연결 없이 직접 입력한 기록',W('r2',pid=None,source='direct',heard=['nose'])); no('없는 환자 이름으로 기록',W('r3',pid='nobody000000000000001')); no('끊은 QR로 기록',W('r4',pid=X)); no('없는 병원에 기록',req('PUT','denticheck/clinics/C1234/reports/r1',rep(code='C1234')))
 no('아주 긴 글',W('r5',memo='가'*3001)); no('사진 자리에 다른 주소',W('r6',photo='https://evil.example/x.png')); no('사진 자리에 코드',W('r7',photo='x" onerror="alert(1)')); no('처리된 척하는 기록',W('r8',status='closed')); no('병원 메모를 채운 기록',W('r9',clinicMemo='x')); no('증상 칸에 글 숨기기',W('ra',signs={'numb':'x'*999}))
+yes('치료별 기록 (개발 중)',W('k1',care='ortho',ans={'dev':'poke','swell':False,'wearAvg':14.5,'goal':20})); no('없는 치료 종류',W('k2',care='x')); no('답 자리에 긴 글',W('k3',care='gum',ans={'cold':'가'*40})); no('답 자리에 묶음 자료',W('k4',care='gum',ans={'cold':{'x':'y'}}))
 M=lambda pid,i,**k:req('PUT',c+f'messages/{pid}/{i}',{**{'id':i,'from':'patient','text':'안녕','at':now,'type':'text'},**k})
 yes('환자 메시지',M(P,'m1')); no('병원인 척 메시지',M(P,'m2',**{'from':'clinic'})); no('끊은 QR로 메시지',M(X,'m3')); no('정해지지 않은 칸 추가',M(P,'m4',x='1')); yes('병원 메시지 읽음 표시',req('PUT',c+f'messages/{P}/c1/readAt',now)); yes('환자가 자기 메시지 읽기',req('GET',c+'messages/'+P))
 H=lambda pid,i,**k:req('PUT',c+f'history/{pid}/{i}',{**{'id':i,'day':2,'at':now},**k})
