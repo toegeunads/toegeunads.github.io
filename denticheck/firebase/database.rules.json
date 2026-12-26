@@ -19,7 +19,7 @@
         ".read": "auth != null && (auth.uid === 'kWRdokd44JO3p3ghcWAr9lc7XO33' || root.child('denticheck/admins/' + auth.uid).val() === true)",
         "$code": {
           ".read": "auth != null && ((auth.token.email === $code.toLowerCase() + '@denticheck.clinic' && root.child('denticheck/billing/' + $code + '/active').val() !== false && (!root.child('denticheck/owners/' + $code).exists() || root.child('denticheck/owners/' + $code + '/uid').val() === auth.uid)) || (auth.uid === 'kWRdokd44JO3p3ghcWAr9lc7XO33' || root.child('denticheck/admins/' + auth.uid).val() === true))",
-          ".write": "auth != null && ((auth.token.email === $code.toLowerCase() + '@denticheck.clinic' && root.child('denticheck/billing/' + $code + '/active').val() !== false && (!root.child('denticheck/owners/' + $code).exists() || root.child('denticheck/owners/' + $code + '/uid').val() === auth.uid)) || (auth.uid === 'kWRdokd44JO3p3ghcWAr9lc7XO33' || root.child('denticheck/admins/' + auth.uid).val() === true))",
+          ".write": "auth != null && ((auth.token.email === $code.toLowerCase() + '@denticheck.clinic' && root.child('denticheck/billing/' + $code + '/active').val() !== false && (data.child('config').exists() || root.child('denticheck/hq/control/signup').val() !== false) && (!root.child('denticheck/owners/' + $code).exists() || root.child('denticheck/owners/' + $code + '/uid').val() === auth.uid)) || (auth.uid === 'kWRdokd44JO3p3ghcWAr9lc7XO33' || root.child('denticheck/admins/' + auth.uid).val() === true))",
           ".validate": "$code.matches(/^[A-HJ-NP-Z][0-9]{4}$/)",
           "config": {
             ".read": true,
@@ -215,6 +215,155 @@
           },
           "$other": {
             ".validate": false
+          }
+        }
+      },
+      "hq": {
+        ".read": "auth != null && (auth.uid === 'kWRdokd44JO3p3ghcWAr9lc7XO33' || root.child('denticheck/admins/' + auth.uid).val() === true)",
+        "live": {
+          "$code": {
+            ".write": "auth != null && ((auth.token.email === $code.toLowerCase() + '@denticheck.clinic' && (!root.child('denticheck/owners/' + $code).exists() || root.child('denticheck/owners/' + $code + '/uid').val() === auth.uid) && newData.exists() && root.child('denticheck/clinics/' + $code + '/config').exists()) || (auth.uid === 'kWRdokd44JO3p3ghcWAr9lc7XO33' || root.child('denticheck/admins/' + auth.uid).val() === true))",
+            ".validate": "$code.matches(/^[A-HJ-NP-Z][0-9]{4}$/) && newData.hasChildren(['at'])",
+            "at": {
+              ".validate": "newData.val() === now"
+            },
+            "p": {
+              ".validate": "newData.isNumber()"
+            },
+            "n": {
+              ".validate": "newData.isNumber()"
+            },
+            "c": {
+              ".validate": "newData.isNumber()"
+            },
+            "m": {
+              ".validate": "newData.isNumber()"
+            },
+            "t": {
+              ".validate": "newData.isNumber()"
+            },
+            "b": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "co": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "r": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "control": {
+          ".write": "auth != null && (auth.uid === 'kWRdokd44JO3p3ghcWAr9lc7XO33' || root.child('denticheck/admins/' + auth.uid).val() === true)",
+          "signup": {
+            ".read": true,
+            ".validate": "newData.isBoolean()"
+          },
+          "notice": {
+            "clinic": {
+              ".read": "auth != null",
+              ".validate": "newData.hasChildren(['id', 'text', 'at'])",
+              "id": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "text": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 300"
+              },
+              "level": {
+                ".validate": "newData.val() === 'info' || newData.val() === 'warn'"
+              },
+              "at": {
+                ".validate": "newData.isNumber()"
+              },
+              "until": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "patient": {
+              ".read": true,
+              ".validate": "newData.hasChildren(['id', 'text', 'at'])",
+              "id": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "text": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 300"
+              },
+              "level": {
+                ".validate": "newData.val() === 'info' || newData.val() === 'warn'"
+              },
+              "at": {
+                ".validate": "newData.isNumber()"
+              },
+              "until": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "err": {
+          "$id": {
+            ".write": "(!data.exists() && newData.exists() && root.child('denticheck/clinics/' + newData.child('code').val() + '/config').exists()) || (auth != null && (auth.uid === 'kWRdokd44JO3p3ghcWAr9lc7XO33' || root.child('denticheck/admins/' + auth.uid).val() === true) && !newData.exists())",
+            ".validate": "newData.hasChildren(['at', 'app', 'msg', 'code']) && $id.length <= 40",
+            "at": {
+              ".validate": "newData.val() === now"
+            },
+            "app": {
+              ".validate": "newData.val() === 'patient' || newData.val() === 'clinic'"
+            },
+            "msg": {
+              ".validate": "newData.isString() && newData.val().length <= 300"
+            },
+            "code": {
+              ".validate": "newData.isString() && newData.val().length <= 5"
+            },
+            "b": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "ua": {
+              ".validate": "newData.isString() && newData.val().length <= 160"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "audit": {
+          "$id": {
+            ".write": "auth != null && (auth.uid === 'kWRdokd44JO3p3ghcWAr9lc7XO33' || root.child('denticheck/admins/' + auth.uid).val() === true) && !data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren(['at', 'by', 'act']) && $id.length <= 40",
+            "at": {
+              ".validate": "newData.val() === now"
+            },
+            "by": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "act": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "code": {
+              ".validate": "newData.isString() && newData.val().length <= 5"
+            },
+            "note": {
+              ".validate": "newData.isString() && newData.val().length <= 300"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         }
       }

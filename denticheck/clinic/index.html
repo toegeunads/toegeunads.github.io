@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p+ObhJdvw/HADX3RlITFoMcPL0JmOUXGvO1Im9rgAAk=' 'sha256-xjI1q8Kaj76m8gYLPUhgUxepFPgjdn0U+Vjp/Xck3G8=' 'sha256-rSdKQYT1z3nhNYm0PVcf+hIpvktSh0slv/mOha/Esrk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p+ObhJdvw/HADX3RlITFoMcPL0JmOUXGvO1Im9rgAAk=' 'sha256-2dr3bQlVTjGJGo1+JgIjDpzpvL2adshJ/+97x5o0Mlw=' 'sha256-wc9rN6sExK/hLDmjwkT6UXwwZVFmvDPlfByCGXZskQw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=1280">
 <meta name="referrer" content="no-referrer">
 <script>if(top!==self){document.documentElement.style.display='none';try{top.location=self.location.href}catch(e){}}</script>
@@ -379,6 +379,7 @@ body.booting .modal,body.booting .dlg{animation-play-state:paused!important}
 .joinbox{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px;align-items:center;margin-top:12px}.joinbox>div{min-width:0}.joinbox img{width:230px;height:230px;border:1px solid var(--line);image-rendering:pixelated}.joinbox ol{margin:0;padding-left:1.25em;font-size:15px;line-height:1.6}.joinbox li+li{margin-top:6px}
 .joinst{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:14px}.joinst .ok{display:flex;align-items:center;gap:6px;font-size:16px;color:#0B7A52}
 .staffh ol{margin:6px 0 0;padding-left:1.25em;font-size:14px;line-height:1.55}.staffh li+li{margin-top:4px}.staffh .g2{align-items:start}
+#hqNote{display:flex;align-items:center;gap:14px;padding:12px 24px;background:#E8F0FF;border-bottom:1px solid #BCD0FA;font-size:15px}#hqNote span{flex:1;white-space:pre-line}#hqNote.warn{background:#FFF1D6;border-color:#F0CE8C}
 #lock{display:none}body.locked #lock{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:#EEF1F6;padding:20px}body.locked>.shell,body.locked>.modal,body.locked>.lightbox,body.locked>#alertbar,body.locked>#toast,body.locked>#printArea{display:none!important}
 .lockbox{width:min(400px,100%);background:#fff;border:1px solid var(--line);padding:34px 32px 26px}.lockbox img{width:42px}.lockbox h2{margin:16px 0 8px}.lockbox p{margin:0 0 20px;color:var(--sub);line-height:1.6}.lockmsg{min-height:22px;margin-top:8px;color:var(--rose);font-weight:700;font-size:14px}
 .joinmore{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.joinmore summary{cursor:pointer;font-weight:700;color:var(--ink2)}
@@ -558,6 +559,7 @@ const QR = (function(){
 
 /* ---------- 유틸 ---------- */
 const $=s=>document.querySelector(s);
+const BUILD='202612270100';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){toast('브라우저 저장 공간이 부족합니다');return false;}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function rnd(n,alpha){const a=alpha||'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=new Uint32Array(n);crypto.getRandomValues(b);let s='';for(let i=0;i<n;i++)s+=a[b[i]%a.length];return s;}
@@ -1498,6 +1500,7 @@ async function signupGo(){
   if(!name)return toast('병원명을 입력하세요');if(!phone)return toast('대표번호를 입력하세요');
   if(!pwCheck(pw,$('#wPw2').value))return;
   let code='';
+  try{const r=await fetchT(HQ.url('control/signup'));if(r.ok&&await r.json()===false)return toast('지금은 새 병원 등록을 받지 않습니다. 덴티체크 운영팀에 카카오톡으로 문의해 주세요');}catch(e){}
   try{
     for(let i=0;i<20&&!code;i++){
       const c=genCode();if(await publicConfig(c))continue;
@@ -1506,7 +1509,7 @@ async function signupGo(){
     if(!code)throw new Error('code');
     CFG={code,clinicName:name,clinicPhone:phone,address:$('#wAddr').value.trim(),director:$('#wDir').value.trim(),createdAt:new Date().toISOString()};
     await Store.putConfig();
-  }catch(e){CFG=null;Auth.out();return toast('병원 등록 실패 · '+authMsg(e));}
+  }catch(e){CFG=null;Auth.out();return toast('병원 등록 실패 · '+(e.message==='DENIED'?'지금은 새 병원 등록을 받지 않습니다. 운영팀에 문의하세요':authMsg(e)));}
   enter(CFG);
   openModal('<div class="auth"><div class="auth-mk">'+ic('check')+'</div><h2>병원 등록이 끝났습니다</h2><p class="muted" style="margin:0">로그인할 때 아래 병원코드와 방금 정한 비밀번호를 씁니다.</p><div class="code-big">'+esc(CFG.code)+'</div><div class="notice">비밀번호는 병원에서 따로 보관하세요. 잊어버리면 덴티체크 운영팀에 계정 초기화를 요청해야 합니다.</div><div class="acts"><button class="btn" data-act="copyTxt" data-v="'+esc(CFG.code)+'" data-l="병원코드">'+ic('copy')+'코드 복사</button><button class="btn dark" data-act="closeModal">시작하기</button></div></div>');
   start();
@@ -1601,6 +1604,7 @@ const ACT={
   async delPatient(t){const id=t.dataset.pid;if(!armDel('p:'+id)){renderTrack();return;}try{await Store.del('patients',id);Store.del('messages',id).catch(()=>{});Store.del('history',id).catch(()=>{});delete ST.msgs[id];delete ST.patients[id];ST.printSel.delete(id);if(ST.cardSel===id)ST.cardSel=null;toast('환자를 삭제했습니다 (회복 기록은 유지)');renderTrack();}catch(e){toast('삭제 실패');}},
   linkModal(t){openLinkModal(t.dataset.pid);},
   lock(){lockNow();},
+  noticeOk(){const e=$('#hqNote');HQ.seen=e.dataset.id;LS.set('denticheck.noticeSeen',HQ.seen);e.remove();},
   idleSet(t){LS.set('denticheck.idle',+t.dataset.v);renderPage();toast(+t.dataset.v?t.dataset.v+'분 동안 쓰지 않으면 화면이 잠깁니다':'자동 잠금을 껐습니다');},
   async rekey(t){if(!t.dataset.arm){t.dataset.arm='1';t.textContent='한 번 더 누르면 예전 QR이 끊깁니다';setTimeout(()=>{if(t.isConnected&&!t.disabled){delete t.dataset.arm;t.textContent='예전 QR 끊고 새로 발급';}},5000);return;}
     t.disabled=true;try{const n=await rekey(t.dataset.pid);renderTrack();openLinkModal(n);toast('새 QR을 발급했습니다. 예전 QR은 더 이상 열리지 않습니다');}catch(e){t.disabled=false;toast('발급하지 못했습니다 · 인터넷 연결을 확인하세요');}},
@@ -1673,9 +1677,29 @@ document.addEventListener('change',e=>{const t=e.target;
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#lightbox').classList.remove('on');closeModal();}});
 
+/* 화면 오류를 운영팀 관제로 알린다 (오류 문구와 버전만, 한 번 켤 때 최대 3건) */
+let _en=0;function hqErr(m){ try{ m=String(m||'').slice(0,280); const code=(CFG&&CFG.code); if(!m||!code||_en>=3||/Script error|ResizeObserver|Load failed|Failed to fetch|NetworkError|AbortError|aborted/i.test(m)||!/^https:/.test(location.protocol)) return; _en++;
+  fetch(SERVER+'/denticheck/hq/err/'+'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({at:{'.sv':'timestamp'},app:'clinic',msg:m,code,b:'202612270100',ua:navigator.userAgent.slice(0,150)})}).catch(()=>{}); }catch(e){} }
+window.addEventListener('error',e=>hqErr(e.message+' @'+(e.lineno||''))); window.addEventListener('unhandledrejection',e=>hqErr(e.reason&&(e.reason.message||e.reason)));
+
 /* ---------- 시작 ---------- */
 let timer=null;
+/* ---------- 관제: 건수와 접속 상태만 운영팀에 보낸다 (환자 이름, 증상은 보내지 않음) ---------- */
+const HQ={last:'',at:0,seen:LS.get('denticheck.noticeSeen',''),
+  url(p,q){return SERVER+'/denticheck/hq/'+p+'.json'+(q||'');},
+  sum(){const R=Object.values(ST.reports).filter(r=>r&&!r.sample),N=R.filter(r=>r.status==='new'),C=N.filter(r=>triage(r).level==='critical').map(r=>String(r.createdAt)).sort(),t=ymd(today0());let m=0;
+    Object.values(ST.msgs).forEach(o=>{const L=Object.values(o||{}).filter(x=>x&&x.id).sort((a,b)=>String(a.at).localeCompare(String(b.at)));if(L.length&&L[L.length-1].from==='patient')m++;});
+    return {b:BUILD,p:Object.values(ST.patients).filter(p=>!p.sample).length,n:N.length,c:C.length,co:C[0]||'',m,r:R.map(r=>String(r.createdAt)).sort().pop()||'',t:R.filter(r=>ymd(new Date(r.createdAt))===t).length};},
+  async beat(){if(!CFG||ST.ended||ST.known===null)return;const s=this.sum(),k=JSON.stringify(s);if(Date.now()-this.at<(k===this.last?45000:5000))return;this.at=Date.now();this.last=k;
+    try{await fetchT(this.url('live/'+CFG.code,'?auth='+encodeURIComponent(await Auth.token())),{method:'PUT',headers:JH,body:JSON.stringify(Object.assign(s,{at:{'.sv':'timestamp'}}))});}catch(e){}},
+  async notice(){if(!CFG||ST.ended)return;try{const r=await fetchT(this.url('control/notice/clinic','?auth='+encodeURIComponent(await Auth.token())));if(!r.ok)return;const n=await r.json();let el=$('#hqNote');
+    if(!n||n.id===this.seen||(n.until&&n.until<Date.now())){if(el)el.remove();return;}
+    if(!el){el=document.createElement('div');el.id='hqNote';const c=$('#content');c.parentNode.insertBefore(el,c);}
+    el.className=n.level==='warn'?'warn':'';el.dataset.id=n.id;setHTML(el,'<b>덴티체크 안내</b><span>'+esc(n.text)+'</span><button class="btn sm" data-act="noticeOk">확인</button>');}catch(e){}}
+};
+setInterval(()=>HQ.beat(),5000);setInterval(()=>HQ.notice(),60000);
 function start(){
+  setTimeout(()=>HQ.notice(),2500);
   if(LS.get('denticheck.lock',false))lockNow();
   if(!LS.get('denticheck.claimed.'+CFG.code,false))Auth.claim().then(o=>{if(o)LS.set('denticheck.claimed.'+CFG.code,true);});
   updateTop();renderNav();renderPage();
@@ -1698,7 +1722,7 @@ $('#dlg').addEventListener('input',e=>{if(e.target.classList.contains('code-in')
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612252330';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612270100';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>
