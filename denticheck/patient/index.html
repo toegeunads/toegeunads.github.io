@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p+ObhJdvw/HADX3RlITFoMcPL0JmOUXGvO1Im9rgAAk=' 'sha256-gfCq6R9NqktTpcJ6fv02yc/kglMgZ+j6Fa27+9RtNNA=' 'sha256-wc9rN6sExK/hLDmjwkT6UXwwZVFmvDPlfByCGXZskQw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p+ObhJdvw/HADX3RlITFoMcPL0JmOUXGvO1Im9rgAAk=' 'sha256-uFHA6zpe2B2K15cYyOll3bJtoJtj7ds72qkUgks678g=' 'sha256-zqie2P5eZ9fHgQLVjsXjg/j9dYCgF9rSEZhuVu7/t1c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <script>if(top!==self){document.documentElement.style.display='none';try{top.location=self.location.href}catch(e){}}</script>
@@ -913,7 +913,7 @@ const S = {
   mode:'direct', code:'', pid:'', db:SERVER,
   loading:false, loadError:'', patient:null, clinic:null, cardCache:null, cardSavedAt:'',
   a11y: LS.get('denticheck.patient.a11y',{big:false,voice:false}),
-  consent: (c=>c&&c.agreed&&c.v!==2?{agreed:false,at:''}:c)(LS.get('denticheck.patient.consent',null)), /* v2: 볼 수 있는 사람 안내 추가, 예전 동의는 다시 받음 */
+  consent: (c=>c&&c.agreed&&c.v!==3?{agreed:false,at:''}:c)(LS.get('denticheck.patient.consent',null)), /* v3: 해외 보관과 지우는 방법 안내 추가, 예전 동의는 다시 받음 */
   setup:{q:0, day:null, jaw:null, heard:[]}, setupDone:false,
   step:1, done:null, sending:false,
   r:{confirm:false, name:'', phone:'', codeInput:'', bleeding:'', swelling:'', pain:0, signs:{}, med:'', rules:[], memo:'', photo:null},
@@ -1164,7 +1164,7 @@ function render(){
 }
 function disclaimer(){
   return '<p class="disc">이 앱은 진단이나 처방을 하지 않습니다.<br>보내신 기록은 담당 의료진이 직접 확인하고 필요하면 연락드립니다.<br>'+
-    '<a href="#" data-act="consentOpen">개인정보 동의 다시 보기</a>'+(isEasy()?'':' · <a href="#" data-act="ezOn">어르신 모드</a>')+'</p>';
+    '<a href="#" data-act="consentOpen">개인정보 동의 다시 보기</a> · <a href="../privacy/" target="_blank" rel="noopener">개인정보처리방침</a>'+(isEasy()?'':' · <a href="#" data-act="ezOn">어르신 모드</a>')+'</p>';
 }
 function progress(n){ let h='<div class="prog" aria-hidden="true">'; for(let i=1;i<=4;i++) h+='<i class="'+(i<=n?'on':'')+'"></i>'; return h+'</div>'; }
 function stepHead(n,title,sub){
@@ -1728,14 +1728,15 @@ function openConsent(){
   const cn=(S.clinic&&S.clinic.clinicName)||'담당 병원';
   $('#overlay').innerHTML='<div class="sheet consent"><div class="grab"></div><div class="eyebrow">처음 한 번만 확인해요</div><h1>건강정보 수집·이용 동의</h1>'+
     '<p class="sub">'+esc(cn)+'이 수술 후 회복 상태를 확인할 수 있도록 아래 정보를 받아요.</p><dl>'+
-    '<dt>1. 받는 정보</dt><dd>이름, 휴대폰 번호, 수술 후 경과일, 회복 상태 응답(피, 붓기, 아픈 정도, 해당 증상), 약 복용 여부, 메모, 직접 붙인 사진(선택)</dd>'+
+    '<dt>1. 받는 정보</dt><dd>이름, 휴대폰 번호, 수술과 임플란트 정보, 회복 상태 응답(피, 붓기, 아픈 정도, 해당 증상), 약 복용 여부, 메모, 메시지, 직접 붙인 사진(선택)</dd>'+
     '<dt>2. 쓰는 곳</dt><dd>담당 의료진의 수술 후 경과 확인과 필요할 때 연락드리기 위해서만 써요. 앱이 스스로 진단하거나 처방하지 않아요.</dd>'+
-    '<dt>3. 보관 기간</dt><dd>수술 후 경과 관리 기간 동안 보관하고, 관리가 끝나면 의료법 등 관련 법령이 정한 기간이 지난 뒤 지워요.</dd>'+
+    '<dt>3. 보관 기간</dt><dd>담당 병원이 지울 때까지 보관해요. 지우고 싶으면 병원에 말씀해 주세요. 의료법 등에 따라 병원이 보관해야 하는 기록은 그 기간 동안 남을 수 있어요.</dd>'+
     '<dt>4. 볼 수 있는 사람</dt><dd>담당 병원이 봐요. 서버를 관리하는 덴티체크 운영자에게도 접근 권한이 있어요. 다른 병원은 볼 수 없어요. 내 개인 링크를 가진 사람은 임플란트 카드와 회복 기록 요약, 메시지를 볼 수 있으니 링크를 다른 사람에게 보내지 마세요.</dd>'+
-    '<dt>5. 동의하지 않을 권리</dt><dd>동의하지 않으셔도 돼요. 이 경우 회복 안내는 계속 보실 수 있지만, 기록을 병원으로 보낼 수는 없어요.</dd></dl>'+
+    '<dt>5. 해외 보관</dt><dd>기록은 구글(Google LLC)의 싱가포르 서버에 암호화해 보관해요.</dd>'+
+    '<dt>6. 동의하지 않을 권리</dt><dd>동의하지 않으셔도 돼요. 이 경우 회복 안내는 계속 보실 수 있지만, 기록을 병원으로 보낼 수는 없어요.</dd></dl>'+
     '<label class="chk"><input type="checkbox" id="consentChk"'+(S.consent&&S.consent.agreed?' checked':'')+'> 위 내용을 읽었고 동의합니다</label>'+
     '<div class="btns3"><button class="btn dark" data-act="consentAgree">동의하고 시작하기</button><button class="btn" data-act="consentDecline">동의하지 않고 안내만 보기</button></div>'+
-    (S.consent&&S.consent.at?'<p class="sub" style="margin-top:12px;font-size:.85rem">마지막 선택: '+(S.consent.agreed?'동의':'동의 안 함')+' · '+esc(new Date(S.consent.at).toLocaleString('ko-KR'))+'</p>':'')+'</div>';
+    (S.consent&&S.consent.at?'<p class="sub" style="margin-top:12px;font-size:.85rem">마지막 선택: '+(S.consent.agreed?'동의':'동의 안 함')+' · '+esc(new Date(S.consent.at).toLocaleString('ko-KR'))+'</p>':'')+'<p class="center" style="margin-top:8px"><a class="linkbtn" style="display:inline-block" href="../privacy/" target="_blank" rel="noopener">개인정보처리방침 보기</a></p></div>';
   $('#overlay').classList.add('on');
   speak('건강정보 수집 이용 동의 화면입니다. 기록은 담당 병원이 보고, 덴티체크 운영자도 볼 수 있어요. 회복 기록을 병원에 보내려면 동의가 필요해요. 동의하지 않으셔도 회복 안내는 보실 수 있어요.');
 }
@@ -1912,7 +1913,7 @@ const ACT = {
   introGo(t){ const ez=t&&t.dataset.ez==='1'; if(t&&t.dataset.ez!=null){ setEasy(ez); render(); } const it=$('#intro'); it.classList.add('leave'); if(ez) setTimeout(()=>speak('쉬운 화면이에요. 오늘 상태 보내기를 눌러 주세요.',true),300); else setTimeout(openConsent,180); setTimeout(()=>{ it.classList.remove('on','leave'); it.innerHTML=''; },520); },
   consentOpen(t,e){ if(e) e.preventDefault(); openConsent(); },
   consentAgree(){ if(!$('#consentChk').checked){ toast('동의 체크 칸을 눌러 주세요'); speak('동의 체크 칸을 눌러 주세요'); return; }
-    S.consent={agreed:true,v:2,at:new Date().toISOString()}; LS.set('denticheck.patient.consent',S.consent); closeOverlay(); render(); speak(stepSpeech()); },
+    S.consent={agreed:true,v:3,at:new Date().toISOString()}; LS.set('denticheck.patient.consent',S.consent); closeOverlay(); render(); speak(stepSpeech()); },
   consentDecline(){ S.consent={agreed:false,at:new Date().toISOString()}; LS.set('denticheck.patient.consent',S.consent); closeOverlay(); render(); toast('회복 안내만 볼 수 있어요. 보내기는 동의 후 가능해요'); },
   reload(){ loadLinked(); },
   copy(t){ copyText(t.dataset.v,t.dataset.l); },
@@ -2176,7 +2177,7 @@ function ezAsk(){
        '<label class="field"><span>휴대폰 번호</span><input class="input" data-field="phone" value="'+esc(S.r.phone)+'" placeholder="010-0000-0000" inputmode="tel" autocomplete="tel"></label>'+
        '<button class="ezbtn pri" data-act="ezWho"><span><b>다음</b></span>'+ic('right')+'</button>';
   }else if(q.type==='consent'){
-    h+='<div class="glass panel ezcons"><p>보내 주신 답은 <b>담당 병원</b>이 봐요. 다른 병원은 볼 수 없어요.</p><p>앱을 관리하는 덴티체크 운영자도 볼 수 있어요.</p><p>앱이 스스로 진단하거나 약을 정하지 않아요.</p><p>관리가 끝나면 법에서 정한 기간 뒤에 지워요.</p><button class="linkbtn" data-act="consentOpen">자세히 보기</button></div>';
+    h+='<div class="glass panel ezcons"><p>보내 주신 답은 <b>담당 병원</b>이 봐요. 다른 병원은 볼 수 없어요.</p><p>앱을 관리하는 덴티체크 운영자도 볼 수 있어요.</p><p>앱이 스스로 진단하거나 약을 정하지 않아요.</p><p>기록은 싱가포르에 있는 구글 서버에 보관해요. 지우고 싶으면 병원에 말씀해 주세요.</p><button class="linkbtn" data-act="consentOpen">자세히 보기</button></div>';
     bar='<div class="ezbar"><button class="btn" data-act="ezConsent" data-v="0">안 할래요</button><button class="btn" data-act="ezConsent" data-v="1">'+ic('check')+'동의해요</button></div>';
   }else if(q.type==='send'){
     const on=signQs().filter(([k])=>S.r.signs[k]===true).length, at=k=>L.findIndex(x=>x.k===k);
@@ -2252,7 +2253,7 @@ Object.assign(ACT,{
     if(String(S.r.phone).replace(/\D/g,'').length<9){ toast('휴대폰 번호를 적어 주세요'); speak('휴대폰 번호를 적어 주세요'); return; }
     if(!S.code&&CODE_RE.test(c)){ S.code=c; loadClinicOnly&&loadClinicOnly(); }
     ezGo(S.ezI+1); },
-  ezConsent(t){ S.consent={agreed:t.dataset.v==='1',v:2,at:new Date().toISOString()}; LS.set('denticheck.patient.consent',S.consent);
+  ezConsent(t){ S.consent={agreed:t.dataset.v==='1',v:3,at:new Date().toISOString()}; LS.set('denticheck.patient.consent',S.consent);
     if(S.consent.agreed){ speak('동의하셨어요'); const L=ezQs(); ezGo(L.findIndex(x=>x.k==='send')); } else { toast('동의하지 않으면 병원에 보낼 수 없어요'); speak('동의하지 않으면 병원에 보낼 수 없어요. 병원에 전화로 알려 주세요.'); S.ezView='home'; render(); } },
   ezConsentAgain(){ S.consent=null; ezGo(ezQs().findIndex(x=>x.k==='consent')); },
   ezSend(){
@@ -2413,7 +2414,7 @@ function renderHome(){
 
 /* 화면 오류를 운영팀 관제로 알린다 (오류 문구와 버전만, 한 번 켤 때 최대 3건) */
 let _en=0;function hqErr(m){ try{ m=String(m||'').slice(0,280); const code=S.code; if(!m||!code||_en>=3||/Script error|ResizeObserver|Load failed|Failed to fetch|NetworkError|AbortError|aborted/i.test(m)||!/^https:/.test(location.protocol)) return; _en++;
-  fetch(SERVER+'/denticheck/hq/err/'+'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({at:{'.sv':'timestamp'},app:'patient',msg:m,code,b:'202612270100',ua:navigator.userAgent.slice(0,150)})}).catch(()=>{}); }catch(e){} }
+  fetch(SERVER+'/denticheck/hq/err/'+'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({at:{'.sv':'timestamp'},app:'patient',msg:m,code,b:'202612270400',ua:navigator.userAgent.slice(0,150)})}).catch(()=>{}); }catch(e){} }
 window.addEventListener('error',e=>hqErr(e.message+' @'+(e.lineno||''))); window.addEventListener('unhandledrejection',e=>hqErr(e.reason&&(e.reason.message||e.reason)));
 /* 운영팀 공지: 앱을 열 때와 다시 볼 때 확인 */
 async function hqNotice(){ try{ const r=await fetchT(SERVER+'/denticheck/hq/control/notice/patient.json'); if(!r.ok) return; const n=await r.json(); let el=$('#hqn'); if(!n||n.id===LS.get('denticheck.noticeSeen','')||(n.until&&n.until<Date.now())){ if(el) el.remove(); return; }
@@ -2551,7 +2552,7 @@ Object.assign(ACT,{
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612270100';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612270400';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>
