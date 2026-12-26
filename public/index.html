@@ -17,17 +17,22 @@
     <p class="err" id="loginErr" role="alert"></p><button class="pri" type="submit">로그인</button></form>
 </div>
 <div id="hq" hidden>
-  <header><img src="logo-mark.png" alt=""><b>덴티체크 관제</b><span id="conn" class="pill"></span><i></i><time id="clock"></time><button id="snd" type="button"></button><button id="lockBtn" type="button"></button><button id="out" type="button">로그아웃</button></header>
-  <main>
-    <section id="now" aria-live="polite"></section>
-    <section id="alerts"></section>
-    <section class="cols"><div class="l"><div class="hd"><h2>병원</h2><input id="q" type="search" placeholder="병원 이름, 코드 검색" aria-label="병원 검색"></div><div id="list"></div></div>
-      <aside><div id="svc"></div><div id="ctl"></div><div id="feed"></div></aside></section>
-  </main>
+  <nav id="nav" aria-label="관제 메뉴"><div class="brand"><img src="logo-mark.png" alt=""><b>덴티체크 관제</b></div>
+    <button type="button" data-v="now"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>한눈에</span><em id="nNow"></em></button>
+    <button type="button" data-v="clinics"><svg viewBox="0 0 24 24"><path d="M4 21V6l8-3 8 3v15M9 21v-5h6v5M12 7v5M9.500 9.500h5"/></svg><span>병원</span><em id="nClinics"></em></button>
+    <button type="button" data-v="trend"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>추이</span></button>
+    <button type="button" data-v="service"><svg viewBox="0 0 24 24"><path d="M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01"/></svg><span>서비스</span><em id="nService"></em></button>
+    <button type="button" data-v="ops"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4.500v5M8 14.500v5"/></svg><span>운영</span><em id="nOps"></em></button>
+    <i></i><button type="button" id="wall"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>전광판</span></button></nav>
+  <div id="body"><header><span id="conn" class="pill"></span><i></i><time id="clock"></time><button id="snd" type="button"></button><button id="lockBtn" type="button"></button><button id="out" type="button">로그아웃</button></header>
+  <main id="main"></main></div>
 </div>
 <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
+<div id="tip" hidden></div>
 <div id="toast" role="status"></div>
 <noscript>자바스크립트를 켜 주세요.</noscript>
+<script src="core.js"></script>
+<script src="charts.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

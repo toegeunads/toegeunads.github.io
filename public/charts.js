@@ -1,0 +1,23 @@
+'use strict';
+/* 차트: 바깥 라이브러리 없이 SVG 문자열로 그린다. 폭은 들어갈 자리의 실제 폭 */
+const nice=m=>{if(m<=4)return 4;const p=Math.pow(10,Math.floor(Math.log10(m)));return [1,2,4,5,8,10].map(k=>k*p).find(k=>k>=m)||10*p;};
+function frame(W,H,max,L,body,o){const x0=34,y0=10,h=H-34;let g='';for(let i=0;i<=2;i++){const y=y0+h-h*i/2;g+='<line class="gr" x1="'+x0+'" x2="'+W+'" y1="'+y+'" y2="'+y+'"/><text class="ax" x="'+(x0-7)+'" y="'+(y+4)+'" text-anchor="end">'+(max*i/2)+'</text>';}
+  const n=L.length,s=(W-x0)/n,ev=Math.max(1,Math.ceil(n/Math.max(2,Math.floor((W-x0)/52))));L.forEach((l,i)=>{if((n-1-i)%ev===0&&l)g+='<text class="ax" x="'+(x0+s*(i+.5)).toFixed(1)+'" y="'+(H-6)+'" text-anchor="'+(i===n-1?'end':'middle')+'"'+(i===n-1?' dx="'+(s/2).toFixed(1)+'"':'')+'>'+l+'</text>';});
+  return '<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.label)+'">'+g+body(x0,y0,h,s)+'</svg>';}
+const top4=(x,y,w,h,c)=>{if(h<=0)return '';const r=Math.min(4,w/2,h);return '<path class="'+c+'" d="M'+x+' '+(y+h)+'V'+(y+r)+'q0 '+(-r)+' '+r+' '+(-r)+'h'+(w-2*r)+'q'+r+' 0 '+r+' '+r+'V'+(y+h)+'z"/>';};
+/* D: [{l 축 이름, v 값, c 그중 긴급, tip}] */
+function bars(W,H,D,label){const max=nice(Math.max(0,...D.map(d=>Math.max(d.v,d.a||0))));return frame(W,H,max,D.map(d=>d.l),(x0,y0,h,s)=>D.map((d,i)=>{const w=Math.max(2,Math.min(26,s-2)),x=+(x0+s*i+(s-w)/2).toFixed(1),c=Math.min(d.c||0,d.v),hv=h*(d.v-c)/max,hc=h*c/max,gap=c&&d.v>c?2:0;
+    return (c?(d.v>c?'<rect class="s2" x="'+x+'" y="'+(y0+h-hc)+'" width="'+w+'" height="'+hc+'"/>':top4(x,y0+h-hc,w,hc,'s2')):'')+top4(x,y0+h-hc-hv,w,hv-gap,'s1')+(d.a?'<path class="av" d="M'+(x0+s*i+1)+' '+(y0+h-h*d.a/max).toFixed(1)+'h'+(s-2).toFixed(1)+'"/>':'')+'<rect class="hit" x="'+(x0+s*i)+'" y="'+y0+'" width="'+s+'" height="'+h+'" data-tip="'+esc(d.tip)+'"/>';}).join(''),{label});}
+/* 빈 값(null)은 선을 끊는다 */
+function line(W,H,D,label){const max=nice(Math.max(0,...D.map(d=>d.v||0)));return frame(W,H,max,D.map(d=>d.l),(x0,y0,h,s)=>{let p='',on=false,dots='',hit='';D.forEach((d,i)=>{const x=(x0+s*(i+.5)).toFixed(1);if(d.v==null)on=false;else{const y=(y0+h-h*d.v/max).toFixed(1);p+=(on?'L':'M')+x+' '+y;const lone=!on&&(!D[i+1]||D[i+1].v==null);on=true;if(D.length<=31||lone)dots+='<circle class="dt" cx="'+x+'" cy="'+y+'" r="4"/>';}
+    hit+='<rect class="hit" x="'+(x0+s*i)+'" y="'+y0+'" width="'+s+'" height="'+h+'" data-tip="'+esc(d.tip)+'"/>';});return '<path class="ln" d="'+p+'"/>'+dots+hit;},{label});}
+function heat(W,M,label){const x0=30,s=(W-x0)/24,hh=24,max=Math.max(1,...M.flat()),D='월화수목금토일';let g='';for(let h=0;h<24;h+=W<460?6:3)g+='<text class="ax" x="'+(x0+s*h)+'" y="11">'+h+'시</text>';
+  M.forEach((r,d)=>{g+='<text class="ax" x="0" y="'+(18+hh*d+16)+'">'+D[d]+'</text>';r.forEach((v,h)=>{g+='<rect class="h'+(v?Math.min(4,Math.ceil(v/max*4)):0)+'" x="'+(x0+s*h+1).toFixed(1)+'" y="'+(18+hh*d+1)+'" width="'+(s-2).toFixed(1)+'" height="'+(hh-2)+'" rx="3" data-tip="'+D[d]+'요일 '+h+'시~'+(h+1)+'시: '+v+'건"/>';});});
+  return '<svg width="'+W+'" height="'+(18+hh*7)+'" role="img" aria-label="'+esc(label)+'">'+g+'</svg>';}
+function spark(V){const m=Math.max(1,...V),w=84,h=24,s=w/V.length;return '<svg class="sp" width="'+w+'" height="'+h+'" aria-hidden="true">'+V.map((v,i)=>'<rect class="'+(v?'s1':'gx')+'" x="'+(i*s+.5).toFixed(1)+'" y="'+(h-(v?Math.max(2,v/m*h):1.5)).toFixed(1)+'" width="'+(s-1.500).toFixed(1)+'" height="'+(v?Math.max(2,v/m*h):1.5).toFixed(1)+'"/>').join('')+'</svg>';}
+/* 하루 한 칸 점검 막대 */
+function ticks(W,D){const s=W/D.length;return '<svg width="'+W+'" height="34" role="img" aria-label="날짜별 자동 점검 결과">'+D.map((d,i)=>'<rect class="'+(d.ok==null?'gx':d.ok?'okb':'s2')+'" x="'+(i*s+1).toFixed(1)+'" width="'+(s-2).toFixed(1)+'" height="34" rx="2" data-tip="'+esc(d.tip)+'"/>').join('')+'</svg>';}
+function rank(D,unit){const m=Math.max(1,...D.map(d=>d.v));return D.length?'<div class="rk">'+D.map(d=>'<button type="button" data-a="open" data-c="'+d.c+'"><span>'+esc(d.n)+'</span><svg width="100%" height="12"><rect class="s1" width="'+(d.v/m*100).toFixed(1)+'%" height="12" rx="4"/></svg><b>'+d.v+unit+'</b></button>').join('')+'</div>':'<p class="mt">아직 자료가 없습니다.</p>';}
+/* 설명 풍선: 마우스와 손가락 모두 */
+document.addEventListener('pointermove',tipAt);document.addEventListener('pointerdown',tipAt);
+function tipAt(e){const t=e.target.closest&&e.target.closest('[data-tip]'),p=document.querySelector('#tip');if(!t){p.hidden=true;return;}p.textContent=t.dataset.tip;p.hidden=false;const w=p.offsetWidth;p.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX-w/2))+'px';p.style.top=Math.max(8,e.clientY-p.offsetHeight-14)+'px';}
