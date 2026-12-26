@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>덴티체크 관제</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="login" hidden>
+  <form id="loginForm" class="box"><img src="logo-mark.png" alt=""><h1>덴티체크 관제</h1><p>운영자 계정으로 로그인하세요.</p>
+    <label>이메일<input id="email" type="email" autocomplete="username" required></label><label>비밀번호<input id="pw" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="loginErr" role="alert"></p><button class="pri" type="submit">로그인</button></form>
+</div>
+<div id="hq" hidden>
+  <header><img src="logo-mark.png" alt=""><b>덴티체크 관제</b><span id="conn" class="pill"></span><i></i><time id="clock"></time><button id="snd" type="button"></button><button id="lockBtn" type="button"></button><button id="out" type="button">로그아웃</button></header>
+  <main>
+    <section id="now" aria-live="polite"></section>
+    <section id="alerts"></section>
+    <section class="cols"><div class="l"><div class="hd"><h2>병원</h2><input id="q" type="search" placeholder="병원 이름, 코드 검색" aria-label="병원 검색"></div><div id="list"></div></div>
+      <aside><div id="svc"></div><div id="ctl"></div><div id="feed"></div></aside></section>
+  </main>
+</div>
+<div id="sheet" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+<noscript>자바스크립트를 켜 주세요.</noscript>
+<script src="app.js"></script>
+</body>
+</html>
