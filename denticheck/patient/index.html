@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p+ObhJdvw/HADX3RlITFoMcPL0JmOUXGvO1Im9rgAAk=' 'sha256-OXpeLxn6iEAK0yfSJrVe0La+3t6SflNrVFozuzNCDwk=' 'sha256-M8KvMtWlGbaamb4NsgSLx5NsX8uNdeWznNgulKLHYTo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p+ObhJdvw/HADX3RlITFoMcPL0JmOUXGvO1Im9rgAAk=' 'sha256-ZcOIPn59N5wtxMaHejeV00xcWHY1B5Tykv7sGYm7cNU=' 'sha256-XQfH79WE49j+tlD2J/eJB9lIRxrxBr8NURDOQ9vGupI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <script>if(top!==self){document.documentElement.style.display='none';try{top.location=self.location.href}catch(e){}}</script>
@@ -2434,7 +2434,7 @@ function renderHome(){
 
 /* 화면 오류를 운영팀 관제로 알린다 (오류 문구와 버전만, 한 번 켤 때 최대 3건) */
 let _en=0;function hqErr(m){ try{ m=String(m||'').slice(0,280); const code=S.code; if(!m||!code||_en>=3||/Script error|ResizeObserver|Load failed|Failed to fetch|NetworkError|AbortError|aborted/i.test(m)||!/^https:/.test(location.protocol)) return; _en++;
-  fetch(SERVER+'/denticheck/hq/err/'+'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({at:{'.sv':'timestamp'},app:'patient',msg:m,code,b:'202612272200',ua:navigator.userAgent.slice(0,150)})}).catch(()=>{}); }catch(e){} }
+  fetch(SERVER+'/denticheck/hq/err/'+'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({at:{'.sv':'timestamp'},app:'patient',msg:m,code,b:'202612272300',ua:navigator.userAgent.slice(0,150)})}).catch(()=>{}); }catch(e){} }
 window.addEventListener('error',e=>hqErr(e.message+' @'+(e.lineno||''))); window.addEventListener('unhandledrejection',e=>hqErr(e.reason&&(e.reason.message||e.reason)));
 /* 운영팀 공지: 앱을 열 때와 다시 볼 때 확인 */
 async function hqNotice(){ try{ const r=await fetchT(SERVER+'/denticheck/hq/control/notice/patient.json'); if(!r.ok) return; const n=await r.json(); let el=$('#hqn'); if(!n||n.id===LS.get('denticheck.noticeSeen','')||(n.until&&n.until<Date.now())){ if(el) el.remove(); return; }
@@ -2572,7 +2572,7 @@ Object.assign(ACT,{
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612272200';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612272300';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>

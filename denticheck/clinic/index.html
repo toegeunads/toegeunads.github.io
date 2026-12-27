@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p+ObhJdvw/HADX3RlITFoMcPL0JmOUXGvO1Im9rgAAk=' 'sha256-bifahh//VmP6PVIlhN//LU+EiWePjvKl+812myGkJwk=' 'sha256-M8KvMtWlGbaamb4NsgSLx5NsX8uNdeWznNgulKLHYTo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p+ObhJdvw/HADX3RlITFoMcPL0JmOUXGvO1Im9rgAAk=' 'sha256-x1XxyTZZ4ERst81UJLQoH45ttqI/MFpKHO3YqYiQgTg=' 'sha256-XQfH79WE49j+tlD2J/eJB9lIRxrxBr8NURDOQ9vGupI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=1280">
 <meta name="referrer" content="no-referrer">
 <script>if(top!==self){document.documentElement.style.display='none';try{top.location=self.location.href}catch(e){}}</script>
@@ -560,7 +560,7 @@ const QR = (function(){
 
 /* ---------- 유틸 ---------- */
 const $=s=>document.querySelector(s);
-const BUILD='202612272200';
+const BUILD='202612272300';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){toast('브라우저 저장 공간이 부족합니다');return false;}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function rnd(n,alpha){const a=alpha||'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=new Uint32Array(n);crypto.getRandomValues(b);let s='';for(let i=0;i<n;i++)s+=a[b[i]%a.length];return s;}
@@ -989,10 +989,12 @@ async function setStatus(s){
    config.flow = {s:[{t:내용, k:'suture'(실밥 단계만), d:{시술:수술 후 며칠째}}], shut:[쉬는 요일]}. 정하지 않은 병원은 예전처럼 7일째 실밥만 */
 const FLOW0={s:[{t:'실밥 제거',k:'suture',d:{normal:7,gbr:7,sinus:7,nerve:7}}],shut:[]},WD='일월화수목금토';
 const all4=n=>({normal:n,gbr:n,sinus:n,nerve:n});
-let FLOW_PRE=[['다음 날 소독, 7일째 실밥',[['소독과 상처 확인',1],['실밥 제거',7,1]]],['2일째 소독, 10일째 실밥',[['소독과 상처 확인',2],['실밥 제거',10,1]]],['소독 없이 10일째 실밥',[['실밥 제거',10,1]]],['다음 날 소독, 14일째 실밥, 한 달 확인',[['소독과 상처 확인',1],['실밥 제거',14,1],['아문 상태 확인',30]]]];
+/* 뼈이식과 상악동은 실밥을 더 오래 두는 병원이 많아 예시에서 14일째로 넣는다 (조사 100곳, 병원이 바꿀 수 있음) */
+const BONE={gbr:14,sinus:14};
+let FLOW_PRE=[['다음 날 소독, 7일째 실밥',[['소독과 상처 확인',1],['실밥 제거',7,1,BONE]]],['2일째 소독, 10일째 실밥',[['소독과 상처 확인',2],['실밥 제거',10,1,BONE]]],['소독 없이 10일째 실밥',[['실밥 제거',10,1,BONE]]],['다음 날 소독, 14일째 실밥, 한 달 확인',[['소독과 상처 확인',1],['실밥 제거',14,1],['아문 상태 확인',30]]]];
 /* 조사 결과(flows.json)가 바뀌면 예시와 안내 숫자가 따라 바뀐다. 못 읽으면 위의 기본 예시를 쓴다 */
 let FLOW_NOTE='';
-async function loadFlows(){try{const r=await fetch('flows.json',{cache:'no-cache'});if(!r.ok)return;const j=await r.json(),P=(j.presets||[]).filter(p=>p&&typeof p.n==='string'&&Array.isArray(p.s)&&p.s.length&&p.s.every(s=>typeof s[0]==='string'&&Number.isInteger(s[1])&&s[1]>=0&&s[1]<=999));if(!P.length)return;FLOW_PRE=P.map(p=>[p.n,p.s]);FLOW_NOTE=String(j.note||'').slice(0,400);if(!ST.flow&&$('#flowCard'))flowDraw();}catch(e){}}
+async function loadFlows(){try{const r=await fetch('flows.json',{cache:'no-cache'});if(!r.ok)return;const j=await r.json(),P=(j.presets||[]).filter(p=>p&&typeof p.n==='string'&&Array.isArray(p.s)&&p.s.length&&p.s.every(s=>typeof s[0]==='string'&&Number.isInteger(s[1])&&s[1]>=0&&s[1]<=999&&(!s[3]||Object.keys(s[3]).every(k=>k in PROC&&Number.isInteger(s[3][k])&&s[3][k]>=0&&s[3][k]<=999))));if(!P.length)return;FLOW_PRE=P.map(p=>[p.n,p.s]);FLOW_NOTE=String(j.note||'').slice(0,400);if(!ST.flow&&$('#flowCard'))flowDraw();}catch(e){}}
 setTimeout(loadFlows,1500);
 /* 봉합 방식: 녹는 실도 확인하러 오게 하는 병원이 있어 날짜를 남기고, 봉합이 없으면 실밥 방문을 만들지 않는다 */
 const STITCH={'':'실밥을 뽑는 실',melt:'녹는 실',none:'봉합 없음 (무절개)'};
@@ -1690,7 +1692,7 @@ const ACT={
   msgSel(t){ST.msgSel=t.dataset.pid;renderMsgList();renderThread();markRead(ST.msgSel);setTimeout(()=>{const m=$('#mtext');if(m)m.focus();},30);},
   quick(t){const m=$('#mtext');if(m){m.value=QUICK[+t.dataset.i];m.focus();}},
   async msgSend(t){const m=$('#mtext');if(!m||!m.value.trim())return toast('보낼 내용을 입력하세요');t.disabled=true;const ok=await sendMsg(ST.msgSel,m.value);t.disabled=false;if(ok){m.value='';renderMsgList();renderBubbles();}},
-  flowPre(t){ST.flow.s=FLOW_PRE[+t.dataset.n][1].map(([n,d,s])=>Object.assign({t:n,d:all4(d)},s?{k:'suture'}:{}));flowDraw();},
+  flowPre(t){ST.flow.s=FLOW_PRE[+t.dataset.n][1].map(([n,d,s,o])=>Object.assign({t:n,d:Object.assign(all4(d),o)},s?{k:'suture'}:{}));flowDraw();},
   flowAdd(){ST.flow.s.push({t:'',d:{}});flowDraw();const i=document.querySelectorAll('#flowCard [data-fk=t]');if(i.length)i[i.length-1].focus();},
   flowLate(){['2차 수술','보철 본뜨기','보철 장착'].forEach(t=>{if(!ST.flow.s.some(s=>s.t===t))ST.flow.s.push({t,d:{}});});flowDraw();toast('수술 후 며칠째인지 병원 기준으로 적어 주세요. 필요 없는 줄은 지우세요');},
   flowSut(){ST.flow.s.push({t:'실밥 제거',k:'suture',d:all4(7)});flowDraw();},
@@ -1746,7 +1748,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#lightbox').clas
 
 /* 화면 오류를 운영팀 관제로 알린다 (오류 문구와 버전만, 한 번 켤 때 최대 3건) */
 let _en=0;function hqErr(m){ try{ m=String(m||'').slice(0,280); const code=(CFG&&CFG.code); if(!m||!code||_en>=3||/Script error|ResizeObserver|Load failed|Failed to fetch|NetworkError|AbortError|aborted/i.test(m)||!/^https:/.test(location.protocol)) return; _en++;
-  fetch(SERVER+'/denticheck/hq/err/'+'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({at:{'.sv':'timestamp'},app:'clinic',msg:m,code,b:'202612272200',ua:navigator.userAgent.slice(0,150)})}).catch(()=>{}); }catch(e){} }
+  fetch(SERVER+'/denticheck/hq/err/'+'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({at:{'.sv':'timestamp'},app:'clinic',msg:m,code,b:'202612272300',ua:navigator.userAgent.slice(0,150)})}).catch(()=>{}); }catch(e){} }
 window.addEventListener('error',e=>hqErr(e.message+' @'+(e.lineno||''))); window.addEventListener('unhandledrejection',e=>hqErr(e.reason&&(e.reason.message||e.reason)));
 
 /* ---------- 시작 ---------- */
@@ -1795,7 +1797,7 @@ $('#dlg').addEventListener('input',e=>{if(e.target.classList.contains('code-in')
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612272200';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612272300';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>

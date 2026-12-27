@@ -270,7 +270,7 @@ async def main():
         for t in ['monitor','register','cards','care','stats','settings']:
             await c.evaluate("t=>go(t)",t); await c.wait_for_timeout(300); await layout(c,'병원 '+t)
         # 10. 병원별 내원 순서
-        await c.evaluate("go('settings')"); await c.click('[data-act=flowPre][data-n="0"]'); await c.fill('[data-fl="1"][data-fk=sinus]','14'); await c.click('[data-act=flowAdd]'); await c.fill('[data-fl="2"][data-fk=t]','코 상태 확인'); await c.fill('[data-fl="2"][data-fk=sinus]','4')
+        await c.evaluate("go('settings')"); await c.click('[data-act=flowPre][data-n="0"]'); ok('예시: 뼈이식과 상악동은 실밥 14일째',await c.evaluate("(d=>d.normal===7&&d.nerve===7&&d.gbr===14&&d.sinus===14)(ST.flow.s.find(s=>s.k==='suture').d)")); await c.fill('[data-fl="1"][data-fk=sinus]','14'); await c.click('[data-act=flowAdd]'); await c.fill('[data-fl="2"][data-fk=t]','코 상태 확인'); await c.fill('[data-fl="2"][data-fk=sinus]','4')
         await c.evaluate("document.querySelector('#flowCard').scrollIntoView()"); await layout(c,'내원 순서 설정'); await shot(c,'clinic_flow'); await c.click('[data-act=flowSave]')
         await c.wait_for_timeout(700); ok('내원 순서가 서버에 저장됨', len(get(['denticheck','clinics',CODE,'config','flow','s']) or [])==3)
         fl=lambda sd,pr: c.evaluate("([s,p])=>{const v=flowDates(s,p);return [v.suture,v.visits.map(x=>x.date+x.memo)]}",[sd,pr])
