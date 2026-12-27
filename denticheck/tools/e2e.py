@@ -300,6 +300,18 @@ async def main():
         await c.wait_for_timeout(800); ok('안 오신 환자에게 날짜 묻기',any('뵙지 못했습니다' in m['text'] for m in (get(['denticheck','clinics',CODE,'messages',q]) or {}).values())); await shot(c,'clinic_visits_done')
         await c.evaluate(f"document.querySelector('[data-act=editPatient][data-pid=\"{q}\"]').click()"); await c.wait_for_timeout(300); await c.click('[data-act=savePatient]'); await c.wait_for_timeout(600)
         ok('환자를 수정해도 방문 표시가 남음',get(['denticheck','clinics',CODE,'patients',q,'visits'])[0].get('done')=='missed')
+        # 11. 조사 결과 파일과 봉합 방식
+        await c.click('[data-act=closeModal]')
+        await c.evaluate("go('settings')"); ok('조사 결과가 예시와 안내에 나옴',await until(c,"FLOW_NOTE.length>20&&document.querySelector('#flowCard').innerText.includes('공개 안내를 확인')&&document.querySelectorAll('[data-act=flowPre]').length===FLOW_PRE.length"))
+        await c.evaluate("document.querySelector('#flowCard').scrollIntoView()"); await layout(c,'내원 순서 예시'); await shot(c,'clinic_flow_note')
+        LK={}
+        for nme,st in (('무절개','none'),('녹는실','melt')):
+            await reg2(nme,5); await c.select_option('[data-ff=stitch]',st); await c.evaluate("document.querySelector('[data-ff=stitch]').scrollIntoView({block:'center'})"); await layout(c,'등록 봉합 '+nme); await shot(c,'clinic_stitch_'+st)
+            await c.click('[data-act=savePatient]'); await until(c,"document.querySelector('#guideTxt')"); g=await c.input_value('#guideTxt'); LK[st]=re.search(r'http\S+pid=\S+',g).group(0); await c.click('[data-act=closeModal]')
+            ok('안내 문자 봉합 방식: '+nme,('실밥 제거' not in g) and (('녹는 실 확인' in g) if st=='melt' else True))
+            await v.goto(LK[st]); await v.wait_for_timeout(3000)
+            gi=await v.evaluate("JSON.stringify([gItems(GUIDE.d47),gItems(GUIDE.d8),rulesNow(),schedule(),buildReminders().map(x=>x.title)])")
+            ok('환자 앱 봉합 방식: '+nme,('실밥' not in gi) if st=='none' else ('실밥 뽑는 날' not in gi and '실 확인하는 날' in gi),gi[:300])
         await v.close(); await z.close()
         ok('서버가 거절한 요청 없음',not DENIED,DENIED[:5]); ok('화면 오류 없음',not ERR,ERR[:5])
         await b.close()
