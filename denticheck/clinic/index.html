@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p+ObhJdvw/HADX3RlITFoMcPL0JmOUXGvO1Im9rgAAk=' 'sha256-FtS+wnQa+/KZ1SFgSAqybbRcw0LrzR61+adkEekSYag=' 'sha256-zqie2P5eZ9fHgQLVjsXjg/j9dYCgF9rSEZhuVu7/t1c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p+ObhJdvw/HADX3RlITFoMcPL0JmOUXGvO1Im9rgAAk=' 'sha256-RfjD7TmuMx20Uec0gtXXrJ6OnivwOCFD4HRIO2ipq1Y=' 'sha256-q6KC1qOmA45stvBecptb4q/KO7mQ6MgvEWQcQse1v/Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=1280">
 <meta name="referrer" content="no-referrer">
 <script>if(top!==self){document.documentElement.style.display='none';try{top.location=self.location.href}catch(e){}}</script>
@@ -46,6 +46,7 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .nav button[data-p=stats]{margin-top:10px}
 .nav button[data-p=stats]::before{content:'';position:absolute;left:18px;right:18px;top:-5px;border-top:1px solid var(--line)}
 .nav .cnt{margin-left:auto;font-size:13px;font-weight:700;color:var(--rose);font-variant-numeric:tabular-nums}
+.lnk{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}
 .nav .cnt.blue{color:var(--blue-ink)}
 .nav .cnt.zero{display:none}
 .side .foot{margin-top:auto;font-size:12px;color:var(--sub);line-height:1.6;padding:16px 18px}
@@ -559,7 +560,7 @@ const QR = (function(){
 
 /* ---------- 유틸 ---------- */
 const $=s=>document.querySelector(s);
-const BUILD='202612270400';
+const BUILD='202612272100';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){toast('브라우저 저장 공간이 부족합니다');return false;}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function rnd(n,alpha){const a=alpha||'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=new Uint32Array(n);crypto.getRandomValues(b);let s='';for(let i=0;i<n;i++)s+=a[b[i]%a.length];return s;}
@@ -736,7 +737,7 @@ const Store={
   async patch(kind,id,fields){await this.req('/'+kind+'/'+encodeURIComponent(id),{method:'PATCH',headers:JH,body:JSON.stringify(fields)});},
   async del(kind,id){await this.req('/'+kind+'/'+encodeURIComponent(id),{method:'DELETE'});},
   async putConfig(){
-    const c={code:CFG.code,clinicName:CFG.clinicName,clinicPhone:CFG.clinicPhone||'',address:CFG.address||'',director:CFG.director||'',createdAt:CFG.createdAt,hours:CFG.hours||'',life:lifeOf(CFG)};
+    const c={code:CFG.code,clinicName:CFG.clinicName,clinicPhone:CFG.clinicPhone||'',address:CFG.address||'',director:CFG.director||'',createdAt:CFG.createdAt,hours:CFG.hours||'',life:lifeOf(CFG)};if(CFG.flow)c.flow=CFG.flow;
     await this.req('/config',{method:'PUT',headers:JH,body:JSON.stringify(c)});
   },
   async billing(){try{return (await (await this.req('/denticheck/billing/'+encodeURIComponent(CFG.code),null,null,null,true)).json())||{};}catch(e){return null;}}
@@ -854,18 +855,19 @@ function refreshLive(){
     const r=ST.sel&&ST.reports[ST.sel];const sig=r?JSON.stringify([r.status,r.clinicMemo,r.updatedAt]):'';if(!inInsp&&sig!==ST._inspSig)renderInsp();}
   if(ST.page==='register') renderTrack();
   if(ST.page==='messages'){renderMsgList();renderBubbles();if(ST.msgSel&&unreadOf(ST.msgSel))markRead(ST.msgSel);}
+  if(ST.page==='visits'&&visitSig()!==ST._visSig)renderPage();
   if(ST.page==='care'){const a=document.activeElement;const sig=JSON.stringify([bookingsOpen().length,Object.keys(ST.patients).length]);if(sig!==ST._careSig&&!(a&&/INPUT|TEXTAREA/.test(a.tagName))){ST._careSig=sig;renderPage();}}
 }
 window.addEventListener('storage',e=>{if(CFG&&e.key&&e.key.startsWith('denticheck.'+CFG.code+'.'))sync();});
 
 /* ---------- 상단 · 사이드바 ---------- */
-const PAGES=[['monitor','회복 기록','pulse'],['messages','메시지','chat'],['register','환자 등록','userplus'],['cards','임플란트 카드','card'],['care','평생 관리','heart'],['stats','통계','chart'],['settings','설정','gear']];
+const PAGES=[['monitor','회복 기록','pulse'],['messages','메시지','chat'],['register','환자 등록','userplus'],['cards','임플란트 카드','card'],['visits','내원 일정','cal'],['care','평생 관리','heart'],['stats','통계','chart'],['settings','설정','gear']];
 function critUnread(){return reportList().filter(r=>r.status==='new'&&triage(r).level==='critical').length;}
 /* 내용이 그대로면 다시 그리지 않음: 자동 조회가 누르는 중인 버튼을 바꿔치기하지 않게 */
 function setHTML(el,h){if(el._h===h&&el.firstChild)return;el._h=h;const y=el.scrollTop;el.innerHTML=h;el.scrollTop=y;}
 function renderNav(){
-  const n=critUnread(),um=unreadAll(),bq=bookingsOpen().length;
-  setHTML($('#nav'),PAGES.map(([k,l,i])=>'<button class="'+(ST.page===k?'on':'')+'" data-act="go" data-p="'+k+'">'+ic(i)+l+(k==='monitor'?'<span class="cnt'+(n?'':' zero')+'" title="미확인 긴급">'+n+'</span>':k==='messages'?'<span class="cnt blue'+(um?'':' zero')+'" title="안 읽은 메시지">'+um+'</span>':k==='care'?'<span class="cnt blue'+(bq?'':' zero')+'" title="미처리 예약 요청">'+bq+'</span>':'')+'</button>').join(''));
+  const n=critUnread(),um=unreadAll(),bq=bookingsOpen().length,vt=visitTodo();
+  setHTML($('#nav'),PAGES.map(([k,l,i])=>'<button class="'+(ST.page===k?'on':'')+'" data-act="go" data-p="'+k+'">'+ic(i)+l+(k==='monitor'?'<span class="cnt'+(n?'':' zero')+'" title="미확인 긴급">'+n+'</span>':k==='messages'?'<span class="cnt blue'+(um?'':' zero')+'" title="안 읽은 메시지">'+um+'</span>':k==='visits'?'<span class="cnt blue'+(vt?'':' zero')+'" title="오늘 오실 환자">'+vt+'</span>':k==='care'?'<span class="cnt blue'+(bq?'':' zero')+'" title="미처리 예약 요청">'+bq+'</span>':'')+'</button>').join(''));
 }
 function updateTop(){
   if(!CFG)return;
@@ -888,6 +890,7 @@ function renderPage(){
   else if(ST.page==='cards'){c.innerHTML=pageCards();renderCardList();renderCardPreview();}
   else if(ST.page==='stats'){c.innerHTML=pageStats();}
   else if(ST.page==='messages'){c.innerHTML=pageMessages();renderMsgList();renderThread();if(ST.msgSel)markRead(ST.msgSel);}
+  else if(ST.page==='visits'){c.innerHTML=pageVisits();ST._visSig=visitSig();}
   else if(ST.page==='care'){c.innerHTML=pageCare();ST._careSig=JSON.stringify([bookingsOpen().length,Object.keys(ST.patients).length]);}
   else if(ST.page==='settings'){c.innerHTML=pageSettings();}
 }
@@ -982,9 +985,47 @@ async function setStatus(s){
   catch(e){toast('저장 실패 · 인터넷 연결을 확인하세요');}
 }
 
+/* ---------- 병원별 내원 순서 ----------
+   config.flow = {s:[{t:내용, k:'suture'(실밥 단계만), d:{시술:수술 후 며칠째}}], shut:[쉬는 요일]}. 정하지 않은 병원은 예전처럼 7일째 실밥만 */
+const FLOW0={s:[{t:'실밥 제거',k:'suture',d:{normal:7,gbr:7,sinus:7,nerve:7}}],shut:[]},WD='일월화수목금토';
+const all4=n=>({normal:n,gbr:n,sinus:n,nerve:n});
+const FLOW_PRE=[['다음 날 소독, 7일째 실밥',[['소독과 상처 확인',1],['실밥 제거',7,1]]],['2일째 소독, 10일째 실밥',[['소독과 상처 확인',2],['실밥 제거',10,1]]],['소독 없이 10일째 실밥',[['실밥 제거',10,1]]],['다음 날 소독, 14일째 실밥, 한 달 확인',[['소독과 상처 확인',1],['실밥 제거',14,1],['아문 상태 확인',30]]]];
+function flowOf(c){const f=c&&c.flow;return f&&Array.isArray(f.s)&&f.s.length?{s:f.s.filter(Boolean),shut:Object.values(f.shut||[]).map(Number)}:FLOW0;}
+function openDay(d,shut){for(let i=0;i<7&&parseDate(d)&&shut.includes(parseDate(d).getDay());i++)d=addDays(d,1);return d;}
+function flowDates(sd,proc){const f=flowOf(CFG),o={suture:'',visits:[]};if(!parseDate(sd))return o;f.s.forEach(s=>{const n=s.d&&s.d[proc];if(n==null||n==='')return;const d=openDay(addDays(sd,+n),f.shut);if(s.k==='suture')o.suture=d;else o.visits.push({date:d,time:'',memo:s.t,k:'f'});});return o;}
+function flowFill(){const F=ST.form,v=flowDates(F.surgeryDate,F.procedure);F.sutureDate=v.suture;F.visits=v.visits.concat(F.visits.filter(x=>x.k!=='f'||x.done));const s=document.querySelector('[data-ff=sutureDate]');if(s)s.value=F.sutureDate;renderVisits();}
+function dayName(s){const d=parseDate(s);return d?' ('+WD[d.getDay()]+')':'';}
+/* 한 환자의 방문 목록. i = 's'(실밥) 또는 visits 순번 */
+function visitsOf(p){const L=[];if(parseDate(p.sutureDate))L.push({p,i:'s',date:p.sutureDate,time:'',memo:'실밥 제거',done:p.sutureDone||''});Object.values(p.visits||[]).forEach((v,i)=>{if(v&&parseDate(v.date))L.push({p,i:String(i),date:v.date,time:v.time||'',memo:v.memo||'병원 방문',done:v.done||''});});return L;}
+function visitAll(){const o=[];patientList().forEach(p=>o.push(...visitsOf(p)));return o.sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));}
+const leftOf=s=>-dayOf(s);
+function visitTodo(){return visitAll().filter(v=>!v.done&&leftOf(v.date)===0).length;}
+function visitSig(){return JSON.stringify([visitAll().map(v=>[v.p.pid,v.i,v.date,v.time,v.done]),reportList().length]);}
+function pageVisits(){
+  const A=visitAll(),today=A.filter(v=>leftOf(v.date)===0),late=A.filter(v=>leftOf(v.date)<0&&leftOf(v.date)>=-14&&v.done!=='came').reverse(),next=A.filter(v=>leftOf(v.date)>0&&leftOf(v.date)<=7&&!v.done);
+  const last=p=>{const r=reportList().find(x=>x.pid===p.pid);if(!r)return '<span class="muted small">보낸 기록 없음</span>';const l=triage(r).level;return '<button class="lnk" data-act="visRep" data-id="'+esc(r.id)+'"><span class="badge '+l+'"><i class="dot '+l+'"></i>'+LEVEL[l]+'</span> '+esc(r.day)+'일째</button>';};
+  const row=(v,w)=>{const a=' data-pid="'+esc(v.p.pid)+'" data-i="'+v.i+'"',b=(x,l,c)=>'<button class="btn sm '+(c||'')+'" data-act="visMark" data-v="'+x+'"'+a+'>'+l+'</button>';
+    return '<tr><td style="white-space:nowrap"><b>'+esc(w?fmtDot(v.date).slice(5)+dayName(v.date):v.time||'시간 미정')+'</b>'+(w&&v.time?' '+esc(v.time):'')+'</td><td><b>'+esc(v.p.name)+'</b>'+(v.p.sample?' <span class="badge">샘플</span>':'')+'<div class="muted small">'+esc(v.p.phone)+'</div></td><td>'+esc(v.memo)+'<div class="muted small">수술 '+Math.max(0,Math.round((parseDate(v.date)-parseDate(v.p.surgeryDate))/86400000))+'일째, '+esc(PROC[v.p.procedure]||'-')+'</div></td><td>'+last(v.p)+'</td><td style="white-space:nowrap;text-align:right">'+
+      (v.done==='came'?'<span class="badge normal"><i class="dot emerald"></i>다녀감</span> '+b('','되돌리기'):v.done==='missed'?'<span class="badge caution"><i class="dot amber"></i>안 오심</span> <button class="btn sm dark" data-act="visAsk"'+a+'>앱으로 날짜 묻기</button> '+b('','되돌리기'):leftOf(v.date)<=0?b('came','다녀감','dark')+' '+b('missed','안 오심'):'')+
+      ' <button class="btn sm" data-act="editPatient" data-pid="'+esc(v.p.pid)+'">날짜 수정</button></td></tr>';};
+  const box=(t,s,L,w,e)=>'<div class="glass card" style="margin-bottom:14px"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">'+t+(L.length?' '+L.length+'건':'')+'</h3><span class="muted small">'+s+'</span></div>'+(L.length?'<div class="tbl-wrap" style="max-height:none"><table class="t"><thead><tr><th>'+(w?'날짜':'시간')+'</th><th>환자</th><th>할 일</th><th>최근 상태</th><th></th></tr></thead><tbody>'+L.map(v=>row(v,w)).join('')+'</tbody></table></div>':'<div class="empty" style="padding:24px">'+e+'</div>')+'</div>';
+  return '<div class="page-h"><div><h2>내원 일정</h2><p>환자마다 정한 방문일을 모아 보여 줍니다. 다녀갔는지 표시하면 환자 앱에도 반영됩니다.</p></div><button class="btn" data-act="go" data-p="settings">내원 순서 바꾸기</button></div>'+
+    box('오늘 오실 환자','오시기 전에 최근 상태를 먼저 확인하세요',today,0,'오늘 방문 예정인 환자가 없습니다')+(late.length?box('지난 방문 확인','다녀갔는지 표시하지 않은 환자와 안 오신 환자 (14일 안)',late,1,''):'')+box('앞으로 7일','',next,1,'7일 안에 방문 예정인 환자가 없습니다');
+}
+function flowCard(){
+  if(!ST.flow)ST.flow=JSON.parse(JSON.stringify(flowOf(CFG)));const f=ST.flow,P=Object.entries(PROC);
+  return '<div class="glass card" style="margin-top:14px" id="flowCard"><h3>수술 후 내원 순서</h3><p class="muted small" style="margin-top:-4px">병원마다 다른 순서를 정합니다. 환자를 등록하면 수술일에 맞춰 방문일이 자동으로 들어가고, 환자별로 바꿀 수 있습니다. 숫자는 수술 후 며칠째인지이며, 비우면 그 시술에서는 건너뜁니다.</p>'+
+    '<div class="small" style="font-weight:700;margin:0 0 8px">비슷한 순서에서 시작하기</div><div class="row" style="flex-wrap:wrap;margin-bottom:14px">'+FLOW_PRE.map((x,i)=>'<button class="btn sm" data-act="flowPre" data-n="'+i+'">'+x[0]+'</button>').join('')+'</div>'+
+    '<div class="tbl-wrap" style="max-height:none"><table class="imps"><thead><tr><th>방문해서 할 일</th>'+P.map(([,l])=>'<th style="width:128px">'+l+'</th>').join('')+'<th style="width:44px"></th></tr></thead><tbody>'+f.s.map((s,n)=>'<tr><td>'+(s.k==='suture'?'<b style="padding:0 4px">실밥 제거</b>':'<input class="input" data-fl="'+n+'" data-fk="t" maxlength="40" placeholder="예: 소독과 상처 확인" value="'+esc(s.t)+'">')+'</td>'+P.map(([k,l])=>'<td><input class="input" data-fl="'+n+'" data-fk="'+k+'" inputmode="numeric" maxlength="3" aria-label="'+esc(s.t+' '+l)+'" value="'+esc(s.d&&s.d[k]!=null?s.d[k]:'')+'"></td>').join('')+'<td><button class="btn sm icon" data-act="flowDel" data-n="'+n+'" title="삭제">'+ic('x')+'</button></td></tr>').join('')+'</tbody></table></div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn sm" data-act="flowAdd">'+ic('plus')+'방문 추가</button><button class="btn sm" data-act="flowLate">'+ic('plus')+'2차 수술 · 본뜨기 · 보철 추가</button>'+(f.s.some(s=>s.k==='suture')?'':'<button class="btn sm" data-act="flowSut">'+ic('plus')+'실밥 제거 추가</button>')+'</div>'+
+    '<div class="row" style="margin-top:16px;flex-wrap:wrap"><span class="small" style="font-weight:700">쉬는 요일</span><div class="seg">'+[...WD].map((w,i)=>'<button class="'+(f.shut.includes(i)?'on':'')+'" data-act="flowShut" data-n="'+i+'" aria-pressed="'+f.shut.includes(i)+'">'+w+'</button>').join('')+'</div><span class="muted small">방문일이 쉬는 요일이면 다음 진료일로 미룹니다. 공휴일은 직접 확인하세요.</span></div>'+
+    '<div class="row" style="margin-top:14px"><span class="muted small">이미 등록한 환자의 일정은 바뀌지 않습니다.</span><span class="sp"></span><button class="btn dark" data-act="flowSave">내원 순서 저장</button></div></div>';
+}
+function flowDraw(){const e=$('#flowCard');if(e)e.outerHTML=flowCard();}
+
 /* ---------- 2. 환자 등록 · 발급 ---------- */
 function blankImp(sd){return {site:'',maker:'',system:'',diameter:'',length:'',lot:'',abutment:'',prosthesis:'',graft:false,placedAt:sd||'',loadedAt:'',warrantyYears:10};}
-function blankForm(){return {editPid:null,name:'',phone:'',birthYear:'',surgeryDate:ymd(today0()),sutureDate:addDays(ymd(today0()),7),procedure:'normal',doctor:CFG.director||'',nextCheckup:'',implants:[blankImp(ymd(today0()))],medOn:[true,true,true,false],medT:['08:00','13:00','19:00','22:00'],medDays:'5',visits:[],gName:'',gRel:'',gPhone:'',easy:false};}
+function blankForm(){const fv=flowDates(ymd(today0()),'normal');return {editPid:null,name:'',phone:'',birthYear:'',surgeryDate:ymd(today0()),sutureDate:fv.suture,procedure:'normal',doctor:CFG.director||'',nextCheckup:'',implants:[blankImp(ymd(today0()))],medOn:[true,true,true,false],medT:['08:00','13:00','19:00','22:00'],medDays:'5',visits:fv.visits,gName:'',gRel:'',gPhone:'',easy:false};}
 function AC_get(){return LS.get('denticheck.ac',{makers:[],systems:{},abut:[],pros:[]});}
 function AC_learn(imps){const a=AC_get();imps.forEach(i=>{if(i.maker&&!a.makers.includes(i.maker)&&!MAKERS.includes(i.maker))a.makers.push(i.maker);if(i.maker&&i.system){a.systems[i.maker]=a.systems[i.maker]||[];if(!a.systems[i.maker].includes(i.system))a.systems[i.maker].push(i.system);}
   if(i.abutment&&!ABUT.includes(i.abutment)&&!a.abut.includes(i.abutment))a.abut.push(i.abutment);if(i.prosthesis&&!PROS.includes(i.prosthesis)&&!a.pros.includes(i.prosthesis))a.pros.push(i.prosthesis);});LS.set('denticheck.ac',a);}
@@ -1016,7 +1057,7 @@ function pageRegister(){
     '<div class="grid g2" style="align-items:start"><div><div class="muted small" style="margin-bottom:8px;font-weight:700">복약 알림 시간</div><div class="meds">'+['아침','점심','저녁','자기 전'].map((l,i)=>'<label class="medc"><input type="checkbox" data-med="'+i+'" data-mf="on"'+(F.medOn[i]?' checked':'')+'><span>'+l+'</span><input class="input" type="time" data-med="'+i+'" data-mf="t" value="'+esc(F.medT[i])+'"></label>').join('')+'</div>'+
     '<div class="grid g2" style="margin-top:12px">'+fld('medDays','복용 일수 (0 = 처방 없음)',0,'inputmode="numeric" maxlength="2"')+'<span></span></div>'+
     '<div class="muted small" style="margin:16px 0 8px;font-weight:700">보호자 (긴급 분류 시 환자 앱에서 보호자에게 알릴 수 있음)</div><div class="grid g3">'+fld('gName','이름',0,'placeholder="홍민지"')+fld('gRel','관계',0,'placeholder="딸"')+fld('gPhone','휴대폰',0,'placeholder="010-0000-0000" inputmode="tel"')+'</div></div>'+
-    '<div><div class="row" style="margin-bottom:8px"><span class="muted small" style="font-weight:700">내원 일정 (실밥 제거일·정기검진일 외 추가 일정)</span><span class="sp"></span><button class="btn sm" data-act="addVisit">'+ic('plus')+'일정 추가</button></div><div id="visRows"></div></div></div></div>'+
+    '<div><div class="row" style="margin-bottom:8px"><span class="muted small" style="font-weight:700">내원 일정 (실밥 제거일, 정기검진일 외). 설정의 내원 순서대로 자동 입력</span><span class="sp"></span><button class="btn sm" data-act="addVisit">'+ic('plus')+'일정 추가</button></div><div id="visRows"></div></div></div></div>'+
   '<div class="row"><span class="muted small">저장하면 카드가 '+(F.editPid?'재발급':'발급')+'되고 환자 등록 QR이 열립니다.</span><span class="sp"></span>'+(F.editPid?'<button class="btn" data-act="newForm">취소</button>':'<button class="btn" data-act="resetForm">입력 초기화</button>')+'<button class="btn dark" data-act="savePatient">'+ic('check')+(F.editPid?'수정 저장 · 카드 재발급':'등록 · 링크 발급')+'</button></div>'+
   '<div class="glass card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">회신 추적</h3><span class="muted small">1일째(1~2일) · 3일째(3~5일) · 7일째(6~9일) 회신 여부 자동 표시</span><span class="sp"></span><div class="search" style="width:240px">'+ic('search')+'<input class="input" id="pq" placeholder="환자 검색" value="'+esc(ST.pq)+'"></div></div><div class="tbl-wrap" style="max-height:none" id="track"></div></div></div>';
 }
@@ -1044,6 +1085,7 @@ function patientList(){return Object.values(ST.patients).filter(p=>p&&p.pid).sor
 function replyState(p,from,to){
   const d=dayOf(p.surgeryDate);
   const has=reportList().some(r=>r.pid===p.pid&&r.day>=from&&r.day<=to);
+  if(!has&&visitsOf(p).some(v=>{const n=Math.round((parseDate(v.date)-parseDate(p.surgeryDate))/86400000);return v.done==='came'&&n>=from&&n<=to;}))return '<span class="rp ok">'+ic('check','width:14px;height:14px')+'내원</span>';
   if(has)return '<span class="rp ok">'+ic('check','width:14px;height:14px')+'회신</span>';
   if(d!=null&&d>to)return '<span class="rp miss"><i class="dot amber"></i>미회신</span>';
   if(d!=null&&d>=from)return '<span class="rp wait"><i class="dot"></i>대기</span>';
@@ -1075,7 +1117,8 @@ async function savePatient(){
     surgeryDate:F.surgeryDate,sutureDate:F.sutureDate||'',procedure:F.procedure,implants:imps,nextCheckup:F.nextCheckup||'',doctor:F.doctor.trim(),cardIssuedAt:new Date().toISOString()};
   const md=parseInt(F.medDays,10)||0,mt=F.medT.filter((t,i)=>F.medOn[i]&&/^\d{2}:\d{2}$/.test(t));
   if(md>0&&mt.length)p.meds={times:mt,days:Math.min(md,60),start:F.surgeryDate};
-  const vis=F.visits.filter(v=>parseDate(v.date)).map(v=>({date:v.date,time:v.time||'',memo:String(v.memo||'').trim()}));if(vis.length)p.visits=vis;
+  const vis=F.visits.filter(v=>parseDate(v.date)).map(v=>{const o={date:v.date,time:v.time||'',memo:String(v.memo||'').trim()};if(v.k)o.k=v.k;if(v.done&&v.date>=F.surgeryDate)o.done=v.done;return o;});if(vis.length)p.visits=vis;
+  if(old&&old.sutureDone&&old.sutureDate===p.sutureDate)p.sutureDone=old.sutureDone;
   if(String(F.gPhone).replace(/\D/g,'').length>=9)p.guardian={name:F.gName.trim(),relation:F.gRel.trim(),phone:F.gPhone.trim()};
   if(F.easy)p.easy=true;
   if(old&&old.joinedAt){p.joinedAt=old.joinedAt;p.joinedVia=old.joinedVia||'web';}
@@ -1093,6 +1136,7 @@ function guideText(p){
   const link=patientLink(p);
   return '['+CFG.clinicName+'] '+p.name+'님, 수술 받으시느라 고생 많으셨습니다.\n\n'+
     '아래 링크를 누르시면 오늘의 회복 안내를 보실 수 있고, 회복 상태를 병원에 바로 보내실 수 있습니다. 내 임플란트 카드도 함께 발급되었습니다.\n\n'+link+'\n\n'+
+    visitsOf(p).filter(v=>leftOf(v.date)>=0&&!v.done).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4).map((v,i)=>(i?'':'[오실 날]\n')+'- '+fmtDot(v.date)+dayName(v.date)+(v.time?' '+v.time:'')+' '+v.memo+'\n').join('')+(visitsOf(p).some(v=>leftOf(v.date)>=0&&!v.done)?'\n':'')+
     '- 수술 다음 날, 3일째, 7일째에 한 번씩 보내 주세요.\n- 궁금한 점은 앱의 [메시지]로 병원에 물어보실 수 있습니다.\n- 안드로이드 휴대폰은 덴티체크 앱을 설치하면 약 시간·내원일을 알림으로 받습니다.\n- 링크를 잃어버리시면 병원코드 '+CFG.code+' 와 고유번호로 다시 연결할 수 있습니다.\n- 이 앱은 진단이나 처방을 하지 않습니다. 급한 증상은 바로 전화 주세요.\n\n'+
     '문의 '+(CFG.clinicPhone||'')+(p.sutureDate?'\n실밥 제거 예정일 '+fmtDot(p.sutureDate):'');
 }
@@ -1399,7 +1443,7 @@ function pageCare(){
 
 /* ---------- 5. 시스템 설정 ---------- */
 function pageSettings(){
-  const c=CFG;
+  const c=CFG;ST.flow=null;
   return '<div class="page-h"><div><h2>설정</h2></div></div>'+
   '<div class="grid g2"><div class="glass card"><h3>병원 정보</h3><div class="grid g2">'+
     '<label class="f"><span>병원명 <i>*</i></span><input class="input" id="sName" value="'+esc(c.clinicName)+'"></label><label class="f"><span>대표번호 <i>*</i></span><input class="input" id="sPhone" value="'+esc(c.clinicPhone)+'"></label>'+
@@ -1414,6 +1458,7 @@ function pageSettings(){
   '<div class="glass card"><h3>알림 · 기타</h3><div class="row"><button class="btn" data-act="toggleSound">'+ic(ST.sound?'bell':'belloff')+(ST.sound?'알림음 켜짐':'알림음 꺼짐')+'</button><button class="btn" data-act="testSound">알림음 시험</button><button class="btn" data-act="notifyPerm">'+ic('bell')+'바탕화면 알림 허용</button></div>'+
     '<div class="notice info" style="margin-top:14px"><b>의료법 안전장치</b><br>덴티체크는 의학적 진단이나 처방을 자동으로 내리지 않습니다. 환자가 보낸 회복 기록을 담당 의료진에게 전달하고 확인 순서를 정리하는 도구이며, 판단·안내·처방은 담당 의료진이 직접 합니다. <a href="../privacy/" target="_blank" rel="noopener">개인정보처리방침</a></div>'+
     '<div class="row" style="margin-top:14px"><span class="small muted">이 PC의 병원 설정을 지우고 처음 화면으로 돌아갑니다 (서버 데이터는 지워지지 않음)</span><span class="sp"></span><button class="btn sm danger'+(ST.delArm==='reset'?' armed':'')+'" data-act="resetPc">'+(ST.delArm==='reset'?'한 번 더 누르면 초기화':'이 PC 초기화')+'</button></div></div></div>'+
+  flowCard()+
   '<div class="glass card" style="margin-top:14px"><h3>환자 앱 안내 (병원 기준)</h3><p class="muted small" style="margin-top:-4px">환자 앱 [병원] 화면과 [회복 확인]의 생활 안내에 그대로 표시됩니다. 앱이 판단하지 않고, 병원이 정한 기간만 날짜로 바꿔 보여 줍니다.</p><div class="grid g2" style="align-items:start">'+
     '<label class="f"><span>진료 시간</span><textarea class="input" id="sHours" style="min-height:150px" placeholder="평일 09:30 ~ 18:30&#10;점심 13:00 ~ 14:00&#10;토요일 09:30 ~ 14:00&#10;일요일 · 공휴일 휴진">'+esc(c.hours||'')+'</textarea></label>'+
     '<div><div class="muted small" style="font-weight:700;margin-bottom:8px">생활 안내 기간 (수술 후 며칠째부터 가능하다고 안내할지)</div><div class="grid g2">'+LIFE_ITEMS.map(([k,l])=>'<label class="f"><span>'+esc(l)+'</span><div class="row" style="flex-wrap:nowrap"><input class="input" id="sL_'+k+'" value="'+esc(lifeOf(c)[k])+'" inputmode="numeric" maxlength="3" style="width:90px"><span class="muted small">일째부터</span></div></label>').join('')+'</div></div></div>'+
@@ -1474,7 +1519,7 @@ function setupTab(t){
   [['login','paneLogin','tabLogin'],['new','paneNew','tabNew'],['reset','paneReset',null]].forEach(([k,pane,tab])=>{$('#'+pane).classList.toggle('hidden',k!==t);if(tab)$('#'+tab).classList.toggle('on',k===t||(t==='reset'&&k==='login'));});
   const f={login:$('#lCode').value?'#lPw':'#lCode',new:'#wName',reset:'#rCode'}[t];setTimeout(()=>{const el=$(f);if(el)el.focus();},30);
 }
-function cfgFrom(code,c){return {code,hours:c.hours||'',life:lifeOf(c),clinicName:c.clinicName,clinicPhone:c.clinicPhone||'',address:c.address||'',director:c.director||'',createdAt:c.createdAt||new Date().toISOString()};}
+function cfgFrom(code,c){return {code,flow:c.flow||null,hours:c.hours||'',life:lifeOf(c),clinicName:c.clinicName,clinicPhone:c.clinicPhone||'',address:c.address||'',director:c.director||'',createdAt:c.createdAt||new Date().toISOString()};}
 function enter(cfg){CFG=cfg;ST.ended=false;LS.set('denticheck.config',CFG);LS.set('denticheck.lastCode',CFG.code);closeModal(true);}
 async function busyRun(fn){if(ST.authBusy)return;ST.authBusy=true;const bs=document.querySelectorAll('#dlg .btn.block');bs.forEach(b=>b.disabled=true);try{await fn();}finally{ST.authBusy=false;bs.forEach(b=>b.disabled=false);}}
 function pwWeak(a,code){
@@ -1638,6 +1683,19 @@ const ACT={
   msgSel(t){ST.msgSel=t.dataset.pid;renderMsgList();renderThread();markRead(ST.msgSel);setTimeout(()=>{const m=$('#mtext');if(m)m.focus();},30);},
   quick(t){const m=$('#mtext');if(m){m.value=QUICK[+t.dataset.i];m.focus();}},
   async msgSend(t){const m=$('#mtext');if(!m||!m.value.trim())return toast('보낼 내용을 입력하세요');t.disabled=true;const ok=await sendMsg(ST.msgSel,m.value);t.disabled=false;if(ok){m.value='';renderMsgList();renderBubbles();}},
+  flowPre(t){ST.flow.s=FLOW_PRE[+t.dataset.n][1].map(([n,d,s])=>Object.assign({t:n,d:all4(d)},s?{k:'suture'}:{}));flowDraw();},
+  flowAdd(){ST.flow.s.push({t:'',d:{}});flowDraw();const i=document.querySelectorAll('#flowCard [data-fk=t]');if(i.length)i[i.length-1].focus();},
+  flowLate(){['2차 수술','보철 본뜨기','보철 장착'].forEach(t=>{if(!ST.flow.s.some(s=>s.t===t))ST.flow.s.push({t,d:{}});});flowDraw();toast('수술 후 며칠째인지 병원 기준으로 적어 주세요. 필요 없는 줄은 지우세요');},
+  flowSut(){ST.flow.s.push({t:'실밥 제거',k:'suture',d:all4(7)});flowDraw();},
+  flowDel(t){ST.flow.s.splice(+t.dataset.n,1);flowDraw();},
+  flowShut(t){const n=+t.dataset.n,s=ST.flow.shut;ST.flow.shut=s.includes(n)?s.filter(x=>x!==n):s.concat(n);if(ST.flow.shut.length>6){ST.flow.shut=s;toast('진료하는 요일이 하루는 있어야 합니다');}flowDraw();},
+  async flowSave(){const s=[];for(const x of ST.flow.s){const n=String(x.t||'').trim(),d={};if(!n)return toast('방문해서 할 일을 적어 주세요');for(const k in PROC){const v=String(x.d&&x.d[k]!=null?x.d[k]:'').trim();if(v==='')continue;if(!/^\d{1,3}$/.test(v))return toast(n+'의 날짜를 숫자로 적어 주세요');d[k]=+v;}if(!Object.keys(d).length)return toast(n+'에 며칠째인지 하나 이상 적어 주세요');s.push(Object.assign({t:n,d},x.k?{k:x.k}:{}));}
+    if(!s.length)return toast('방문을 하나 이상 남겨 주세요');s.sort((a,b)=>Math.min(...Object.values(a.d))-Math.min(...Object.values(b.d)));CFG.flow={s,shut:ST.flow.shut.slice().sort()};LS.set('denticheck.config',CFG);ST.flow=null;if(!(ST.form&&(ST.form.editPid||ST.form.name)))ST.form=null;flowDraw();
+    try{await Store.putConfig();toast('내원 순서를 저장했습니다. 새로 등록하는 환자부터 적용됩니다');}catch(e){toast('서버 저장에 실패했습니다. 인터넷 연결을 확인하세요');}},
+  async visMark(t){const p=ST.patients[t.dataset.pid],i=t.dataset.i,v=t.dataset.v;if(!p)return;const d=i==='s'?{sutureDone:v||null}:{visits:Object.values(p.visits||[]).map((x,n)=>{x=Object.assign({},x);if(String(n)===i){if(v)x.done=v;else delete x.done;}return x;})};
+    try{await Store.patch('patients',p.pid,d);Object.assign(p,d);renderPage();renderNav();}catch(e){toast('저장 실패. 인터넷 연결을 확인하세요');}},
+  async visAsk(t){const p=ST.patients[t.dataset.pid];if(!p)return;const v=visitsOf(p).find(x=>x.i===t.dataset.i);if(await sendMsg(p.pid,p.name+'님, '+fmtDot(v.date).slice(5)+dayName(v.date)+' '+v.memo+' 방문일에 뵙지 못했습니다.\n오실 수 있는 날짜를 예약 요청으로 보내 주시거나 '+(CFG.clinicPhone||'병원')+'로 전화 주세요.',true))toast(p.name+'님 앱으로 보냈습니다');},
+  visRep(t){ST.sel=t.dataset.id;go('monitor');markOpened(t.dataset.id);},
   careMsg(t){ST.msgSel=t.dataset.pid;ST.mq='';go('messages');},
   async bookDone(t){const pid=t.dataset.pid,mid=t.dataset.mid;try{await Store.patch('messages/'+encodeURIComponent(pid),mid,{handled:true});const m=ST.msgs[pid]&&ST.msgs[pid][mid];if(m)m.handled=true;toast('예약 요청을 처리 완료로 표시했습니다');renderNav();if(ST.page==='care')renderPage();else{ST._thSig='';renderBubbles();renderMsgList();}}catch(e){toast('저장 실패');}},
   async recallSend(t){const p=ST.patients[t.dataset.pid];if(!p)return;if(await sendMsg(p.pid,recallText(p),true))toast(p.name+'님 앱으로 정기검진 안내를 보냈습니다');},
@@ -1656,11 +1714,13 @@ document.addEventListener('input',e=>{
   if(t.id==='q'){ST.q=t.value;renderList();return;}
   if(t.id==='pq'){ST.pq=t.value;renderTrack();return;}
   if(t.id==='mq'){ST.mq=t.value;renderMsgList();return;}
-  if(t.dataset.vis!=null){ST.form.visits[+t.dataset.vis][t.dataset.vf]=t.value;return;}
+  if(t.dataset.vis!=null){const v=ST.form.visits[+t.dataset.vis];v[t.dataset.vf]=t.value;if(t.dataset.vf!=='time')delete v.k;return;}
+  if(t.dataset.fl!=null){const s=ST.flow.s[+t.dataset.fl];if(t.dataset.fk==='t')s.t=t.value;else{s.d=s.d||{};s.d[t.dataset.fk]=t.value;}return;}
   if(t.dataset.med!=null){const i=+t.dataset.med;if(t.dataset.mf==='on')ST.form.medOn[i]=t.checked;else ST.form.medT[i]=t.value;return;}
   if(t.id==='cq'){renderCardList();return;}
   if(t.dataset.ff){const k=t.dataset.ff;ST.form[k]=t.value;
-    if(k==='surgeryDate'&&parseDate(t.value)){ST.form.implants.forEach(i=>{if(!i.placedAt||i._autoPlaced!==false)i.placedAt=t.value;});const sut=document.querySelector('[data-ff=sutureDate]');if(sut){ST.form.sutureDate=addDays(t.value,7);sut.value=ST.form.sutureDate;}renderImpRows();}
+    if(k==='surgeryDate'&&parseDate(t.value)){ST.form.implants.forEach(i=>{if(!i.placedAt||i._autoPlaced!==false)i.placedAt=t.value;});const sut=document.querySelector('[data-ff=sutureDate]');if(sut)flowFill();renderImpRows();}
+    if(k==='procedure'&&!ST.form.editPid)flowFill();
     return;}
   if(t.dataset.imp!=null){const i=ST.form.implants[+t.dataset.imp];const f=t.dataset.f;i[f]=t.type==='checkbox'?t.checked:t.value;if(f==='placedAt')i._autoPlaced=false;
     if(f==='maker'){const dl=document.getElementById('dlSys'+t.dataset.imp);if(dl)dl.innerHTML=sysListFor(i.maker).map(x=>'<option value="'+esc(x)+'">').join('');}}
@@ -1679,7 +1739,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#lightbox').clas
 
 /* 화면 오류를 운영팀 관제로 알린다 (오류 문구와 버전만, 한 번 켤 때 최대 3건) */
 let _en=0;function hqErr(m){ try{ m=String(m||'').slice(0,280); const code=(CFG&&CFG.code); if(!m||!code||_en>=3||/Script error|ResizeObserver|Load failed|Failed to fetch|NetworkError|AbortError|aborted/i.test(m)||!/^https:/.test(location.protocol)) return; _en++;
-  fetch(SERVER+'/denticheck/hq/err/'+'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({at:{'.sv':'timestamp'},app:'clinic',msg:m,code,b:'202612270400',ua:navigator.userAgent.slice(0,150)})}).catch(()=>{}); }catch(e){} }
+  fetch(SERVER+'/denticheck/hq/err/'+'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({at:{'.sv':'timestamp'},app:'clinic',msg:m,code,b:'202612272100',ua:navigator.userAgent.slice(0,150)})}).catch(()=>{}); }catch(e){} }
 window.addEventListener('error',e=>hqErr(e.message+' @'+(e.lineno||''))); window.addEventListener('unhandledrejection',e=>hqErr(e.reason&&(e.reason.message||e.reason)));
 
 /* ---------- 시작 ---------- */
@@ -1728,7 +1788,7 @@ $('#dlg').addEventListener('input',e=>{if(e.target.classList.contains('code-in')
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612270400';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612272100';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>

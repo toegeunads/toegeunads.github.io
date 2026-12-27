@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p+ObhJdvw/HADX3RlITFoMcPL0JmOUXGvO1Im9rgAAk=' 'sha256-uFHA6zpe2B2K15cYyOll3bJtoJtj7ds72qkUgks678g=' 'sha256-zqie2P5eZ9fHgQLVjsXjg/j9dYCgF9rSEZhuVu7/t1c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p+ObhJdvw/HADX3RlITFoMcPL0JmOUXGvO1Im9rgAAk=' 'sha256-d/wNtBuV2CQgPahXLIE08wUPQWq2S4cMsp15vUYZy+0=' 'sha256-q6KC1qOmA45stvBecptb4q/KO7mQ6MgvEWQcQse1v/Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <script>if(top!==self){document.documentElement.style.display='none';try{top.location=self.location.href}catch(e){}}</script>
@@ -470,6 +470,8 @@ body.booting #intro *{animation-play-state:paused!important}
 .tring img{position:absolute;left:50%;top:50%;width:46%;transform:translate(-50%,-50%)}
 #timer.run .tring img{animation:brushBob 1.1s ease-in-out infinite}
 @keyframes brushBob{0%,100%{transform:translate(-50%,-50%) rotate(-4deg)}50%{transform:translate(-50%,-53%) rotate(4deg)}}
+.vsoon p{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 6px}.vsoon p span{color:var(--sub)}.vsoon .row{margin-top:14px}.vsoon .btn{flex:1}
+.ezvis{background:#fff;border-radius:24px;padding:24px 22px;margin-bottom:14px}.ezvis>b{display:block;font-size:1.7rem;line-height:1.3;letter-spacing:-.03em}.ezvis p{font-size:1.25rem;line-height:1.5;margin:10px 0 16px}
 .tzone{margin-top:28px;font-size:1.9rem;font-weight:700;color:var(--ink);letter-spacing:-.04em;text-align:center}
 .ttime{font-size:3.4rem;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1.2}
 #timer .tgo{margin-top:auto}
@@ -1641,8 +1643,8 @@ function lifetimePanel(){
 /* ---------- 일정 (실밥 · 내원 · 정기검진 · 복약) ---------- */
 function schedule(){
   const p=S.patient||{}, out=[];
-  if(p.sutureDate) out.push({date:p.sutureDate,time:'',kind:'visit',label:'실밥 뽑는 날'});
-  (p.visits||[]).forEach(v=>v&&v.date&&out.push({date:v.date,time:v.time||'',kind:'visit',label:v.memo||'병원 방문'}));
+  if(p.sutureDate) out.push({date:p.sutureDate,time:'',kind:'visit',label:'실밥 뽑는 날',done:p.sutureDone});
+  Object.values(p.visits||[]).forEach(v=>v&&v.date&&out.push({date:v.date,time:v.time||'',kind:'visit',label:v.memo||'병원 방문',done:v.done}));
   if(p.nextCheckup) out.push({date:p.nextCheckup,time:'',kind:'checkup',label:'정기검진'});
   const m=p.meds; if(m&&m.days>0&&m.times&&m.times.length){ const end=addDaysS(m.start||p.surgeryDate,m.days-1); out.push({date:end,time:'',kind:'med',label:'약 다 먹는 날 ('+m.times.length+'번씩 '+m.days+'일)'}); }
   return out.filter(x=>parseDate(x.date)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
@@ -1655,9 +1657,10 @@ function buildReminders(){
   const add=(kind,t,title,body)=>{ if(P[kind]&&t>Date.now()+30000) out.push({kind,at:t,title,body}); };
   const m=p.meds;
   if(m&&m.days>0) for(let k=0;k<Math.min(m.days,60);k++) (m.times||[]).forEach(tm=>add('med',at(addDaysS(m.start||p.surgeryDate,k),tm),'약 드실 시간이에요',cn+'에서 받은 약을 시간 맞춰 드세요. ('+(k+1)+'일째)'));
-  [1,3,7].forEach(d=>add('check',at(addDaysS(p.surgeryDate,d),'10:00'),'오늘 회복 상태를 보내 주세요','수술 '+d+'일째예요. 덴티체크를 열어 1분이면 끝나요.'));
-  if(p.sutureDate){ add('visit',at(addDaysS(p.sutureDate,-1),'19:00'),'내일은 실밥 뽑는 날이에요',cn+'에 방문해 주세요.'); add('visit',at(p.sutureDate,'08:30'),'오늘 실밥 뽑는 날이에요',cn+'에 방문해 주세요.'); }
-  (p.visits||[]).forEach(v=>{ if(!v||!v.date) return; const lab=v.memo||'병원 방문'; add('visit',at(addDaysS(v.date,-1),'19:00'),'내일 '+(v.time?v.time+' ':'')+lab,cn+' 방문 일정이에요.');
+  const vd=schedule().filter(x=>x.kind==='visit').map(x=>x.date); /* 병원에 오는 날은 의료진이 직접 보므로 상태 보내기 알림을 쉰다 */
+  [1,3,7].filter(d=>!vd.includes(addDaysS(p.surgeryDate,d))).forEach(d=>add('check',at(addDaysS(p.surgeryDate,d),'10:00'),'오늘 회복 상태를 보내 주세요','수술 '+d+'일째예요. 덴티체크를 열어 1분이면 끝나요.'));
+  if(p.sutureDate&&!p.sutureDone){ add('visit',at(addDaysS(p.sutureDate,-1),'19:00'),'내일은 실밥 뽑는 날이에요',cn+'에 방문해 주세요.'); add('visit',at(p.sutureDate,'08:30'),'오늘 실밥 뽑는 날이에요',cn+'에 방문해 주세요.'); }
+  Object.values(p.visits||[]).forEach(v=>{ if(!v||!v.date||v.done) return; const lab=v.memo||'병원 방문'; add('visit',at(addDaysS(v.date,-1),'19:00'),'내일 '+(v.time?v.time+' ':'')+lab,cn+' 방문 일정이에요.');
     add('visit',v.time?at(v.date,v.time)-7200000:at(v.date,'08:30'),'오늘 '+(v.time?v.time+' ':'')+lab,cn+' 방문 일정이에요.'); });
   if(p.nextCheckup){ add('checkup',at(addDaysS(p.nextCheckup,-7),'10:00'),'정기검진이 일주일 남았어요','예약하지 않으셨다면 덴티체크에서 예약을 요청해 주세요.'); add('checkup',at(p.nextCheckup,'09:00'),'오늘은 정기검진일이에요',cn+'에 방문해 주세요.'); }
   if(P.brush) for(let k=0;k<14;k++){ const dd=addDaysS(ymd(today0()),k); add('brush',at(dd,'08:30'),'아침 양치 하셨나요?','덴티체크에서 양치를 체크하면 연속 기록이 이어져요.'); add('brush',at(dd,'21:30'),'자기 전 양치 시간이에요','임플란트 주변을 부드럽게 닦아 주세요.'); }
@@ -1690,10 +1693,10 @@ function renderClinic(){
     (c.director?'<div class="ci">'+ic('user')+'<div><small>대표 원장</small><b>'+esc(c.director)+'</b></div></div>':'')+'</div>'+
     '<div class="row" style="margin-top:16px">'+(c.clinicPhone?'<a class="btn dark" href="'+telHref(c.clinicPhone)+'">'+ic('phone')+'전화 걸기</a>':'')+(c.address?'<a class="btn" href="https://map.naver.com/p/search/'+encodeURIComponent(c.address)+'" target="_blank" rel="noopener">'+ic('pin')+'지도 보기</a>':'')+'</div></div>';
   if(linkedOk()){
-    const sc=schedule(), up=sc.filter(x=>leftDays(x.date)>=0), past=sc.filter(x=>leftDays(x.date)<0);
+    const sc=schedule(), up=sc.filter(x=>leftDays(x.date)>=0&&x.done!=='came'), past=sc.filter(x=>leftDays(x.date)<0||x.done==='came');
     h+='<div class="glass panel"><div class="headrow" style="align-items:center"><h2 class="mt0">내 일정</h2><button class="btn sm" data-act="bookOpen" data-k="visit">'+ic('cal')+'예약 요청</button></div>'+
       (up.length?'<ul class="sched">'+up.map(x=>{ const n=leftDays(x.date); return '<li class="'+(n===0?'today':'')+'"><div class="dd"><b>'+esc(fmtShort(x.date))+'</b>'+(x.time?'<small>'+esc(x.time)+'</small>':'')+'</div><div class="lb">'+esc(x.label)+'</div><span class="left">'+esc(leftText(n))+'</span></li>'; }).join('')+'</ul>':'<p class="sub">다가오는 일정이 없어요.</p>')+
-      (past.length?'<details class="acc"><summary>지난 일정 '+past.length+'개'+ic('chev','chev')+'</summary><div class="in"><ul class="sched past">'+past.map(x=>'<li><div class="dd"><b>'+esc(fmtShort(x.date))+'</b></div><div class="lb">'+esc(x.label)+'</div></li>').join('')+'</ul></div></details>':'')+'</div>';
+      (past.length?'<details class="acc"><summary>지난 일정 '+past.length+'개'+ic('chev','chev')+'</summary><div class="in"><ul class="sched past">'+past.map(x=>'<li><div class="dd"><b>'+esc(fmtShort(x.date))+'</b></div><div class="lb">'+esc(x.label)+(x.done==='came'?' (다녀옴)':'')+'</div></li>').join('')+'</ul></div></details>':'')+'</div>';
     h+='<button class="btn block" style="margin-bottom:12px" data-act="settingsOpen">'+ic('gear')+'알림 · 보호자 · 연결 정보는 설정에서</button>';
   }
   return h+disclaimer();
@@ -2138,6 +2141,7 @@ function renderEasy(){
 function ezHome(){
   const nm=myName(), cn=S.clinic&&S.clinic.clinicName, ph=S.clinic&&S.clinic.clinicPhone, d=curDay(), life=isLife(), linked=S.mode==='linked'&&!!S.patient, sent=sentToday(), un=linked?unreadClinic():0;
   let h='<div class="ezhi"><img src="img/mascot.png" alt=""><div><p>'+(cn?esc(cn):'덴티체크')+'</p><h1>'+(nm?esc(nm)+'님, 안녕하세요':'안녕하세요')+'</h1><b>'+(life?'오늘도 잇몸 건강 챙겨요':linked||S.setupDone?(d<=0?'오늘 수술하셨어요':'수술 후 '+d+'일째예요'):'오늘 몸 상태를 알려 주세요')+'</b></div></div>'+notifCard();
+  { const v=visitSoon(); if(v) h+='<div class="ezvis"><b>'+(v.miss?'방문 날짜를<br>다시 잡아 주세요':v.w+'<br>병원에 오세요')+'</b><p>'+esc(v.label)+'<br>'+esc(fmtDate(v.date)+(v.time?' '+v.time:''))+'</p>'+((S.clinic||{}).clinicPhone?'<a class="ezbtn" href="'+telHref(S.clinic.clinicPhone)+'">'+ic('phone')+'<span><b>'+(v.miss?'병원에 전화하기':'못 오시면 전화하기')+'</b></span></a>':'')+'</div>'; }
   if(!life) h+='<button class="ezmain'+(sent?' done':'')+'" data-act="ezStart">'+ic(sent?'check':'pulse')+'<b>'+(sent?'오늘 상태를 보냈어요':'오늘 상태 보내기')+'</b><small>'+(sent?'달라진 것이 있으면 눌러서 다시 보내세요':'질문에 하나씩 답하면 돼요')+'</small></button>';
   else{ const done=brushGet();
     h+='<div class="ezbrush">'+BRUSH.map(([l,icn],i)=>'<button class="bslot" data-act="brush" data-i="'+i+'" aria-pressed="'+(done.includes(i)?'true':'false')+'">'+ic(done.includes(i)?'check':icn)+'<span>'+l+' 양치</span></button>').join('')+'</div>'+
@@ -2371,11 +2375,23 @@ IC.pill='<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(
 IC.house='<path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z"/>';
 function nextEvent(){
   const p=S.patient||{}, L=[];
-  if(p.sutureDate) L.push(['실밥 제거',p.sutureDate]);
-  (p.visits||[]).forEach(v=>L.push([v.memo||'병원 방문',v.date,v.time]));
+  if(p.sutureDate&&!p.sutureDone) L.push(['실밥 제거',p.sutureDate]);
+  Object.values(p.visits||[]).filter(v=>v&&!v.done).forEach(v=>L.push([v.memo||'병원 방문',v.date,v.time]));
   if(p.nextCheckup) L.push(['정기검진',p.nextCheckup]);
   const f=L.map(x=>({t:x[0],d:x[1],tm:x[2]||'',n:leftDays(x[1])})).filter(x=>x.n!=null&&x.n>=0).sort((a,b)=>a.n-b.n);
   return f[0]||null;
+}
+/* 방문이 가까우면(오늘, 내일, 모레) 맨 위에 알리고, 놓친 방문은 날짜를 다시 잡게 한다 */
+function visitSoon(){
+  if(!linkedOk()) return null; const V=schedule().filter(x=>x.kind==='visit'&&x.done!=='came').map(x=>Object.assign(x,{n:leftDays(x.date)}));
+  const x=V.find(x=>x.n>=0&&x.n<=2&&!x.done); if(x) return Object.assign({miss:false,w:['오늘','내일','모레'][x.n]},x);
+  const m=V.filter(x=>x.done==='missed'&&x.n>=-7).pop(); return m?Object.assign({miss:true},m):null;
+}
+function visitTip(l){ return /소독|드레싱|상처/.test(l)?'아프지 않아도 상처를 확인하러 오세요.':/실밥/.test(l)?'실밥은 직접 뽑지 말고 병원에서 뽑으세요.':''; }
+function visitCard(){
+  const v=visitSoon(); if(!v) return ''; const c=S.clinic||{};
+  return '<div class="glass panel vsoon"><h2 class="mt0">'+(v.miss?'방문 날짜를 다시 잡아 주세요':v.w+' 병원에 오시는 날이에요')+'</h2><p><b>'+esc(v.label)+'</b><span>'+esc(fmtDate(v.date)+(v.time?' '+v.time:''))+'</span></p>'+(v.miss?'':visitTip(v.label)?'<p class="sub">'+visitTip(v.label)+'</p>':'')+
+    '<div class="row"><button class="btn'+(v.miss?' dark':'')+'" data-act="bookOpen" data-k="visit">'+(v.miss?'날짜 요청하기':'날짜 바꾸기')+'</button>'+(c.clinicPhone?'<a class="btn" href="'+telHref(c.clinicPhone)+'">'+ic('phone')+'전화하기</a>':'')+'</div></div>';
 }
 function medTimesToday(){ const m=(S.patient||{}).meds; if(!m||!m.times||!m.start) return null; const n=daysBetween(parseDate(m.start),today0()); return n>=0&&n<(m.days||0)?m.times:null; }
 function greet(){ const h=new Date().getHours(); return h<5?'편안한 밤이에요':h<11?'좋은 아침이에요':h<17?'좋은 오후예요':'편안한 저녁이에요'; }
@@ -2385,7 +2401,7 @@ function renderHome(){
   let h='<div class="hero homehero">'+SWOOSH+'<img class="masc" src="img/mascot.png" alt=""><div class="ht"><p class="hg">'+(c.clinicName?esc(c.clinicName):'덴티체크')+'</p>'+
     '<p class="hd">'+nm+greet()+'</p><span class="pill">'+ic(life?'brush':'cal')+(life?(streak()?'양치 연속 '+streak()+'일':'평생 관리 중'):linked||S.setupDone?(d<=0?'오늘 수술했어요':'수술 후 '+d+'일째'):'오늘 상태를 알려 주세요')+'</span></div>'+
     (linked&&!life?arcSvg(Math.min(d,14)/14,{h:50,light:true,marks:[0,7/14,1],labels:['수술한 날','1주','2주']}):'')+'</div>';
-  h+=notifCard();
+  h+=notifCard()+visitCard();
   /* 오늘 할 일 */
   const todo=[];
   if(!life) todo.push(sent?['ok','check','오늘 상태를 보냈어요','병원에서 확인할게요','tab','recover']:['go','pulse','오늘 상태 보내기','1분이면 끝나요','tab','recover']);
@@ -2414,7 +2430,7 @@ function renderHome(){
 
 /* 화면 오류를 운영팀 관제로 알린다 (오류 문구와 버전만, 한 번 켤 때 최대 3건) */
 let _en=0;function hqErr(m){ try{ m=String(m||'').slice(0,280); const code=S.code; if(!m||!code||_en>=3||/Script error|ResizeObserver|Load failed|Failed to fetch|NetworkError|AbortError|aborted/i.test(m)||!/^https:/.test(location.protocol)) return; _en++;
-  fetch(SERVER+'/denticheck/hq/err/'+'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({at:{'.sv':'timestamp'},app:'patient',msg:m,code,b:'202612270400',ua:navigator.userAgent.slice(0,150)})}).catch(()=>{}); }catch(e){} }
+  fetch(SERVER+'/denticheck/hq/err/'+'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({at:{'.sv':'timestamp'},app:'patient',msg:m,code,b:'202612272100',ua:navigator.userAgent.slice(0,150)})}).catch(()=>{}); }catch(e){} }
 window.addEventListener('error',e=>hqErr(e.message+' @'+(e.lineno||''))); window.addEventListener('unhandledrejection',e=>hqErr(e.reason&&(e.reason.message||e.reason)));
 /* 운영팀 공지: 앱을 열 때와 다시 볼 때 확인 */
 async function hqNotice(){ try{ const r=await fetchT(SERVER+'/denticheck/hq/control/notice/patient.json'); if(!r.ok) return; const n=await r.json(); let el=$('#hqn'); if(!n||n.id===LS.get('denticheck.noticeSeen','')||(n.until&&n.until<Date.now())){ if(el) el.remove(); return; }
@@ -2552,7 +2568,7 @@ Object.assign(ACT,{
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612270400';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612272100';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>
