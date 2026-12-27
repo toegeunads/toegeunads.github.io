@@ -244,7 +244,7 @@ async def main():
         await c.evaluate("window._x=0"); evil='"><img src=x onerror="window._x=1"><script>window._x=1</script>'
         put(['denticheck','clinics',CODE,'reports','r"><img src=x onerror=window._x=1>'],{'id':'r"><img src=x onerror=window._x=1>','code':CODE,'pid':pid2,'name':evil,'phone':evil,'site':evil,'procedure':evil,'jaw':evil,'day':evil,'bleeding':evil,'swelling':evil,'pain':evil,'med':evil,'memo':evil,'signs':{'numb':True,evil:True},'rules':[evil],'heard':[evil],'photo':'x" onerror="window._x=1','status':'new','createdAt':evil,'patientLevel':evil,'source':evil})
         put(['denticheck','clinics',CODE,'messages',pid2,'evil'],{'id':'evil','from':'patient','text':evil,'at':evil,'type':'booking','want':evil})
-        for pg in ('monitor','messages','register','cards','care','stats','settings'):
+        for pg in ('today','monitor','messages','register','cards','care','stats','settings'):
             await c.evaluate(f"sync(true).then(()=>go('{pg}'))"); await c.wait_for_timeout(500)
             await c.evaluate("(()=>{const r=Object.values(ST.reports).find(x=>String(x.name).includes('onerror'));if(r&&ST.page==='monitor'){ST.sel=r.id;renderList();renderInsp();}const m=document.querySelector('[data-act=msgSel],[data-act=openMsg]');if(m)m.click()})()"); await c.wait_for_timeout(400)
         ok('나쁜 코드를 넣은 기록과 메시지가 실행되지 않음',await c.evaluate("window._x===0&&!document.querySelector('img[onerror],[onerror]')")); ERR[:]=[e for e in ERR if '/clinic/x' not in e]
@@ -267,7 +267,7 @@ async def main():
         # 9. 나머지 화면 배치
         for t in ['home','recover','log','card','clinic','settings']:
             await a.evaluate("t=>{S.done=null;S.tab=t;render()}",t); await a.wait_for_timeout(500); await layout(a,'환자 '+t)
-        for t in ['monitor','register','cards','care','stats','settings']:
+        for t in ['today','monitor','register','cards','care','stats','settings']:
             await c.evaluate("t=>go(t)",t); await c.wait_for_timeout(300); await layout(c,'병원 '+t)
         # 10. 병원별 내원 순서
         await c.evaluate("go('settings')"); await c.click('[data-act=flowPre][data-n="0"]'); ok('예시: 뼈이식과 상악동은 실밥 14일째',await c.evaluate("(d=>d.normal===7&&d.nerve===7&&d.gbr===14&&d.sinus===14)(ST.flow.s.find(s=>s.k==='suture').d)")); await c.fill('[data-fl="1"][data-fk=sinus]','14'); await c.click('[data-act=flowAdd]'); await c.fill('[data-fl="2"][data-fk=t]','코 상태 확인'); await c.fill('[data-fl="2"][data-fk=sinus]','4')
@@ -298,6 +298,25 @@ async def main():
         ok('다녀감을 누르면 환자 앱 안내가 사라짐',await until(z,"S.patient&&S.patient.visits[0].done==='came'&&!document.querySelector('.ezvis')"))
         await c.click(w('안오심','missed')); await c.click("tr:has-text('안오심') [data-act=visAsk]"); q=await c.evaluate("Object.values(ST.patients).find(p=>p.name==='안오심').pid")
         await c.wait_for_timeout(800); ok('안 오신 환자에게 날짜 묻기',any('뵙지 못했습니다' in m['text'] for m in (get(['denticheck','clinics',CODE,'messages',q]) or {}).values())); await shot(c,'clinic_visits_done')
+        # 11. 오늘 할 일, 한눈에 보기, 전화 응대, 증상별 안내
+        P=['denticheck','clinics',CODE,'patients']; await reg2('전화할분',1); await c.click('[data-act=savePatient]'); await until(c,"document.querySelector('#guideTxt')"); await c.click('[data-act=closeModal]')
+        q1=await c.evaluate("(()=>{const p=Object.values(ST.patients).find(p=>p.name==='전화할분');delete p.visits;return p.pid})()"); get(P+[q1]).pop('visits',None); await c.evaluate("go('today')"); await c.wait_for_timeout(400)
+        cr="section:has-text('안부 전화') .tdr:has-text('전화할분')"; ok('회신도 내원도 없는 1일째 환자가 안부 전화에 나옴',await c.locator(cr).count()==1 and '감각' in await c.inner_text(cr)); await layout(c,'오늘 할 일'); await shot(c,'clinic_today')
+        n0=await c.evaluate("todayCount()"); await c.click(cr+" [data-v=miss]"); await until(c,"document.querySelector('#content').innerText.includes('부재중')"); ok('부재중이면 목록에 남음',(get(P+[q1,'calls','d1']) or {}).get('r')=='miss' and await c.evaluate("todayCount()")==n0)
+        await c.click(cr+" [data-v=done]"); await until(c,"!callDue().some(x=>x.p.name==='전화할분')"); ok('통화하면 목록에서 빠지고 횟수가 남음',(get(P+[q1,'calls','d1']) or {}).get('n')==2 and await c.evaluate("todayCount()")==n0-1)
+        await c.evaluate(f"ACT.editPatient({{dataset:{{pid:'{q1}'}}}})"); await c.click('[data-act=savePatient]'); await until(c,"document.querySelector('#guideTxt')"); await c.click('[data-act=closeModal]'); ok('환자 정보를 고쳐도 통화 기록이 남음',(get(P+[q1,'calls','d1']) or {}).get('r')=='done')
+        await c.evaluate("go('today')"); await c.click('[data-act=callBook]'); await c.fill('#cqQ','나사'); ok('전화 응대에서 찾기',await c.evaluate("(n=>n>0&&n<4)(document.querySelectorAll('#cqL .cq').length)")); await c.fill('#cqQ','얼얼'); await c.wait_for_timeout(200); await shot(c,'clinic_callbook'); await layout(c,'전화 응대'); await c.click('.dlg [data-act=closeModal]')
+        gp=await c.evaluate("(()=>{const m={};reportList().forEach(r=>{if(r.pid&&ST.patients[r.pid])m[r.pid]=(m[r.pid]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])[0][0]})()"); await c.evaluate(f"sumOpen('{gp}')"); await c.wait_for_timeout(300)
+        ok('한눈에 보기: 기록이 모두 나옴',await c.evaluate(f"document.querySelectorAll('.smt tbody tr').length===reportList().filter(r=>r.pid==='{gp}').length")); await layout(c,'한눈에 보기'); await shot(c,'clinic_summary')
+        ct=await c.evaluate(f"chartText(ST.patients['{gp}'])"); ok('차트용 문장에 경과와 식립 정보','환자가 앱으로 보고' in ct and '일째' in ct and '통증' in ct and '#46' in ct,ct); print(ct)
+        await c.click('[data-act=watchSet]'); await until(c,"document.querySelector('.smh .badge.blue')"); ok('챙겨 볼 환자 표시',get(P+[gp,'watch'])==True); await c.click('[data-act=watchSet]'); await until(c,"!document.querySelector('.smh .badge.blue')"); ok('챙겨 볼 환자 표시 끄기',not get(P+[gp,'watch'])); await c.click('.smw [data-act=closeModal]')
+        await v.evaluate("dcTab('home')"); await v.wait_for_timeout(300); ok('환자 첫 화면에 증상별 안내',await v.locator('.hchips button').count()>=7 and '코피' not in await v.inner_text('.hchips')); await v.evaluate("document.querySelector('.helpp').scrollIntoView({block:'center'})"); await shot(v,'patient_help_home'); await layout(v,'증상별 안내 단추')
+        await v.evaluate("S.clinic.hours='평일 09:00 ~ 18:00\\n점심 13:00 ~ 14:00\\n토요일 09:00 ~ 13:00\\n일요일 휴진'"); op=await v.evaluate("['2027-01-05T10:00','2027-01-05T13:30','2027-01-05T19:00','2027-01-09T12:00','2027-01-10T10:00'].map(x=>clinicOpen(new Date(x)))"); ok('진료 시간 판단',op==[True,False,False,True,False],op)
+        await v.evaluate("clinicOpen=()=>false"); await v.click('.hchips [data-k=numb]'); await v.wait_for_timeout(700); x=await v.inner_text('#overlay'); ok('얼얼할 때 안내와 진료 시간 밖 안내','다음 날까지 기다리지 말고' in x and '119' in x and '응급의료포털' in x); await layout(v,'증상 안내'); await shot(v,'patient_help')
+        for kk in await v.evaluate("HELP.concat(HELP_LIFE).map(x=>x[0])"): ok('증상 안내 빈칸 없음: '+kk,await v.evaluate("k=>{const x=HELP.concat(HELP_LIFE).find(y=>y[0]===k),t=helpSay(x);return !/undefined|\\.\\./.test(t)&&x[4].length>8}",kk))
+        await v.click('[data-act=helpSend]'); await v.wait_for_timeout(700); ok('증상 안내에서 상태 보내기로 이동',await v.evaluate("S.tab==='recover'&&!document.querySelector('#overlay').classList.contains('on')"))
+        await z.evaluate("S.ezView='home';render()"); await z.wait_for_timeout(300); await z.evaluate("document.querySelector('.ezhelp').scrollIntoView({block:'center'})"); await layout(z,'어르신 증상 안내 단추'); await shot(z,'easy_help_home'); await z.click('.ezhelp'); await z.wait_for_timeout(700); await layout(z,'어르신 증상 목록'); await shot(z,'easy_help_list'); await z.click('#overlay [data-k=swell]'); await z.wait_for_timeout(700); await layout(z,'어르신 증상 안내'); await shot(z,'easy_help'); await z.click('#overlay [data-act=closeOverlay]'); await z.wait_for_timeout(500)
+        await c.evaluate("go('visits')"); await c.wait_for_timeout(300)
         await c.evaluate(f"document.querySelector('[data-act=editPatient][data-pid=\"{q}\"]').click()"); await c.wait_for_timeout(300); await c.click('[data-act=savePatient]'); await c.wait_for_timeout(600)
         ok('환자를 수정해도 방문 표시가 남음',get(['denticheck','clinics',CODE,'patients',q,'visits'])[0].get('done')=='missed')
         # 11. 조사 결과 파일과 봉합 방식
