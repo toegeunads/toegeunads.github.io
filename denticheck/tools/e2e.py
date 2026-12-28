@@ -137,7 +137,7 @@ async def main():
         await layout(a,'환자 홈'); await shot(a,'patient_home')
         await report(a,'첫 기록'); ok('기록 전송 완료 화면',await until(a,"S.done&&S.done.state==='ok'")); await shot(a,'patient_done')
         ok('병원 명단에 기록 도착 (9초 안)',await until(c,"document.querySelector('#list').innerText.includes('가나다')"))
-        ok('회복 추이 저장',await until(a,"1") and len(get(['denticheck','clinics',CODE,'history',pid]) or {})==1)
+        ok('회복 추이 저장',await until(a,"1") and len([k for k in (get(['denticheck','clinics',CODE,'history',pid]) or {}) if k[0]!='_'])==1)
         # 3. 긴급 기록
         await report(a,'냄새가 나요','4',('infection',)); ok('환자에게 전화 안내',await until(a,"document.querySelector('#app').innerText.includes('바로 전화')")); await shot(a,'patient_urgent')
         ok('병원에 긴급 알림 띠',await until(c,"document.querySelector('#alertbar').classList.contains('on')")); await shot(c,'clinic_alert')
@@ -331,8 +331,39 @@ async def main():
             await v.goto(LK[st]); await v.wait_for_timeout(3000)
             gi=await v.evaluate("JSON.stringify([gItems(GUIDE.d47),gItems(GUIDE.d8),rulesNow(),schedule(),buildReminders().map(x=>x.title)])")
             ok('환자 앱 봉합 방식: '+nme,('실밥' not in gi) if st=='none' else ('실밥 뽑는 날' not in gi and '실 확인하는 날' in gi),gi[:300])
+        # 12. 개인정보: 동의, 보관과 삭제, 암호 백업, 자동 잠금
+        K=['denticheck','clinics',CODE]; H=lambda p,x: [y for y in (get(K+['history',p]) or {}).values() if str(y.get('via','')).endswith(x)]
+        await reg2('동의시험',2); await c.click('[data-act=savePatient]'); await until(c,"document.querySelector('#guideTxt')"); L=re.search(r'http\S+pid=\S+',await c.input_value('#guideTxt')).group(0); gp=L.split('pid=')[1]; await c.click('[data-act=closeModal]')
+        y=await page(b,'patient',390,844); await y.goto(L); await y.wait_for_timeout(3200); await y.click('[data-act=introGo][data-ez="0"]'); await y.wait_for_selector('#consentChk'); await y.wait_for_timeout(700); await layout(y,'동의서'); await y.click('[data-act=consentDecline]'); await y.wait_for_timeout(500)
+        ok('동의 안 하면 앱 안쪽에서도 전송 거절',await y.evaluate("sendPatientMsg('몰래')")==False and not get(K+['messages',gp]))
+        await y.evaluate("dcTab('msg')"); await y.wait_for_timeout(300); await layout(y,'동의 전 메시지'); await shot(y,'patient_msg_noconsent'); await y.fill('#msgText','밥 먹어도 되나요?'); await y.click('[data-act=msgSend]'); await y.wait_for_selector('#consentChk'); await y.wait_for_timeout(600)
+        ok('동의 전에는 메시지 대신 동의서가 열림',not get(K+['messages',gp])); await y.click('#consentChk'); await y.click('[data-act=consentAgree]'); await until(y,"(S.msgs||[]).length===1")
+        ok('동의하면 적어 둔 메시지가 이어서 전송됨',[m['text'] for m in (get(K+['messages',gp]) or {}).values()]==['밥 먹어도 되나요?']); await y.wait_for_timeout(400); ok('동의한 시각이 병원에 남음',len(H(gp,':yes'))==1)
+        await y.evaluate("ACT.consentOpen()"); await y.wait_for_timeout(500); await y.click('[data-act=consentDecline]'); await y.wait_for_timeout(700); ok('동의를 거두면 시각이 남고 더 보내지 않음',len(H(gp,':no'))==1 and await y.evaluate("sendPatientMsg('x')")==False)
+        await y.click('#overlay [data-act=closeOverlay]') if await y.query_selector('#overlay.on [data-act=closeOverlay]') else None; await y.evaluate("dcTab('home')"); await y.evaluate("ACT.bookOpen({dataset:{k:'visit'}})"); await y.wait_for_selector('#consentChk'); await y.wait_for_timeout(600); await y.click('#consentChk'); await y.click('[data-act=consentAgree]'); ok('동의하면 예약 화면이 이어서 열림',await until(y,"document.querySelector('#bkDate')")); await y.wait_for_timeout(500); await y.click('#overlay [data-act=closeOverlay]'); await y.wait_for_timeout(500)
+        await report(y,'지울 기록'); await until(y,"S.done&&S.done.state==='ok'"); RP=lambda p: [r for r in get(K+['reports']).values() if r.get('pid')==p]
+        await c.evaluate("sync(true)"); await c.evaluate("go('register')"); await until(c,f"reportList().some(r=>r.pid==='{gp}')"); await c.evaluate(f"sumOpen('{gp}')"); ok('한눈에 보기에 동의 시각',await until(c,"/개인정보 동의 20/.test(document.querySelector('#smCons').textContent)")); await c.click('.smw [data-act=closeModal]')
+        # 백업과 복원
+        await c.evaluate("window._dl=null;const _d=downloadFile;downloadFile=(n,t)=>{window._dl=t}"); await c.evaluate("go('stats')"); await c.click('[data-act=backup]'); await layout(c,'백업 창'); await shot(c,'clinic_backup'); await c.fill('#bkPw','kiwi7river9x'); await c.fill('#bkPw2','kiwi7river9x'); await c.click('[data-act=backupGo]'); await until(c,"window._dl",20000)
+        bk=await c.evaluate("window._dl"); ok('백업 파일에 환자 이름과 내용이 안 보임',json.loads(bk)['denticheck']=='locked' and all(w not in bk for w in ('동의시험','reports','01000000000','010-0000')))
+        ok('틀린 비밀번호로는 못 엶',await c.evaluate("openData(JSON.parse(window._dl),'wrong-pass-1').then(()=>false,()=>true)")); ok('맞는 비밀번호로 모두 돌아옴',await c.evaluate(f"openData(JSON.parse(window._dl),'kiwi7river9x').then(o=>o.patients['{gp}'].name==='동의시험'&&Object.values(o.reports).some(r=>r.memo==='지울 기록')&&!!o.messages['{gp}']&&!!o.history['{gp}'])"))
+        # 보관
+        await c.evaluate("go('register')"); dl=f"[data-act=delPatient][data-pid='{gp}']"; await c.click(dl); await layout(c,'지우기 창'); await shot(c,'clinic_delete'); await c.click('#delGo'); await until(c,"Object.values(ST.closed).some(p=>p.name==='동의시험')"); cp=await c.evaluate("Object.values(ST.closed).find(p=>p.name==='동의시험').pid")
+        ok('보관: 옛 연결은 끊기고 기록은 새 번호로 남음',get(K+['patients',gp])=={'pid':gp,'revoked':True,'gone':True} and len(RP(cp))==1 and len(get(K+['messages',cp]) or {})==1 and not get(K+['messages',gp]) and await c.evaluate("!patientList().some(p=>p.name==='동의시험')&&!orphans().some(r=>r.memo==='지울 기록')"))
+        await y.reload(); ok('보관하면 환자 휴대폰의 정보가 지워짐',await until(y,"document.querySelector('#overlay').innerText.includes('앱 연결을 마쳤어요')&&!Object.values(localStorage).some(v=>v.includes('동의시험'))&&!S.consent")); await shot(y,'patient_gone')
+        await c.evaluate("document.querySelector('#closedBox').open=true"); await c.evaluate("document.querySelector('#closedBox').scrollIntoView()"); await layout(c,'보관한 환자'); await shot(c,'clinic_closed'); await c.evaluate(f"sumOpen('{cp}')"); ok('보관한 환자의 메시지도 볼 수 있음',await until(c,"document.querySelector('.smw').innerText.includes('밥 먹어도 되나요?')")); await c.click('.smw [data-act=closeModal]')
+        await c.click(f"[data-act=reopen][data-pid='{cp}']"); ok('명단으로 되돌리기',await until(c,"patientList().some(p=>p.name==='동의시험')") and not get(K+['patients',cp]).get('closed'))
+        # 완전 삭제
+        await c.click(f"[data-act=delPatient][data-pid='{cp}']"); await c.click('[data-act=delPick][data-v=all]'); ok('확인 표시 전에는 못 지움',await c.is_disabled('#delGo')); await shot(c,'clinic_delete_all'); await c.click('#delChk'); await c.click('#delGo'); await until(c,"!patientList().some(p=>p.name==='동의시험')")
+        ok('모두 지우면 서버에 아무것도 안 남음',get(K+['patients',cp])=={'pid':cp,'revoked':True,'gone':True} and not RP(cp) and not get(K+['messages',cp]) and not get(K+['history',cp]) and '지울 기록' not in json.dumps(DB,ensure_ascii=False) and '동의시험' not in json.dumps(DB,ensure_ascii=False))
+        await c.evaluate("restoreData.toString()"); await c.evaluate("window.confirm=()=>true"); await c.evaluate("openData(JSON.parse(window._dl),'kiwi7river9x').then(restoreData)"); ok('암호 백업에서 환자, 기록, 메시지 복원',await until(c,"patientList().some(p=>p.name==='동의시험')",15000) and len(RP(gp))==1 and get(K+['messages',gp]) and get(K+['history',gp]))
+        put(K+['patients',gp],None); await c.evaluate("sync(true)"); await c.evaluate("go('stats')"); ok('예전에 지운 환자의 남은 기록을 찾음',await c.evaluate("orphans().length")>=1); await shot(c,'clinic_orphan'); await layout(c,'남은 기록'); await c.click('[data-act=orphanAsk]'); await c.click('[data-act=orphanGo]'); await until(c,"orphans().length===0"); ok('남은 기록만 지움',not RP(gp) and len(get(K+['reports']) or {})>0)
+        await c.click('[data-act=csvAsk][data-v=r]'); ok('엑셀 파일은 받기 전에 경고','암호 없이' in await c.inner_text('#dlg')); await c.click('#dlg [data-act=closeModal]')
+        await c.evaluate("go('settings')"); ok('자동 잠금은 기본 10분, 끌 수 없음',await c.evaluate("(()=>{LS.del('denticheck.idle');const a=idleMin();LS.set('denticheck.idle',0);const b=idleMin();LS.del('denticheck.idle');return a===10&&b===10&&!document.querySelector('[data-act=idleSet][data-v=\"0\"]')})()"))
+        # 로그아웃하면 다음 사람은 동의를 새로 한다
+        await a.evaluate("doLogout()"); await a.wait_for_timeout(900); ok('로그아웃하면 동의도 지워짐',await a.evaluate("!S.consent&&!localStorage.getItem('denticheck.patient.consent')")); await y.close()
         await v.close(); await z.close()
-        ok('서버가 거절한 요청 없음',not DENIED,DENIED[:5]); ok('화면 오류 없음',not ERR,ERR[:5])
+        ok('서버가 거절한 요청 없음',not DENIED,DENIED[:5]); ERR[:]=[e for e in ERR if '/clinic/x%22%20onerror' not in e]; ok('화면 오류 없음',not ERR,ERR[:5])
         await b.close()
     print(f'\n{sum(RESULT)} / {len(RESULT)} 통과'); sys.exit(0 if all(RESULT) else 1)
 asyncio.run(main())

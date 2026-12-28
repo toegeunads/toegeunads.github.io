@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p+ObhJdvw/HADX3RlITFoMcPL0JmOUXGvO1Im9rgAAk=' 'sha256-E8o/ur9zxmvBNZ/i3OH7YcVAnHJCZo2Jc99dwsWnReQ=' 'sha256-kOV3FLY5A1GNuDlzBldowNxYAZHq4JGiWMWvp2XMhIQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p+ObhJdvw/HADX3RlITFoMcPL0JmOUXGvO1Im9rgAAk=' 'sha256-RbivN2Wt/EOus3h6fcQc3cvTT/XoGrtpwDyFtn5R7rQ=' 'sha256-bXGyrpGw6spWIbJ+u2YdnsdM1Sug0k2omrjk1vkZVHI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://denticheak-pilot-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=1280">
 <meta name="referrer" content="no-referrer">
 <script>if(top!==self){document.documentElement.style.display='none';try{top.location=self.location.href}catch(e){}}</script>
@@ -187,6 +187,8 @@ aside .sec:first-child{margin-top:0}
 .tooth .on .c{fill:var(--blue);stroke:var(--blue-ink)}.tooth .on .g{stroke:rgba(255,255,255,.55)}.tooth .on text{fill:var(--blue-ink);font-weight:700;font-size:13px}
 .tooth .ax{stroke:#CBD2DC;stroke-width:1}.tooth .sd{fill:#7A8292}
 
+#delSure[hidden]{display:none}
+.delo{display:block;width:100%;text-align:left;padding:13px 16px;margin-top:8px;border:1px solid var(--line2);border-radius:8px;background:#fff}.delo b{display:block;color:var(--ink)}.delo span{font-size:13px;color:var(--sub)}.delo[aria-checked=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:#F5F8FF}
 .badge.blue{color:var(--blue-ink);background:#E7EEFE}
 .td{margin-bottom:12px;padding-bottom:6px}.td h3{margin:0}.td h3 em{font-style:normal;color:var(--blue-ink);margin-left:2px}.td>p{margin:2px 0 6px;font-size:13px;color:var(--sub)}
 .tdr{display:grid;grid-template-columns:240px minmax(0,1fr) auto;gap:18px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.tdr .c{display:flex;gap:6px;align-items:center;justify-content:flex-end}
@@ -571,7 +573,7 @@ const QR = (function(){
 
 /* ---------- 유틸 ---------- */
 const $=s=>document.querySelector(s);
-const BUILD='202612280900';
+const BUILD='202612282230';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){toast('브라우저 저장 공간이 부족합니다');return false;}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function rnd(n,alpha){const a=alpha||'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=new Uint32Array(n);crypto.getRandomValues(b);let s='';for(let i=0;i<n;i++)s+=a[b[i]%a.length];return s;}
@@ -663,7 +665,7 @@ const PROS=['지르코니아 크라운','PFM 크라운','골드 크라운','임�
 let CFG=LS.get('denticheck.config',null);
 const ST={page:'today',patients:{},reports:{},known:null,unreadNew:new Set(),filter:'all',q:'',sel:null,conn:'local',lastSync:null,syncing:false,tick:0,
   form:null,cardSel:null,printSel:new Set(),pq:'',delArm:null,stream:null,scanTimer:null,scanned:null,
-  sound:LS.get('denticheck.clinic.sound',true),msgs:{},knownMsg:null,msgSel:null,mq:''};
+  sound:LS.get('denticheck.clinic.sound',true),msgs:{},closed:{},knownMsg:null,msgSel:null,mq:''};
 /* 환자 앱 생활 안내 기본값 (병원이 설정에서 바꿀 수 있음, 단위: 수술 후 일수) */
 const LIFE_ITEMS=[['alcohol','술',7],['smoking','담배',14],['sauna','사우나 · 찜질방 · 목욕탕',14],['exercise','격한 운동 · 등산',7],['swim','수영',14],['hard','딱딱하고 질긴 음식',30]];
 function lifeOf(c){const o={};LIFE_ITEMS.forEach(([k,,d])=>{const v=c&&c.life&&c.life[k];o[k]=v===''||v==null||isNaN(+v)?d:+v;});return o;}
@@ -842,9 +844,9 @@ async function sync(force){
         const got=await Promise.all(add.map(k=>Store.one('reports',k).catch(()=>null)));
         got.forEach((r,i)=>{if(r)ST.reports[add[i]]=r;});
       }
-      if(force||ST.tick%5===0) {const P=await Store.all('patients');for(const k in P)if(!P[k]||P[k].revoked)delete P[k];ST.patients=P;}
+      if(force||ST.tick%5===0) {const P=await Store.all('patients');for(const k in P)if(!P[k]||P[k].revoked)delete P[k];const C={};for(const k in P)if(P[k].closed){C[k]=P[k];delete P[k];}ST.patients=P;ST.closed=C;}
       if(force||ST.tick%3===0||ST.page==='messages'){
-        ST.msgs=await Store.all('messages');
+        ST.msgs=await Store.all('messages');Object.keys(ST.closed).forEach(k=>delete ST.msgs[k]);
         const fresh=[];Object.keys(ST.msgs).forEach(pid=>Object.values(ST.msgs[pid]||{}).forEach(m=>{if(!m||!m.id)return;const k=pid+'/'+m.id;if(ST.knownMsg&&!ST.knownMsg.has(k)&&m.from==='patient')fresh.push(Object.assign({pid},m));}));
         const first=ST.knownMsg===null;if(first)ST.knownMsg=new Set();
         Object.keys(ST.msgs).forEach(pid=>Object.keys(ST.msgs[pid]||{}).forEach(mid=>ST.knownMsg.add(pid+'/'+mid)));
@@ -1123,8 +1125,8 @@ function sumHtml(p,print){
   if(V.length||C.length)h+='<p class="smn">'+V.map(v=>esc(fmtDot(v.date).slice(5)+' '+v.memo)+' '+(v.done==='came'?'다녀감':'<b>안 오심</b>')).concat(C.map(x=>x[3]+' 전화 '+(p.calls[x[0]].r==='done'?'통화함':'부재중 '+(p.calls[x[0]].n||1)+'번'))).join(' / ')+'</p>';
   return h+'<p class="muted small" style="margin:12px 0 0">환자가 앱에서 직접 답한 내용입니다. 진단이 아니며 판단은 진료로 하셔야 합니다.</p>';
 }
-function sumOpen(pid){const p=ST.patients[pid];if(!p)return;const a=' data-pid="'+esc(pid)+'"';
-  openModal('<div class="smw">'+sumHtml(p)+'<div class="acts" style="flex-wrap:wrap"><button class="btn'+(p.watch?' on':'')+'" data-act="watchSet"'+a+' aria-pressed="'+!!p.watch+'">'+(p.watch?'챙겨 볼 환자 표시 끄기':'챙겨 볼 환자로 표시')+'</button><button class="btn" data-act="careMsg"'+a+'>'+ic('chat')+'메시지</button><span class="sp"></span><button class="btn" data-act="sumPrint"'+a+'>인쇄</button><button class="btn dark" data-act="chartCopy"'+a+'>'+ic('copy')+'차트용으로 복사</button><button class="btn" data-act="closeModal">닫기</button></div></div>');}
+function sumOpen(pid){const p=ST.patients[pid]||ST.closed[pid],cl=!!ST.closed[pid];if(!p)return;const a=' data-pid="'+esc(pid)+'"';
+  openModal('<div class="smw">'+sumHtml(p)+'<p class="muted small" id="smCons" data-pid="'+esc(pid)+'" style="margin:2px 0 0">개인정보 동의 확인 중</p><div class="acts" style="flex-wrap:wrap">'+(cl?'':'<button class="btn'+(p.watch?' on':'')+'" data-act="watchSet"'+a+' aria-pressed="'+!!p.watch+'">'+(p.watch?'챙겨 볼 환자 표시 끄기':'챙겨 볼 환자로 표시')+'</button><button class="btn" data-act="careMsg"'+a+'>'+ic('chat')+'메시지</button>')+'<span class="sp"></span><button class="btn" data-act="sumPrint"'+a+'>인쇄</button><button class="btn dark" data-act="chartCopy"'+a+'>'+ic('copy')+'차트용으로 복사</button><button class="btn" data-act="closeModal">닫기</button></div></div>');sumMore(pid);}
 
 /* ---------- 2. 환자 등록 · 발급 ---------- */
 function blankImp(sd){return {site:'',maker:'',system:'',diameter:'',length:'',lot:'',abutment:'',prosthesis:'',graft:false,placedAt:sd||'',loadedAt:'',warrantyYears:10};}
@@ -1163,7 +1165,7 @@ function pageRegister(){
     '<div class="muted small" style="margin:16px 0 8px;font-weight:700">보호자 (긴급 분류 시 환자 앱에서 보호자에게 알릴 수 있음)</div><div class="grid g3">'+fld('gName','이름',0,'placeholder="홍민지"')+fld('gRel','관계',0,'placeholder="딸"')+fld('gPhone','휴대폰',0,'placeholder="010-0000-0000" inputmode="tel"')+'</div></div>'+
     '<div><div class="row" style="margin-bottom:8px"><span class="muted small" style="font-weight:700">내원 일정 (실밥 제거일, 정기검진일 외). 설정의 내원 순서대로 자동 입력</span><span class="sp"></span><button class="btn sm" data-act="addVisit">'+ic('plus')+'일정 추가</button></div><div id="visRows"></div></div></div></div>'+
   '<div class="row"><span class="muted small">저장하면 카드가 '+(F.editPid?'재발급':'발급')+'되고 환자 등록 QR이 열립니다.</span><span class="sp"></span>'+(F.editPid?'<button class="btn" data-act="newForm">취소</button>':'<button class="btn" data-act="resetForm">입력 초기화</button>')+'<button class="btn dark" data-act="savePatient">'+ic('check')+(F.editPid?'수정 저장 · 카드 재발급':'등록 · 링크 발급')+'</button></div>'+
-  '<div class="glass card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">회신 추적</h3><span class="muted small">1일째(1~2일) · 3일째(3~5일) · 7일째(6~9일) 회신 여부 자동 표시</span><span class="sp"></span><div class="search" style="width:240px">'+ic('search')+'<input class="input" id="pq" placeholder="환자 검색" value="'+esc(ST.pq)+'"></div></div><div class="tbl-wrap" style="max-height:none" id="track"></div></div></div>';
+  '<div class="glass card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">회신 추적</h3><span class="muted small">1일째(1~2일) · 3일째(3~5일) · 7일째(6~9일) 회신 여부 자동 표시</span><span class="sp"></span><div class="search" style="width:240px">'+ic('search')+'<input class="input" id="pq" placeholder="환자 검색" value="'+esc(ST.pq)+'"></div></div><div class="tbl-wrap" style="max-height:none" id="track"></div></div>'+closedCard()+'</div>';
 }
 function renderVisits(){
   const el=$('#visRows');if(!el)return;const V=ST.form.visits;
@@ -1203,7 +1205,7 @@ function renderTrack(){
     L.map(p=>{const d=dayOf(p.surgeryDate);const last=reportList().find(r=>r.pid===p.pid);const lt=last&&triage(last).level;
       return '<tr><td><b>'+esc(p.name)+'</b>'+watchTag(p)+(p.birthYear?' <span class="muted small">'+esc(p.birthYear)+'</span>':'')+(p.sample?' <span class="badge">샘플</span>':'')+(p.joinedAt?' <span class="badge">휴대폰 등록됨</span>':'')+'</td><td>'+esc(p.phone)+'</td><td>'+esc(fmtDot(p.surgeryDate))+'</td><td>'+(d==null?'-':d<0?'예정':d+'일째')+'</td><td>'+esc(PROC[p.procedure]||'-')+'</td><td>'+esc((p.implants||[]).map(i=>i.site).join(', '))+'</td>'+
       '<td>'+replyState(p,1,2)+'</td><td>'+replyState(p,3,5)+'</td><td>'+replyState(p,6,9)+'</td><td>'+(lt?'<span class="badge '+lt+'"><i class="dot '+lt+'"></i>'+LEVEL[lt]+'</span>':'<span class="muted small">-</span>')+'</td>'+
-      '<td style="white-space:nowrap"><button class="btn sm" data-act="sumOpen" data-pid="'+esc(p.pid)+'">한눈에</button> <button class="btn sm" data-act="linkModal" data-pid="'+esc(p.pid)+'">'+ic('scan')+'등록 QR</button> <button class="btn sm" data-act="editPatient" data-pid="'+esc(p.pid)+'">'+ic('edit')+'수정</button> <button class="btn sm danger'+(ST.delArm==='p:'+p.pid?' armed':'')+'" data-act="delPatient" data-pid="'+esc(p.pid)+'">'+(ST.delArm==='p:'+p.pid?'한 번 더 누르면 삭제':ic('trash'))+'</button></td></tr>';}).join('')+'</tbody></table>');
+      '<td style="white-space:nowrap"><button class="btn sm" data-act="sumOpen" data-pid="'+esc(p.pid)+'">한눈에</button> <button class="btn sm" data-act="linkModal" data-pid="'+esc(p.pid)+'">'+ic('scan')+'등록 QR</button> <button class="btn sm" data-act="editPatient" data-pid="'+esc(p.pid)+'">'+ic('edit')+'수정</button> <button class="btn sm danger" title="지우기 또는 보관" aria-label="지우기 또는 보관" data-act="delPatient" data-pid="'+esc(p.pid)+'">'+ic('trash')+'</button></td></tr>';}).join('')+'</tbody></table>');
 }
 async function savePatient(){
   const F=ST.form;
@@ -1378,7 +1380,7 @@ function pageStats(){
   '<div class="grid g2"><div class="glass card"><h3>위험 신호 유형별 건수</h3><div class="bars">'+B.map(([l,v,c])=>'<div class="bar"><span>'+l+'</span><div class="track"><div class="fill '+c+'" style="width:'+(v/max*100)+'%"></div></div><b>'+v+'</b></div>').join('')+'</div></div>'+
   '<div class="glass card"><h3>제조사별 식립 현황 <span class="muted small" style="font-weight:400">총 '+totalImp+'개</span></h3>'+(mkE.length?'<div class="bars">'+mkE.map(([k,v])=>'<div class="bar"><span>'+esc(k)+'</span><div class="track"><div class="fill" style="width:'+(v/mmax*100)+'%"></div></div><b>'+v+'</b></div>').join('')+'</div>':'<div class="empty">등록된 식립 정보가 없습니다</div>')+'</div></div>'+
   '<div class="glass card" style="margin-top:14px"><h3>적용된 자동 분류 기준표</h3><p class="muted small" style="margin:-6px 0 10px">진단이 아니라 회신 확인 순서를 정하는 참고 규칙입니다. 최종 판단은 담당 의료진이 합니다.</p><table class="t"><thead><tr><th style="width:90px">분류</th><th>조건</th><th>환자 앱 응답 기준</th></tr></thead><tbody>'+TRIAGE_TABLE.map(([l,c,k])=>'<tr><td><span class="badge '+l+'"><i class="dot '+l+'"></i>'+LEVEL[l]+'</span></td><td>'+esc(c)+'</td><td class="muted">'+esc(k)+'</td></tr>').join('')+'</tbody></table></div>'+
-  '<div class="grid g2" style="margin-top:14px"><div class="glass card"><h3>내보내기 · 백업</h3><div class="row"><button class="btn" data-act="csvReports">'+ic('download')+'회복 기록 CSV (엑셀)</button><button class="btn" data-act="csvPatients">'+ic('download')+'환자·식립 CSV</button></div><div class="row" style="margin-top:10px"><button class="btn" data-act="backup">'+ic('download')+'JSON 전체 백업</button><label class="btn">'+ic('upload')+'JSON 복원<input type="file" accept="application/json,.json" id="restoreFile" class="hidden"></label></div><p class="muted small" style="margin-bottom:0">CSV는 UTF-8 BOM으로 저장되어 엑셀에서 한글이 깨지지 않습니다. 복원은 서버의 우리 병원 데이터에 덮어씁니다.</p></div>'+
+  '<div class="grid g2" style="margin-top:14px"><div class="glass card"><h3>내보내기 · 백업</h3><div class="row"><button class="btn" data-act="csvAsk" data-v="r">'+ic('download')+'회복 기록 CSV (엑셀)</button><button class="btn" data-act="csvAsk" data-v="p">'+ic('download')+'환자·식립 CSV</button></div><div class="row" style="margin-top:10px"><button class="btn" data-act="backup">'+ic('download')+'전체 백업 (암호)</button><label class="btn">'+ic('upload')+'백업 복원<input type="file" accept="application/json,.json" id="restoreFile" class="hidden"></label></div><p class="muted small" style="margin-bottom:0">CSV에는 암호가 걸리지 않습니다. 복원하면 서버의 우리 병원 자료에 덮어씁니다.</p>'+(orphans().length?'<div class="row" style="margin-top:12px"><span class="small">지운 환자의 회복 기록이 '+orphans().length+'건 남아 있습니다.</span><button class="btn sm danger" data-act="orphanAsk">남은 기록 지우기</button></div>':'')+'</div>'+
   '<div class="glass card"><h3>임상 시나리오 샘플 5건</h3><ol class="small" style="margin:0 0 12px;padding-left:18px;line-height:1.8"><li>1일째 하악 신경 감각이상 (긴급)</li><li>1일째 상악동 누공 의심 (긴급)</li><li>5일째 감염 의심 (긴급)</li><li>3일째 실밥 풀림 (주의)</li><li>2일째 정상 회복 (정상)</li></ol><div class="row"><button class="btn dark" data-act="samples">'+ic('plus')+'샘플 5건 넣기 (식립 정보 포함)</button><button class="btn danger'+(ST.delArm==='samples'?' armed':'')+'" data-act="delSamples">'+(ST.delArm==='samples'?'한 번 더 누르면 샘플 삭제':'샘플 삭제')+'</button></div></div></div>';
 }
 function csvCell(v){v=v==null?'':String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
@@ -1394,14 +1396,44 @@ function csvPatients(){
   const rows=[];patientList().forEach(p=>(p.implants&&p.implants.length?p.implants:[{}]).forEach(i=>rows.push([p.name,p.phone,p.birthYear,p.surgeryDate,p.sutureDate,PROC[p.procedure]||'',p.doctor,p.nextCheckup,i.site,i.maker,i.system,i.diameter,i.length,i.lot,i.abutment,i.prosthesis,i.graft?'Y':'',i.placedAt,i.warrantyYears,addYears(i.placedAt||p.surgeryDate,i.warrantyYears),fmtFull(p.cardIssuedAt),p.pid])));
   downloadFile('덴티체크_환자식립_'+stamp()+'.csv','\uFEFF'+[H].concat(rows).map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
 }
+/* 백업 암호: 비밀번호에서 열쇠를 만들어(PBKDF2 60만 번) AES-256-GCM 으로 잠근다. 비밀번호는 어디에도 남기지 않는다 */
+const b64=u=>{let r='';for(let i=0;i<u.length;i+=32768)r+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(r);},unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function bkKey(pw,salt,iter){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.normalize('NFC')),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:iter},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function lockData(o,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000;const d=await crypto.subtle.encrypt({name:'AES-GCM',iv},await bkKey(pw,salt,iter),new TextEncoder().encode(JSON.stringify(o)));return {denticheck:'locked',v:1,note:'덴티체크 병원 관리 OS의 [통계 > 백업 복원]에서 비밀번호로 엽니다',iter,salt:b64(salt),iv:b64(iv),data:b64(new Uint8Array(d))};}
+async function openData(o,pw){const it=Math.min(5000000,Math.max(100000,+o.iter||0));const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},await bkKey(pw,unb64(o.salt),it),unb64(o.data));return JSON.parse(new TextDecoder().decode(d));}
+/* 환자 지우기: 보관(앱 연결만 끊음) 또는 모두 삭제 */
+function orphans(){if(ST.conn!=='ok')return [];return reportList().filter(r=>r.pid&&!ST.patients[r.pid]&&!ST.closed[r.pid]);}
+/* 한 요청으로 모두 지워 일부만 남는 일이 없게 한다. 고유번호만 끊긴 표시로 남겨 환자 휴대폰에 저장된 정보도 지워지게 한다 */
+async function wipe(pid){await sync(true);if(ST.conn!=='ok')throw new Error('offline');const L=reportList().filter(r=>r.pid===pid),up={['patients/'+pid]:{pid,revoked:true,gone:true},['messages/'+pid]:null,['history/'+pid]:null};L.forEach(r=>up['reports/'+r.id]=null);
+  await Store.req('',{method:'PATCH',headers:JH,body:JSON.stringify(up)},null,30000);
+  L.forEach(r=>delete ST.reports[r.id]);delete ST.patients[pid];delete ST.closed[pid];delete ST.msgs[pid];ST.printSel.delete(pid);if(ST.cardSel===pid)ST.cardSel=null;if(ST.msgSel===pid)ST.msgSel=null;if(ST.sel&&!ST.reports[ST.sel])ST.sel=null;return L.length;}
+function delOpen(pid){const c=ST.closed[pid],p=ST.patients[pid]||c;if(!p)return;const R=reportList().filter(r=>r.pid===pid).length;
+  const o=(v,t,x,on)=>'<button class="delo" role="radio" aria-checked="'+on+'" data-act="delPick" data-v="'+v+'"><b>'+t+'</b><span>'+x+'</span></button>';
+  openModal('<h2>'+esc(p.name)+'님 정보 지우기</h2>'+(c?'<p>환자 정보, 회복 기록 '+R+'건, 사진, 메시지가 서버에서 사라집니다.</p>':'<div role="radiogroup" aria-label="지우는 방법">'+o('keep','앱 연결만 끝내고 기록은 보관','환자 앱이 끊기고 명단에서 빠집니다. 회복 기록과 메시지는 병원에만 남고 언제든 되돌릴 수 있습니다.',true)+
+    o('all','모두 지우기','환자 정보, 회복 기록 '+R+'건, 사진, 메시지가 서버에서 사라집니다. 되돌릴 수 없습니다.',false)+'</div>')+
+    '<p class="muted small" style="margin-top:14px">의료법에 따라 보존해야 하는 내용은 지우기 전에 병원 차트로 옮겨 두세요. <button class="lnk" data-act="chartCopy" data-pid="'+esc(pid)+'"><u>차트용으로 복사</u></button></p>'+
+    '<label class="row" id="delSure" style="margin-top:10px"'+(c?'':' hidden')+'><input type="checkbox" id="delChk"> 되돌릴 수 없다는 것을 확인했습니다</label>'+
+    '<div class="acts"><button class="btn" data-act="closeModal">취소</button><button class="btn '+(c?'danger':'dark')+'" id="delGo" data-act="delGo" data-pid="'+esc(pid)+'" data-v="'+(c?'all':'keep')+'"'+(c?' disabled':'')+'>'+(c?'모두 영구 삭제':'연결 끝내고 보관')+'</button></div>');}
+function closedCard(){const L=Object.values(ST.closed).sort((a,b)=>String(b.closed).localeCompare(String(a.closed)));if(!L.length)return '';
+  return '<details class="glass card" style="margin-top:14px" id="closedBox"><summary style="cursor:pointer;font-weight:700">보관한 환자 '+L.length+'명</summary><p class="muted small">앱 연결을 끝낸 환자입니다. 할 일과 통계의 환자 수에는 들어가지 않습니다.</p><table class="t"><tbody>'+L.map(p=>'<tr><td><b>'+esc(p.name)+'</b></td><td>수술 '+esc(fmtDot(p.surgeryDate))+'</td><td class="muted">'+esc(fmtTime(p.closed))+' 보관</td><td style="white-space:nowrap"><button class="btn sm" data-act="sumOpen" data-pid="'+esc(p.pid)+'">한눈에</button> <button class="btn sm" data-act="reopen" data-pid="'+esc(p.pid)+'">되돌리기</button> <button class="btn sm danger" data-act="delPatient" data-pid="'+esc(p.pid)+'">지우기</button></td></tr>').join('')+'</tbody></table></details>';}
+/* 동의 기록과 (보관한 환자의) 메시지를 한눈에 보기에 붙인다 */
+async function sumMore(pid){let h={};try{h=await Store.one('history',pid)||{};}catch(e){return;}const el=$('#smCons');if(!el||el.dataset.pid!==pid)return;
+  const c=Object.values(h).filter(x=>x&&/^_consent/.test(x.id)).sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0],r=sumRows({pid}).filter(x=>x.consentAt).pop();
+  el.textContent=c?(/:no$/.test(c.via)?'개인정보 동의를 거둠 ':'개인정보 동의 ')+fmtFull(c.at):r?'개인정보 동의 '+fmtFull(r.consentAt):'개인정보 동의 기록 없음';
+  if(!ST.closed[pid])return;try{const m=await Store.one('messages',pid);const M=Object.values(m||{}).sort((a,b)=>String(a.at).localeCompare(String(b.at)));if(M.length&&$('#smCons')===el)el.insertAdjacentHTML('afterend','<h4 style="margin:14px 0 4px">주고받은 메시지</h4>'+M.map(x=>'<div class="small"><b>'+(x.from==='clinic'?'병원':'환자')+'</b> <span class="muted">'+esc(fmtTime(x.at))+'</span> '+esc(x.text)+'</div>').join(''));}catch(e){}}
 async function restore(file){
   let o;try{o=JSON.parse(await file.text());}catch(e){return toast('JSON 파일을 읽을 수 없습니다');}
+  if(o&&o.denticheck==='locked'){ST.rsFile=o;openModal('<div class="pane"><h2>백업 복원</h2><p>백업할 때 정한 비밀번호를 입력하세요.</p><input class="input" type="password" id="rsPw2" autocomplete="off" aria-label="백업 비밀번호"><p class="small" id="rsMsg" role="alert" style="color:var(--rose-ink);min-height:20px;margin:6px 0 0"></p><div class="acts"><button class="btn" data-act="closeModal">취소</button><button class="btn dark block" data-act="restoreGo">열기</button></div></div>');$('#rsPw2').focus();return;}
+  restoreData(o);
+}
+async function restoreData(o){
   if(!o||!o.patients||!o.reports)return toast('덴티체크 백업 파일이 아닙니다');
   if(o.config&&o.config.code&&o.config.code!==CFG.code&&!confirm('백업 파일의 병원코드('+o.config.code+')가 현재 병원코드('+CFG.code+')와 다릅니다. 현재 병원으로 가져올까요?'))return;
   if(!confirm('환자 '+Object.keys(o.patients).length+'명, 회복 기록 '+Object.keys(o.reports).length+'건을 현재 저장소에 덮어씁니다. 진행할까요?'))return;
   let fail=0;
   for(const p of Object.values(o.patients)){p.code=CFG.code;try{await Store.put('patients',p.pid,p);}catch(e){fail++;}}
   for(const r of Object.values(o.reports)){r.code=CFG.code;try{await Store.put('reports',r.id,r);}catch(e){fail++;}}
+  for(const k of ['messages','history'])for(const pid of Object.keys(o[k]||{})){if(!o.patients[pid])continue;try{await Store.put(k,pid,o[k][pid]);}catch(e){fail++;}}
   await sync(true);toast(fail?'복원 완료 (실패 '+fail+'건)':'복원 완료');renderPage();
 }
 async function addSamples(){
@@ -1571,7 +1603,7 @@ function pageSettings(){
   '<div class="glass card" style="margin-top:14px"><h3>로그인 · 이용 상태</h3><div class="grid g2" style="align-items:start"><div>'+
     '<div class="facts" style="grid-template-columns:repeat(3,1fr);margin:0 0 14px"><div class="fact"><div class="k">계정</div><div class="v">'+esc(c.code)+'</div></div><div class="fact"><div class="k">이용 상태</div><div class="v">'+billingBadge()+'</div></div><div class="fact"><div class="k">이용 기간</div><div class="v">'+(ST.billing&&ST.billing.paidUntil?esc(fmtDot(ST.billing.paidUntil))+'까지':'-')+'</div></div></div>'+
     '<div class="notice info">병원코드와 비밀번호를 아는 사람만 이 화면에 들어올 수 있습니다. 직원이 바뀌면 비밀번호를 변경하세요. 환자는 개인 링크로 자신의 카드만 볼 수 있고, 다른 환자나 병원 데이터는 볼 수 없습니다.</div>'+(LS.get('denticheck.weakpw',false)?'<div class="notice" style="margin-top:10px"><b>지금 비밀번호가 약합니다.</b> 영문과 숫자를 섞어 10자 이상으로 바꿔 주세요.</div>':'')+
-    '<div style="margin-top:16px"><div class="small" style="font-weight:700;margin-bottom:8px">자리를 비우면 자동으로 화면 잠금</div><div class="seg">'+[[5,'5분'],[10,'10분'],[30,'30분'],[60,'1시간'],[0,'끄기']].map(([v,l])=>'<button class="'+(idleMin()===v?'on':'')+'" data-act="idleSet" data-v="'+v+'">'+l+'</button>').join('')+'</div></div>'+
+    '<div style="margin-top:16px"><div class="small" style="font-weight:700;margin-bottom:8px">자리를 비우면 자동으로 화면 잠금</div><div class="seg">'+[[5,'5분'],[10,'10분'],[30,'30분']].map(([v,l])=>'<button class="'+(idleMin()===v?'on':'')+'" data-act="idleSet" data-v="'+v+'">'+l+'</button>').join('')+'</div></div>'+
     '<div class="row" style="margin-top:14px"><button class="btn" data-act="logout">'+ic('logout')+'로그아웃</button></div></div>'+
     '<div><label class="f"><span>현재 비밀번호</span><input class="input" type="password" id="pCur" autocomplete="current-password"></label>'+
     '<div class="grid g2" style="margin-top:12px"><label class="f"><span>새 비밀번호</span><input class="input" type="password" id="pNew" placeholder="10자 이상, 영문+숫자" autocomplete="new-password"></label><label class="f"><span>새 비밀번호 확인</span><input class="input" type="password" id="pNew2" autocomplete="new-password"></label></div>'+
@@ -1681,7 +1713,7 @@ function logout(){clearInterval(timer);if(CFG)LS.set('denticheck.lastCode',CFG.c
 /* ---------- 화면 잠금: 자리를 비우면 환자 정보를 가린다. 새 기록 확인과 알림음은 계속된다 ---------- */
 let _act=Date.now();
 ['pointerdown','keydown','wheel','pointermove'].forEach(k=>document.addEventListener(k,()=>{if(!LS.get('denticheck.lock',false))_act=Date.now();},{passive:true,capture:true}));
-function idleMin(){const v=LS.get('denticheck.idle',30);return [0,5,10,30,60].includes(v)?v:30;}
+function idleMin(){const v=LS.get('denticheck.idle',10);return [5,10,30].includes(v)?v:10;}
 setInterval(()=>{const m=idleMin();if(CFG&&Auth.ok()&&m&&!document.body.classList.contains('locked')&&Date.now()-_act>m*60000)lockNow();},5000);
 function lockNow(){
   if(!CFG)return;LS.set('denticheck.lock',true);document.body.classList.add('locked');
@@ -1696,17 +1728,17 @@ async function unlock(){
 }
 window.addEventListener('storage',e=>{if(e.key==='denticheck.lock'&&CFG){if(LS.get('denticheck.lock',false))lockNow();else{document.body.classList.remove('locked');const l=$('#lock');if(l)l.remove();_act=Date.now();}}});
 /* QR을 잃어버렸을 때: 새 고유번호로 옮기고 예전 QR·링크·휴대폰 연결을 끊는다 */
-async function rekey(pid){
+async function rekey(pid,extra,tomb){
   const p=ST.patients[pid];if(!p)return;
   const n=rnd(20),[msgs,hist]=await Promise.all([Store.one('messages',pid),Store.one('history',pid)]);
-  const np=Object.assign({},p,{pid:n});delete np.joinedAt;delete np.joinedVia;
-  const up={['patients/'+n]:np,['patients/'+pid]:{pid,revoked:true},['messages/'+pid]:null,['history/'+pid]:null};
+  const np=Object.assign({},p,{pid:n},extra||{});delete np.joinedAt;delete np.joinedVia;
+  const up={['patients/'+n]:np,['patients/'+pid]:Object.assign({pid,revoked:true},tomb||{}),['messages/'+pid]:null,['history/'+pid]:null};
   if(msgs)up['messages/'+n]=msgs;
   if(hist){const h=Object.assign({},hist);delete h._join;delete h._joinApp;if(Object.keys(h).length)up['history/'+n]=h;}
   Object.values(ST.reports).forEach(r=>{if(r.pid===pid)up['reports/'+r.id+'/pid']=n;});
   await Store.req('',{method:'PATCH',headers:JH,body:JSON.stringify(up)},null,30000);
   Object.values(ST.reports).forEach(r=>{if(r.pid===pid)r.pid=n;});
-  ST.patients[n]=np;delete ST.patients[pid];if(ST.msgs[pid]){ST.msgs[n]=ST.msgs[pid];delete ST.msgs[pid];}
+  (np.closed?ST.closed:ST.patients)[n]=np;delete ST.patients[pid];if(ST.msgs[pid]){if(!np.closed)ST.msgs[n]=ST.msgs[pid];delete ST.msgs[pid];}
   ST.printSel.delete(pid);if(ST.cardSel===pid)ST.cardSel=n;if(ST.msgSel===pid)ST.msgSel=n;
   return n;
 }
@@ -1751,11 +1783,18 @@ const ACT={
     const M=p.meds,B=blankForm(),dflt=B.medT;ST.form.medOn=[false,false,false,false];ST.form.medT=dflt.slice();ST.form.medDays=M?String(M.days):'0';
     if(M)(M.times||[]).forEach(t=>{let i=dflt.indexOf(t);if(i<0){const h=+t.slice(0,2);i=h<11?0:h<16?1:h<21?2:3;}ST.form.medOn[i]=true;ST.form.medT[i]=t;});
     ST.form.visits=JSON.parse(JSON.stringify(p.visits||[]));const g=p.guardian||{};ST.form.gName=g.name||'';ST.form.gRel=g.relation||'';ST.form.gPhone=g.phone||'';ST.form.easy=!!p.easy;go('register');},
-  async delPatient(t){const id=t.dataset.pid;if(!armDel('p:'+id)){renderTrack();return;}try{await Store.del('patients',id);Store.del('messages',id).catch(()=>{});Store.del('history',id).catch(()=>{});delete ST.msgs[id];delete ST.patients[id];ST.printSel.delete(id);if(ST.cardSel===id)ST.cardSel=null;toast('환자를 삭제했습니다 (회복 기록은 유지)');renderTrack();}catch(e){toast('삭제 실패');}},
+  delPatient(t){delOpen(t.dataset.pid);},
+  delPick(t){const all=t.dataset.v==='all';document.querySelectorAll('.delo').forEach(b=>b.setAttribute('aria-checked',b===t?'true':'false'));$('#delSure').hidden=!all;$('#delChk').checked=false;const b=$('#delGo');b.dataset.v=t.dataset.v;b.textContent=all?'모두 영구 삭제':'연결 끝내고 보관';b.className='btn '+(all?'danger':'dark');b.disabled=all;},
+  async delGo(t){const pid=t.dataset.pid,all=t.dataset.v==='all',p=ST.patients[pid]||ST.closed[pid];if(!p||(all&&!$('#delChk').checked))return;t.disabled=true;
+    try{if(all){const n=await wipe(pid);toast(p.name+'님의 정보와 회복 기록 '+n+'건을 모두 지웠습니다');}else{await rekey(pid,{closed:new Date().toISOString()},{gone:true});toast(p.name+'님을 보관했습니다. 환자 앱 연결은 끊겼습니다');}closeModal();renderNav();renderPage();}
+    catch(e){t.disabled=false;toast('처리하지 못했습니다. 지워진 것은 없습니다. 인터넷 연결을 확인하세요');}},
+  async reopen(t){const pid=t.dataset.pid,p=ST.closed[pid];if(!p)return;try{await Store.patch('patients',pid,{closed:null});delete p.closed;ST.patients[pid]=p;delete ST.closed[pid];await sync(true);renderPage();toast('명단으로 되돌렸습니다. 환자 앱을 쓰려면 새 QR을 찍어야 합니다');}catch(e){toast('저장 실패. 인터넷 연결을 확인하세요');}},
+  orphanAsk(){const n=orphans().length;openModal('<h2>남은 회복 기록 지우기</h2><p>이미 지운 환자의 회복 기록 '+n+'건이 서버에 남아 있습니다. 지우면 되돌릴 수 없습니다.</p><p class="muted small">진료기록으로 보관해야 하면 지우기 전에 회복 기록 화면에서 내용을 옮겨 두세요.</p><div class="acts"><button class="btn" data-act="closeModal">취소</button><button class="btn danger" data-act="orphanGo">'+n+'건 영구 삭제</button></div>');},
+  async orphanGo(t){t.disabled=true;try{await sync(true);if(ST.conn!=='ok')throw 0;const L=orphans(),up={};L.forEach(r=>up['reports/'+r.id]=null);if(L.length)await Store.req('',{method:'PATCH',headers:JH,body:JSON.stringify(up)},null,30000);L.forEach(r=>delete ST.reports[r.id]);closeModal();renderPage();renderNav();toast('남은 기록 '+L.length+'건을 지웠습니다');}catch(e){t.disabled=false;toast('지우지 못했습니다. 인터넷 연결을 확인하세요');}},
   linkModal(t){openLinkModal(t.dataset.pid);},
   lock(){lockNow();},
   noticeOk(){const e=$('#hqNote');HQ.seen=e.dataset.id;LS.set('denticheck.noticeSeen',HQ.seen);e.remove();},
-  idleSet(t){LS.set('denticheck.idle',+t.dataset.v);renderPage();toast(+t.dataset.v?t.dataset.v+'분 동안 쓰지 않으면 화면이 잠깁니다':'자동 잠금을 껐습니다');},
+  idleSet(t){LS.set('denticheck.idle',+t.dataset.v);renderPage();toast(t.dataset.v+'분 동안 쓰지 않으면 화면이 잠깁니다');},
   async rekey(t){if(!t.dataset.arm){t.dataset.arm='1';t.textContent='한 번 더 누르면 예전 QR이 끊깁니다';setTimeout(()=>{if(t.isConnected&&!t.disabled){delete t.dataset.arm;t.textContent='예전 QR 끊고 새로 발급';}},5000);return;}
     t.disabled=true;try{const n=await rekey(t.dataset.pid);renderTrack();openLinkModal(n);toast('새 QR을 발급했습니다. 예전 QR은 더 이상 열리지 않습니다');}catch(e){t.disabled=false;toast('발급하지 못했습니다 · 인터넷 연결을 확인하세요');}},
   printJoin(t){const p=ST.patients[t.dataset.pid];if(p)printHTML(joinSheet(p,CFG),'size:A4;margin:0');},
@@ -1773,8 +1812,14 @@ const ACT={
   startCam(){startCam();},
   stopCam(){stopScan(true);renderCardPreview();},
   readText(){ST.scanned=decodeCard($('#qrText').value);renderCardPreview();},
-  csvReports(){csvReports();},csvPatients(){csvPatients();},
-  backup(){downloadFile('덴티체크_백업_'+CFG.code+'_'+stamp()+'.json',JSON.stringify({version:1,exportedAt:new Date().toISOString(),config:CFG,patients:ST.patients,reports:ST.reports},null,1),'application/json');},
+  csvAsk(t){openModal('<h2>엑셀 파일로 내려받기</h2><p>이 파일에는 환자 이름, 연락처, 건강 정보가 <b>암호 없이</b> 들어갑니다. 꼭 필요할 때만 내려받고, 다 쓰면 PC와 휴지통에서 지워 주세요.</p><p class="muted small">보관이 목적이면 암호를 거는 전체 백업을 쓰세요.</p><div class="acts"><button class="btn" data-act="closeModal">취소</button><button class="btn dark" data-act="'+(t.dataset.v==='p'?'csvPatients':'csvReports')+'">내려받기</button></div>');},
+  csvReports(){closeModal();csvReports();},csvPatients(){closeModal();csvPatients();},
+  backup(){openModal('<div class="pane"><h2>전체 백업</h2><p>환자, 회복 기록, 메시지, 사진을 모두 담아 비밀번호로 잠급니다.</p><label class="f"><span>백업 비밀번호 (영문과 숫자 10자 이상)</span><input class="input" type="password" id="bkPw" autocomplete="new-password"></label><label class="f" style="margin-top:10px"><span>한 번 더</span><input class="input" type="password" id="bkPw2" autocomplete="new-password"></label><p class="notice info" style="margin-top:14px">비밀번호를 잊으면 덴티체크도 이 파일을 열 수 없습니다. 로그인 비밀번호와 다르게 정하고 파일과 따로 보관하세요.</p><div class="acts"><button class="btn" data-act="closeModal">취소</button><button class="btn dark" data-act="backupGo">암호 걸어 내려받기</button></div></div>');$('#bkPw').focus();},
+  async backupGo(t){const pw=$('#bkPw').value;if(!pwCheck(pw,$('#bkPw2').value,CFG.code))return;t.disabled=true;t.textContent='만드는 중';
+    try{const [P,R,M,H]=await Promise.all(['patients','reports','messages','history'].map(k=>Store.all(k)));for(const k in P)if(!P[k]||P[k].revoked)delete P[k];
+      const o=await lockData({version:2,exportedAt:new Date().toISOString(),config:CFG,patients:P,reports:R,messages:M,history:H},pw);downloadFile('덴티체크_백업_'+CFG.code+'_'+stamp()+'.json',JSON.stringify(o),'application/json');closeModal();toast('환자 '+Object.keys(P).length+'명, 기록 '+Object.keys(R).length+'건을 암호를 걸어 저장했습니다');}
+    catch(e){t.disabled=false;t.textContent='암호 걸어 내려받기';toast('백업하지 못했습니다. 인터넷 연결을 확인하세요');}},
+  async restoreGo(t){const m=$('#rsMsg');t.disabled=true;try{const o=await openData(ST.rsFile,$('#rsPw2').value);ST.rsFile=null;closeModal();restoreData(o);}catch(e){t.disabled=false;m.textContent='비밀번호가 맞지 않거나 파일이 손상되었습니다';$('#rsPw2').select();}},
   samples(){addSamples();},
   delSamples(){if(!armDel('samples')){renderPage();return;}delSamples();},
   async saveClinic(){const n=$('#sName').value.trim(),ph=$('#sPhone').value.trim();if(!n||!ph)return toast('병원명과 대표번호는 필수입니다');Object.assign(CFG,{clinicName:n,clinicPhone:ph,address:$('#sAddr').value.trim(),director:$('#sDir').value.trim()});LS.set('denticheck.config',CFG);try{await Store.putConfig();toast('병원 정보 저장');}catch(e){toast('이 PC에는 저장했지만 서버 저장에 실패했습니다');}updateTop();},
@@ -1802,8 +1847,8 @@ const ACT={
   async visAsk(t){const p=ST.patients[t.dataset.pid];if(!p)return;const v=visitsOf(p).find(x=>x.i===t.dataset.i);if(await sendMsg(p.pid,p.name+'님, '+fmtDot(v.date).slice(5)+dayName(v.date)+' '+v.memo+' 방문일에 뵙지 못했습니다.\n오실 수 있는 날짜를 예약 요청으로 보내 주시거나 '+(CFG.clinicPhone||'병원')+'로 전화 주세요.',true))toast(p.name+'님 앱으로 보냈습니다');},
   visRep(t){closeModal();ST.sel=t.dataset.id;go('monitor');markOpened(t.dataset.id);},
   sumOpen(t){sumOpen(t.dataset.pid);},
-  chartCopy(t){const p=ST.patients[t.dataset.pid];if(p)copy(chartText(p),'차트용 경과 요약');},
-  sumPrint(t){const p=ST.patients[t.dataset.pid];if(p)printHTML('<div class="smw prt"><p class="small">'+esc(CFG.clinicName)+', '+esc(fmtFull(new Date().toISOString()))+' 출력</p>'+sumHtml(p,true)+'</div>','size:A4;margin:14mm');},
+  chartCopy(t){const p=ST.patients[t.dataset.pid]||ST.closed[t.dataset.pid];if(p)copy(chartText(p),'차트용 경과 요약');},
+  sumPrint(t){const p=ST.patients[t.dataset.pid]||ST.closed[t.dataset.pid];if(p)printHTML('<div class="smw prt"><p class="small">'+esc(CFG.clinicName)+', '+esc(fmtFull(new Date().toISOString()))+' 출력</p>'+sumHtml(p,true)+'</div>','size:A4;margin:14mm');},
   async watchSet(t){const p=ST.patients[t.dataset.pid];if(!p)return;const v=p.watch?null:true;try{await Store.patch('patients',p.pid,{watch:v});if(v)p.watch=true;else delete p.watch;sumOpen(p.pid);renderNav();if(ST.page==='today')renderPage();toast(v?'챙겨 볼 환자로 표시했습니다. 할 일에서 먼저 보입니다':'표시를 껐습니다');}catch(e){toast('저장 실패. 인터넷 연결을 확인하세요');}},
   async callMark(t){const p=ST.patients[t.dataset.pid],k=t.dataset.k,v=t.dataset.v;if(!p||!/^d[137]$/.test(k))return;const o=(p.calls||{})[k]||{},calls=Object.assign({},p.calls,{[k]:{r:v,at:new Date().toISOString(),n:(o.n||0)+1}});
     try{await Store.patch('patients',p.pid,{calls});p.calls=calls;toast(v==='done'?p.name+'님 통화함으로 표시했습니다':'부재중으로 남겼습니다. 목록에 계속 보입니다');renderPage();renderNav();}catch(e){toast('저장 실패. 인터넷 연결을 확인하세요');}},
@@ -1837,7 +1882,7 @@ document.addEventListener('input',e=>{
   if(t.dataset.imp!=null){const i=ST.form.implants[+t.dataset.imp];const f=t.dataset.f;i[f]=t.type==='checkbox'?t.checked:t.value;if(f==='placedAt')i._autoPlaced=false;
     if(f==='maker'){const dl=document.getElementById('dlSys'+t.dataset.imp);if(dl)dl.innerHTML=sysListFor(i.maker).map(x=>'<option value="'+esc(x)+'">').join('');}}
 });
-document.addEventListener('change',e=>{const t=e.target;
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='delChk'){$('#delGo').disabled=!t.checked;return;}
   if(t.id==='fEasy')ST.form.easy=t.checked;
   if(t.dataset&&t.dataset.ff==='procedure')ST.form.procedure=t.value;
   if(t.dataset&&t.dataset.med!=null&&t.dataset.mf==='on')ST.form.medOn[+t.dataset.med]=t.checked;
@@ -1851,7 +1896,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#lightbox').clas
 
 /* 화면 오류를 운영팀 관제로 알린다 (오류 문구와 버전만, 한 번 켤 때 최대 3건) */
 let _en=0;function hqErr(m){ try{ m=String(m||'').slice(0,280); const code=(CFG&&CFG.code); if(!m||!code||_en>=3||/Script error|ResizeObserver|Load failed|Failed to fetch|NetworkError|AbortError|aborted/i.test(m)||!/^https:/.test(location.protocol)) return; _en++;
-  fetch(SERVER+'/denticheck/hq/err/'+'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({at:{'.sv':'timestamp'},app:'clinic',msg:m,code,b:'202612280900',ua:navigator.userAgent.slice(0,150)})}).catch(()=>{}); }catch(e){} }
+  fetch(SERVER+'/denticheck/hq/err/'+'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({at:{'.sv':'timestamp'},app:'clinic',msg:m,code,b:'202612282230',ua:navigator.userAgent.slice(0,150)})}).catch(()=>{}); }catch(e){} }
 window.addEventListener('error',e=>hqErr(e.message+' @'+(e.lineno||''))); window.addEventListener('unhandledrejection',e=>hqErr(e.reason&&(e.reason.message||e.reason)));
 
 /* ---------- 시작 ---------- */
@@ -1900,7 +1945,7 @@ $('#dlg').addEventListener('input',e=>{if(e.target.id==='cqQ')$('#cqL').innerHTM
 </script>
 <script>
 /* 새 버전 자동 반영: 서버의 version.json과 다르면 한 번 새로고침 */
-(function(){var B='202612280900';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
+(function(){var B='202612282230';function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.build===B)return;var k='dc.reload.'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();
 </script>
 </body>
